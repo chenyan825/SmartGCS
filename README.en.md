@@ -55,7 +55,7 @@ AI interaction is provided by the external AI client you connect. SmartGCS suppl
 | ⚙️ Approve changes and read back | Request writes through QGC's Fact System, approve them according to the operating policy, then query or refresh parameters to check the result |
 | 💬 Operator interaction | AI messages, suggestions, and approval cards in the Fly View; `confirm_write` is the default policy |
 | 🔌 Connect your AI client | An embedded MCP server with Streamable HTTP, legacy SSE, and a stdio proxy |
-| 🛠️ Companion Agent Skill | A local Python CLI that discovers connection settings so agents can query and call ground station tools |
+| 🛠️ Skill delivered through MCP | A bundled workflow provided at connection time, also available as a resource or through `get_skill`; local Python CLI access is optional |
 
 Flight and gimbal control tools are also available, depending on the flight controller and connected equipment.
 
@@ -115,9 +115,13 @@ For clients that use `mcpServers` configuration and support HTTP, use this examp
 
 Use the address shown in the settings page. If token authentication is enabled, use **Copy Configuration JSON** on that page to obtain the configuration with authentication headers. For legacy SSE, the stdio proxy, and detailed settings, see the [MCP connection guide (Chinese)](custom/docs/MCP接入说明.md).
 
-### 3. Use the companion Skill / CLI
+### 3. Read the built-in Skill or use the optional CLI
 
-The repository includes a [`smartgcs` Agent Skill](custom/skills/smartgcs/SKILL.md) with a Python CLI. With the ground station running, execute these commands from the source root:
+The [`smartgcs` Agent Skill](custom/skills/smartgcs/SKILL.md) is embedded in the application. During MCP initialization, the server returns the complete workflow in `instructions`. Clients that pass these instructions to the model can provide parameter troubleshooting, approval, and readback guidance **without a source checkout or separate skill installation**.
+
+Clients can also call the read-only `get_skill` tool or read `smartgcs://skills/smartgcs` to retrieve the same guide. Automatic inclusion in the model's context depends on the AI client. If it does not load the guide automatically, ask: **"Call SmartGCS get_skill first, then follow its workflow to help troubleshoot my parameters."**
+
+If the source checkout is available on the same machine as the ground station, the local Python CLI is another option. Run these commands from the source root:
 
 ```powershell
 # Discover the service and check connectivity

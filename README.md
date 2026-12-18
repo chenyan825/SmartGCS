@@ -55,7 +55,7 @@ AI 交互由你接入的外部 AI 客户端提供；SmartGCS 负责连接地面�
 | ⚙️ 确认后修改与回读 | 通过 QGC Fact System 请求修改，按操作策略确认后执行，再查询或刷新参数核对结果 |
 | 💬 飞手交互 | 在飞行页展示 AI 提示、操作建议和待确认卡片；默认使用 `confirm_write` 确认策略 |
 | 🔌 连接你使用的 AI | 内置 MCP 服务，支持 Streamable HTTP、Legacy SSE 和 stdio 代理 |
-| 🛠️ 配套 Agent Skill | 提供本地 Python CLI，自动发现连接配置，方便 Agent 查询和调用地面站能力 |
+| 🛠️ 随 MCP 提供操作指南 | 连接时提供内置 Skill，另可通过资源或 `get_skill` 读取；本地 Python CLI 可选 |
 
 此外也提供飞行与云台控制工具，具体可用操作取决于飞控与设备支持。
 
@@ -115,9 +115,13 @@ http://127.0.0.1:19100/mcp
 
 实际地址以设置页为准。启用 Token 校验后，可以使用设置页的 **复制配置 JSON** 获取包含认证信息的配置。Legacy SSE、stdio 代理及各项设置见 [MCP 接入说明](custom/docs/MCP接入说明.md)。
 
-### 3. 使用配套 Skill / CLI
+### 3. 获取操作指南与使用可选 CLI
 
-仓库附带 [`smartgcs` Agent Skill](custom/skills/smartgcs/SKILL.md)。在地面站运行时，从源码根目录执行：
+[`smartgcs` Agent Skill](custom/skills/smartgcs/SKILL.md) 已内置到程序中。MCP 连接初始化时，服务端通过 `instructions` 返回完整操作指南，让支持该字段的客户端可以把参数排查、修改确认和回读验证流程交给 AI，**无需另外下载源码或安装 skill**。
+
+客户端也可以调用只读工具 `get_skill`，或读取资源 `smartgcs://skills/smartgcs` 获取同一份指南。是否自动把连接指引交给模型，取决于 AI 客户端；如果没有自动加载，可以对 AI 说：**「先调用 SmartGCS 的 get_skill，按指南帮我排查参数。」**
+
+如果你在运行地面站的电脑上有源码，也可以选择本地 Python CLI。从源码根目录执行：
 
 ```powershell
 # 自动发现服务并检查连通性

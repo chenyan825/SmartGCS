@@ -30,6 +30,7 @@ public:
     void handleMessage(const QJsonObject &request, ResponseCallback respond);
 
 private:
+    static QString _skillText();
     QJsonObject _buildInitializeResult() const;
     QJsonObject _buildResourcesList() const;
     QJsonObject _readResource(const QString &uri, QString *errorOut) const;

@@ -1,5 +1,6 @@
 #include "McpProtocolRouter.h"
 
+#include <QtCore/QFile>
 #include <QtCore/QJsonArray>
 #include <QtCore/QJsonDocument>
 
@@ -97,8 +98,26 @@ void McpProtocolRouter::handleMessage(const QJsonObject &request, ResponseCallba
     respond(_jsonRpcError(id, -32601, QStringLiteral("Method not found: %1").arg(method)));
 }
 
+QString McpProtocolRouter::_skillText()
+{
+    QFile file(QStringLiteral(":/Custom/skills/smartgcs/SKILL.md"));
+    if (!file.open(QIODevice::ReadOnly)) {
+        return {};
+    }
+    return QString::fromUtf8(file.readAll());
+}
+
 QJsonObject McpProtocolRouter::_buildInitializeResult() const
 {
+    QString instructions = QStringLiteral(
+        "Connected to SmartGCS. Current safety mode is '%1'; check get_gcs_status for live state. "
+        "Read the SmartGCS skill below before using vehicle tools. "
+        "It is also available through get_skill or resources/read at smartgcs://skills/smartgcs.\n\n").arg(_safetyMode);
+    const QString skill = _skillText();
+    instructions += skill.isEmpty()
+        ? QStringLiteral("The bundled skill is unavailable. Report this setup error before attempting parameter writes or vehicle control.")
+        : skill;
+
     return QJsonObject{
         {QStringLiteral("protocolVersion"), QStringLiteral("2025-03-26")},
         {QStringLiteral("capabilities"), QJsonObject{
@@ -109,10 +128,7 @@ QJsonObject McpProtocolRouter::_buildInitializeResult() const
             {QStringLiteral("name"), QStringLiteral("smartgcs-mcp")},
             {QStringLiteral("version"), QStringLiteral("1.0.0")},
         }},
-        {QStringLiteral("instructions"), QStringLiteral(
-            "Connected to live SmartGCS. Use get_gcs_status / get_telemetry / get_alerts / list_parameters / "
-            "get_parameter_detail to inspect the active drone. Current safety mode is '%1'. "
-            "Use notify_operator or propose_action to respond to the operator on the GCS UI.").arg(_safetyMode)},
+        {QStringLiteral("instructions"), instructions},
     };
 }
 
@@ -128,6 +144,12 @@ QJsonObject McpProtocolRouter::_buildResourcesList() const
     };
 
     const QJsonArray resources{
+        QJsonObject{
+            {QStringLiteral("uri"), QStringLiteral("smartgcs://skills/smartgcs")},
+            {QStringLiteral("name"), QStringLiteral("SmartGCS Parameter Tuning Skill")},
+            {QStringLiteral("description"), QStringLiteral("Read first: PX4/ArduPilot parameter inspection, troubleshooting, approval, and verification workflow.")},
+            {QStringLiteral("mimeType"), QStringLiteral("text/markdown")},
+        },
         makeRes(QStringLiteral("smartgcs://vehicle/active/summary"), QStringLiteral("Active Vehicle Summary"),
                 QStringLiteral("Connection, flight mode, arm state, position, prearm error, and link health")),
         makeRes(QStringLiteral("smartgcs://vehicle/active/telemetry"), QStringLiteral("Active Vehicle Telemetry"),
@@ -148,6 +170,23 @@ QJsonObject McpProtocolRouter::_readResource(const QString &uri, QString *errorO
 {
     const QString resourceUri = uri.startsWith(QLatin1String("qgc://"))
         ? QStringLiteral("smartgcs://") + uri.mid(6) : uri;
+    if (resourceUri == QLatin1String("smartgcs://skills/smartgcs")) {
+        const QString skill = _skillText();
+        if (skill.isEmpty()) {
+            if (errorOut) {
+                *errorOut = QStringLiteral("Bundled SmartGCS skill is unavailable");
+            }
+            return {};
+        }
+        return QJsonObject{{QStringLiteral("contents"), QJsonArray{
+            QJsonObject{
+                {QStringLiteral("uri"), uri},
+                {QStringLiteral("mimeType"), QStringLiteral("text/markdown")},
+                {QStringLiteral("text"), skill},
+            },
+        }}};
+    }
+
     QJsonObject payload;
     if (resourceUri == QLatin1String("smartgcs://vehicle/active/summary")) {
         payload = _telemetry ? _telemetry->gcsStatus() : QJsonObject{};
@@ -203,9 +242,16 @@ QJsonObject McpProtocolRouter::_buildToolsList() const
         return QJsonObject{{QStringLiteral("type"), type}, {QStringLiteral("description"), desc}};
     };
 
+    QJsonObject skillTool = _makeToolDef(
+        QStringLiteral("get_skill"),
+        QStringLiteral("Start here: read the SmartGCS skill before using vehicle tools. Returns the PX4/ArduPilot parameter troubleshooting workflow, approval rules, and verification steps. No vehicle connection required."),
+        QJsonObject{});
+    skillTool.insert(QStringLiteral("annotations"), QJsonObject{{QStringLiteral("readOnlyHint"), true}});
+
     const QJsonArray tools{
+        skillTool,
         _makeToolDef(QStringLiteral("get_gcs_status"),
-                     QStringLiteral("Get active vehicle connection, armed state, flight mode, home/current GPS, prearm error, and parameter readiness."),
+                     QStringLiteral("Read get_skill first for the workflow. Get active vehicle connection, armed state, flight mode, home/current GPS, prearm error, and parameter readiness."),
                      QJsonObject{}),
         _makeToolDef(QStringLiteral("get_telemetry"),
                      QStringLiteral("Read real-time telemetry FactGroups (e.g. gps, battery, vibration, estimatorStatus, localPosition, wind, vehicle)."),
@@ -356,6 +402,22 @@ void McpProtocolRouter::_callTool(const QString &name,
                                   const QJsonObject &args,
                                   std::function<void(const QJsonObject &result)> done)
 {
+    if (name == QLatin1String("get_skill")) {
+        const QString skill = _skillText();
+        if (skill.isEmpty()) {
+            done(_toolError(QStringLiteral("Bundled SmartGCS skill is unavailable")));
+            return;
+        }
+        done(QJsonObject{
+            {QStringLiteral("content"), QJsonArray{QJsonObject{
+                {QStringLiteral("type"), QStringLiteral("text")},
+                {QStringLiteral("text"), skill},
+            }}},
+            {QStringLiteral("isError"), false},
+        });
+        return;
+    }
+
     if (name == QLatin1String("get_gcs_status")) {
         QJsonObject status = _telemetry ? _telemetry->gcsStatus() : QJsonObject{};
         status.insert(QStringLiteral("mcpSafetyMode"), _safetyMode);

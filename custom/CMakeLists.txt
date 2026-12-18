@@ -33,6 +33,14 @@ qt_add_resources(
         ${CUSTOM_QML_FILES}
 )
 
+qt_add_resources(
+    ${CMAKE_PROJECT_NAME} custom_mcp_skills
+    PREFIX "/Custom/skills"
+    BASE "${CMAKE_CURRENT_SOURCE_DIR}/skills"
+    FILES
+        "${CMAKE_CURRENT_SOURCE_DIR}/skills/smartgcs/SKILL.md"
+)
+
 set(CUSTOM_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/src/SmartGCSPlugin.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/src/SmartGCSPlugin.h

@@ -1,55 +1,71 @@
 ---
 name: smartgcs
-description: >-
-  通过零配置本地 CLI 网关直连运行中的 SmartGCS 无人机地面站，自动发现端口与密钥，
-  无需配置 mcp_config.json 或重启客户端即可实时读取无人机遥测、电池、告警、航线与全部飞控参数，
-  并按地面站安全策略修改参数、切换飞行模式、执行飞行控制及向地面站界面发送 AI 回应。
-  Trigger on: "SmartGCS", "连接SmartGCS", "连接地面站", "地面站状态", "无人机状态",
-  "查看飞控参数", "修改飞控参数", "飞控告警", "QGC状态".
+description: Inspect live PX4 or ArduPilot vehicle data and troubleshoot flight controller parameters through SmartGCS MCP tools, with operator-approved writes and readback verification.
 ---
 
-# SmartGCS 地面站 AI 操控 Skill
+# SmartGCS: AI-assisted flight controller parameter troubleshooting
 
-无需手动编辑 `mcp_config.json`，也无需重启 Antigravity/IDE。只要 SmartGCS（`SmartGCS.exe`）正在运行，直接调用本 Skill 自带的 `scripts/smartgcs.py` 即可**自动读取当前监听端口与 Bearer Token**（从 Windows 注册表 `HKCU\Software\SmartGCS\McpBridge` 读取，并自动扫描 `19100-19109` 兜底）并与地面站完成实时交互。
+Help the operator find, understand, and adjust parameters on the connected PX4 or ArduPilot vehicle. Answer in the operator's language. Ground recommendations in live vehicle data and available parameter metadata.
 
-## 调用方式
+## Connection and discovery
 
-使用本机 Python 3，从 SmartGCS 源码根目录运行以下命令。
+When connected through MCP, use the advertised tools directly. No local Python, source checkout, or separate skill installation is required. This guide is included in the server's `initialize.instructions`; retrieve it again with `get_skill` or `resources/read` at `smartgcs://skills/smartgcs`.
+
+Call `get_gcs_status` before investigating a vehicle. Check connection, firmware identity, parameter readiness, armed state, available flight modes, and `mcpSafetyMode`. If no vehicle is connected or parameters are not ready, explain what the operator needs to connect or wait for; do not treat missing data as actual parameter values.
+
+## Find and understand parameters
+
+1. Clarify the symptom or desired behavior using the operator's request and current vehicle state.
+2. Use `get_alerts` for flight controller messages and prearm errors, and `get_telemetry` for relevant groups. Request only the groups needed for the problem, such as `vehicle`, `gps`, or `battery`.
+3. Search with `list_parameters`. The `query` matches names, groups, and descriptions; use `limit` and `offset` for pagination. `changed_only: true` selects parameters differing from available defaults, not a record of every change in this session.
+4. Read each candidate with `get_parameter_detail` using the exact name and component ID. Explain its current value, units, description, range, enum options, default, and reboot requirement when metadata provides them.
+
+PX4 and ArduPilot names, units, and semantics differ across firmware versions. Discover the connected vehicle's parameters rather than transferring names or numeric values between firmware families. Distinguish a parameter's allowed range from a value appropriate for this airframe; report missing metadata or uncertainty rather than inventing a setting.
+
+## Propose, apply, and verify a change
+
+- Explain the current value, proposed value, units, reason, expected effect, and reboot requirement before a requested write. Stay within the operator's requested scope; diagnosing a problem alone does not authorize unrelated changes.
+- Use `set_parameter` with the exact `name`, `value`, optional `component_id`, and a meaningful `reason`. SmartGCS validates through QGC's Fact System and enforces the active operating policy.
+- In `readonly`, do not attempt writes or controls. In `confirm_write`, wait for the operator's approval card in SmartGCS. In `auto` or `unrestricted`, writes can execute immediately: preserve the operator's requested scope and do not change the safety mode or bypass a rejected operation.
+- Inspect the returned result. A `pending_confirmation` response is not a completed write. Use `get_pending_actions` with the returned approval ID to inspect its state; do not resubmit the same write while it is pending. If rejected, stop that action. If a request times out or fails ambiguously, read the current value before considering any retry.
+- After a successful write, call `get_parameter_detail` again. Use `refresh_parameters` for the exact parameter when a fresh vehicle read is needed. Compare the result with the intended value and report whether a reboot is still needed. A readback confirms the parameter value, not flight performance; use relevant telemetry and alerts to assess the observed effect.
+
+Parameter troubleshooting does not require arming, takeoff, mode changes, or gimbal movement. Use those separate control tools only when the operator's request calls for them, using the connected vehicle's supported modes and the active policy.
+
+## Operator feedback
+
+Summarize the evidence, proposed or completed changes, pending approvals, verification results, and remaining uncertainty in the conversation. When ground station feedback is useful to the requested task, `notify_operator` can show the conclusion in the Fly View. `propose_action` posts an advisory card; acknowledging it does not execute a parameter write.
+
+## MCP tool examples
+
+Tool arguments are JSON objects. Start with `get_gcs_status` and adapt queries to the current vehicle:
+
+| Purpose | Tool | Example arguments |
+| --- | --- | --- |
+| Read this guide | `get_skill` | `{}` |
+| Inspect vehicle and operating policy | `get_gcs_status` | `{}` |
+| Search battery-related parameters | `list_parameters` | `{"query":"BAT","limit":30,"offset":0}` |
+| List deviations from defaults | `list_parameters` | `{"changed_only":true,"limit":50,"offset":0}` |
+| Inspect a discovered parameter | `get_parameter_detail` | `{"name":"<exact name from search>"}` |
+| Read recent warnings | `get_alerts` | `{"limit":30,"severity_min":"warning"}` |
+| Read selected telemetry | `get_telemetry` | `{"groups":["vehicle","gps","battery"]}` |
+| Inspect a pending approval | `get_pending_actions` | `{"approval_id":"<returned approval ID>"}` |
+
+Example requests / 使用示例：
+
+- “帮我找电池告警相关参数，解释当前值和单位，先给建议。”
+- “为什么无法解锁？结合告警与参数给出排查步骤。”
+- “Find settings that differ from defaults and explain what they affect.”
+
+## Optional local CLI
+
+If MCP tools are unavailable and you have the source checkout on the same machine as SmartGCS, the bundled CLI can discover its local endpoint and token. Run from the source root:
 
 ```powershell
-python "custom/skills/smartgcs/scripts/smartgcs.py" <子命令> [参数]
+python custom/skills/smartgcs/scripts/smartgcs.py health
+python custom/skills/smartgcs/scripts/smartgcs.py status
+python custom/skills/smartgcs/scripts/smartgcs.py params --query BAT --limit 30
+python custom/skills/smartgcs/scripts/smartgcs.py --help
 ```
 
-## 标准工作流
-
-1. **先探测连通与状态**：任何查询或操作前，先执行 `health` 或 `status`，确认地面站在线、当前安全策略（`readonly` / `confirm_write` / `auto` / `unrestricted`）以及是否有活动无人机连接。
-2. **按需读遥测与告警**：
-   - `telemetry --groups vehicle,gps,battery`：读取姿态、GPS、电量等核心遥测（避免一次性拉取全部无关分组）。
-   - `alerts --limit 30`：查看 `prearmError` 和飞控 `STATUSTEXT` 告警。
-   - `mission`：查看当前航线航点。
-3. **参数查询与修改（先读后写）**：
-   - 先用 `params --query <关键字>` 搜索目标参数，再用 `param-get <参数名>` 核对单位、最小/最大值、枚举项与是否需要重启。
-   - 执行 `param-set <参数名> <值> --reason "<原因>"` 修改；若地面站处于 `confirm_write` 模式，命令会自动等待飞手在地面站界面点击「同意执行 / 拒绝」并直接返回结果；若处于 `auto` / `unrestricted` 模式则立即生效。
-4. **向地面站界面回应**：
-   - 完成诊断或操作后，可用 `notify "<结论>" --title "<标题>" --level info|warning|critical` 将关键提示直接推送到地面站飞行页右上角的 AI 助手浮层。
-
-## 常用命令速查表
-
-| 目的 | 命令 |
-|---|---|
-| 自动发现与健康检查 | `smartgcs.py health` |
-| 无人机总览与模式/参数状态 | `smartgcs.py status` |
-| 读取实时遥测（支持分组） | `smartgcs.py telemetry --groups vehicle,gps,battery` |
-| 读取飞控告警与 Prearm 错误 | `smartgcs.py alerts --limit 30 --min warning` |
-| 查看当前航线 | `smartgcs.py mission` |
-| 搜索全部参数 / 仅看改动项 | `smartgcs.py params --query BAT --changed --limit 50` |
-| 查看单个参数详情 | `smartgcs.py param-get BAT_LOW_THR` |
-| 修改参数 | `smartgcs.py param-set BAT_LOW_THR 0.25 --reason "提高低电返航裕度"` |
-| 刷新参数 | `smartgcs.py param-refresh [参数名]` |
-| 切换飞行模式 | `smartgcs.py mode Hold --reason "原地悬停"` |
-| 解锁 / 上锁 | `smartgcs.py arm on --reason "起飞前解锁"` / `smartgcs.py arm off` |
-| 引导飞行指令 | `smartgcs.py fly takeoff --alt 10` / `rtl` / `land` / `pause` / `goto --lat ... --lon ...` |
-| 向地面站推送 AI 回复 | `smartgcs.py notify "电量偏低建议返航" --title "AI 诊断" --level warning` |
-| 查看待确认操作 | `smartgcs.py pending` |
-| 无干扰截取地面站画面 | `smartgcs.py screenshot out.png` |
-| 透传任意 MCP 工具 | `smartgcs.py call <tool_name> '{"key":"value"}'` |
+The CLI is an alternative transport for the same workflow. It is not required for direct MCP clients.
