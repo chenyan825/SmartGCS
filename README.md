@@ -9,8 +9,8 @@
 </p>
 
 <p align="center">
-  <strong>Smarter Ground Control Station · AI 智能无人机地面站</strong><br>
-  连接飞控、飞手与 AI，让地面站成为智能助手的实时工作台。
+  <strong>Smarter Ground Control Station · 面向 PX4 / ArduPilot 的 AI 调参助手</strong><br>
+  让 AI 帮你读懂飞控参数、排查问题，让无人机调试更方便。
 </p>
 
 <p align="center">
@@ -33,24 +33,50 @@
 
 ## 关于 SmartGCS
 
-**SmartGCS** 是基于 [QGroundControl（QGC）](https://github.com/mavlink/qgroundcontrol) 开发的 AI 智能无人机地面站，面向 PX4、ArduPilot 等 MAVLink 飞控平台。
+**SmartGCS** 希望让使用 **PX4 或 ArduPilot（APM）** 的用户，通过 AI 更方便地查询、理解和调试无人机飞控参数。
 
-在 QGC 飞行监控、航线规划和设备配置能力的基础上，SmartGCS 内置 **MCP（Model Context Protocol）服务**，让外部 AI 客户端能够读取实时遥测、分析飞控告警、查询参数，并按照地面站的操作策略发起控制请求。AI 的建议和待确认操作可以直接呈现在飞行界面的助手浮层中。
+项目基于 [QGroundControl（QGC）](https://github.com/mavlink/qgroundcontrol)，通过内置 **MCP（Model Context Protocol）服务**，把地面站里的真实参数、参数说明、遥测和告警提供给外部 AI 客户端。你可以用自然语言描述问题，让 AI 结合当前连接的飞控数据查找相关参数、解释含义、提出修改建议，并在确认后执行支持的参数修改。
+
+**核心目标是缩短从「发现问题」到「找到参数、理解参数、验证修改」的路径。** 飞行监控、任务规划等 QGC 基础功能，为这个调试过程提供实时上下文。
+
+AI 交互由你接入的外部 AI 客户端提供；SmartGCS 负责连接地面站数据与操作工具，具体参数和可用功能以当前飞控、固件及参数元数据为准。
 
 > 感谢 QGroundControl 开发团队和所有贡献者。SmartGCS 的地面站核心能力建立在 QGC 的开源成果之上，自定义品牌与 AI 扩展主要位于 [`custom/`](custom/) 目录。
 
 ## 功能亮点
 
-### AI 与地面站协同
+### 以飞控参数调试为核心
 
 | 能力 | 说明 |
 | --- | --- |
-| 🔌 内置 MCP 服务 | 支持 Streamable HTTP、Legacy SSE 和 stdio 代理，供兼容的 AI 客户端接入 |
-| 📡 实时状态读取 | 获取活动无人机状态、遥测分组、电池、GPS、飞控告警与任务航点 |
-| ⚙️ 飞控参数助手 | 搜索参数、查看元数据、刷新参数，并通过 QGC Fact System 请求修改 |
-| 🧭 飞行与云台控制 | 提供模式切换、解锁/上锁、起飞、降落、返航及云台等控制工具；具体可用操作取决于飞控与设备支持 |
+| 🔎 帮你找到相关参数 | 按名称、分组或说明搜索参数，也可筛选与默认值不同的参数 |
+| 📖 帮你理解参数 | 向 AI 提供参数说明、单位、范围、枚举、默认值和重启要求等已有元数据，辅助解释参数含义 |
+| 🩺 结合现场数据排查 | 读取当前无人机遥测、飞控告警与参数，让 AI 结合实际状态提出排查建议 |
+| ⚙️ 确认后修改与回读 | 通过 QGC Fact System 请求修改，按操作策略确认后执行，再查询或刷新参数核对结果 |
 | 💬 飞手交互 | 在飞行页展示 AI 提示、操作建议和待确认卡片；默认使用 `confirm_write` 确认策略 |
+| 🔌 连接你使用的 AI | 内置 MCP 服务，支持 Streamable HTTP、Legacy SSE 和 stdio 代理 |
 | 🛠️ 配套 Agent Skill | 提供本地 Python CLI，自动发现连接配置，方便 Agent 查询和调用地面站能力 |
+
+此外也提供飞行与云台控制工具，具体可用操作取决于飞控与设备支持。
+
+### 你可以怎样使用
+
+连接飞控并接入 AI 客户端后，可以尝试这样描述需求：
+
+> 「帮我找出和电池告警有关的参数，解释当前值、单位和作用，先给建议。」
+>
+> 「现在为什么无法解锁？结合飞控告警和相关参数，帮我列出排查步骤。」
+>
+> 「哪些参数和默认值不同？帮我整理出来，说明它们可能影响什么。」
+>
+> 「确认这个参数的取值范围和是否需要重启，等我确认修改后，再读取结果核对。」
+
+一次调试可以按下面的流程进行：
+
+1. **读现场**：获取当前飞控、遥测、告警与参数状态。
+2. **找参数**：由 AI 搜索相关参数，并结合已有元数据解释含义。
+3. **审建议**：查看修改理由、当前值、目标值及影响，在地面站确认需要执行的操作。
+4. **验结果**：回读参数，并结合遥测和告警继续验证实际效果。
 
 ### 来自 QGroundControl 的地面站基础
 
@@ -103,6 +129,12 @@ python custom/skills/smartgcs/scripts/smartgcs.py status
 # 按需读取遥测与告警
 python custom/skills/smartgcs/scripts/smartgcs.py telemetry --groups vehicle,gps,battery
 python custom/skills/smartgcs/scripts/smartgcs.py alerts --limit 30
+
+# 搜索电池相关参数，具体结果取决于当前飞控
+python custom/skills/smartgcs/scripts/smartgcs.py params --query BAT --limit 30
+
+# 查看与默认值不同的参数
+python custom/skills/smartgcs/scripts/smartgcs.py params --changed --limit 50
 ```
 
 默认 `confirm_write` 策略下，参数写入和飞行控制请求需要飞手在地面站内确认。完整命令和工作流见 [Skill 说明](custom/skills/smartgcs/SKILL.md)。

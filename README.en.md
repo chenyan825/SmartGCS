@@ -9,8 +9,8 @@
 </p>
 
 <p align="center">
-  <strong>Smarter Ground Control Station · AI-Enabled Drone Operations</strong><br>
-  Connect your vehicle, operator, and AI through a live ground station workspace.
+  <strong>Smarter Ground Control Station · AI-Assisted Parameter Setup for PX4 / ArduPilot</strong><br>
+  Let AI help you understand flight controller parameters and troubleshoot your drone.
 </p>
 
 <p align="center">
@@ -33,24 +33,50 @@
 
 ## About SmartGCS
 
-**SmartGCS** is an AI-enabled drone ground control station built on [QGroundControl (QGC)](https://github.com/mavlink/qgroundcontrol), for MAVLink flight controllers such as PX4 and ArduPilot.
+**SmartGCS** aims to make querying, understanding, and adjusting drone flight controller parameters easier for **PX4 and ArduPilot (APM)** users through AI assistance.
 
-Alongside QGC's flight monitoring, mission planning, and vehicle setup capabilities, SmartGCS embeds an **MCP (Model Context Protocol) server**. External AI clients can read live telemetry, inspect flight controller alerts, query parameters, and request supported control actions according to the ground station's operating policy. AI suggestions and actions awaiting operator approval appear in an assistant overlay in the Fly View.
+Built on [QGroundControl (QGC)](https://github.com/mavlink/qgroundcontrol), SmartGCS embeds an **MCP (Model Context Protocol) server** that gives external AI clients access to actual parameters, parameter descriptions, telemetry, and alerts from the ground station. Describe a problem in natural language, and your AI client can use the connected flight controller's data to find relevant parameters, explain their purpose, suggest changes, and request supported writes after approval.
+
+**The goal is to shorten the path from noticing a problem to finding the right parameters, understanding them, and verifying a change.** QGC's flight monitoring and mission planning capabilities provide live context for that process.
+
+AI interaction is provided by the external AI client you connect. SmartGCS supplies ground station data and tools; available parameters and capabilities depend on the connected flight controller, firmware, and parameter metadata.
 
 > Thank you to the QGroundControl team and every contributor. SmartGCS builds its core ground station capabilities on QGC's open-source work. Custom branding and AI extensions are primarily located in [`custom/`](custom/).
 
 ## Features
 
-### AI and operator collaboration
+### Flight controller parameter troubleshooting first
 
 | Capability | Description |
 | --- | --- |
-| 🔌 Embedded MCP server | Streamable HTTP, legacy SSE, and a stdio proxy for compatible AI clients |
-| 📡 Live vehicle data | Active vehicle status, telemetry groups, battery, GPS, flight controller alerts, and mission waypoints |
-| ⚙️ Parameter assistant | Search parameters, inspect metadata, refresh values, and request changes through QGC's Fact System |
-| 🧭 Flight and gimbal control | Tools for mode changes, arming/disarming, takeoff, landing, return, and gimbal control; availability depends on the flight controller and connected equipment |
+| 🔎 Find relevant parameters | Search by name, group, or description, and filter parameters that differ from their defaults |
+| 📖 Understand parameter settings | Give AI access to available descriptions, units, ranges, enums, defaults, and reboot requirements to help explain each setting |
+| 🩺 Troubleshoot with live context | Read current telemetry, flight controller alerts, and parameters so AI can suggest diagnostic steps based on the connected vehicle |
+| ⚙️ Approve changes and read back | Request writes through QGC's Fact System, approve them according to the operating policy, then query or refresh parameters to check the result |
 | 💬 Operator interaction | AI messages, suggestions, and approval cards in the Fly View; `confirm_write` is the default policy |
+| 🔌 Connect your AI client | An embedded MCP server with Streamable HTTP, legacy SSE, and a stdio proxy |
 | 🛠️ Companion Agent Skill | A local Python CLI that discovers connection settings so agents can query and call ground station tools |
+
+Flight and gimbal control tools are also available, depending on the flight controller and connected equipment.
+
+### Example requests
+
+After connecting a flight controller and an AI client, try describing what you need:
+
+> "Find the battery warning parameters. Explain their current values, units, and purpose, and give me recommendations first."
+>
+> "Why can't this vehicle arm? Use its alerts and relevant parameters to suggest troubleshooting steps."
+>
+> "Which parameters differ from their defaults? Summarize them and explain what they might affect."
+>
+> "Check this parameter's range and whether it requires a reboot. Wait for my approval before changing it, then read it back to verify the result."
+
+A troubleshooting session can follow this workflow:
+
+1. **Read the vehicle state**: inspect the flight controller, telemetry, alerts, and parameter readiness.
+2. **Find the parameters**: let AI search relevant settings and explain them using available metadata.
+3. **Review the proposal**: inspect the reasoning, current value, proposed value, and impact, then approve the desired action in the ground station.
+4. **Verify the result**: read back the parameter and use telemetry and alerts to assess the actual effect.
 
 ### Ground station capabilities from QGroundControl
 
@@ -103,6 +129,12 @@ python custom/skills/smartgcs/scripts/smartgcs.py status
 # Read selected telemetry groups and alerts
 python custom/skills/smartgcs/scripts/smartgcs.py telemetry --groups vehicle,gps,battery
 python custom/skills/smartgcs/scripts/smartgcs.py alerts --limit 30
+
+# Search battery-related parameters on the connected flight controller
+python custom/skills/smartgcs/scripts/smartgcs.py params --query BAT --limit 30
+
+# List parameters that differ from their defaults
+python custom/skills/smartgcs/scripts/smartgcs.py params --changed --limit 50
 ```
 
 Under the default `confirm_write` policy, parameter writes and flight control requests require operator approval inside the ground station. See the [Skill guide (Chinese)](custom/skills/smartgcs/SKILL.md) for the complete command reference and workflow.
