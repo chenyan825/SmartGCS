@@ -1,0 +1,13 @@
+{
+    "version": 1,
+    "fileType": "SettingsPages",
+    "comment": "在标准设置页中注入 AI MCP 设置页面",
+    "pages": [
+        {
+            "name": "AI MCP",
+            "url": "qrc:/Custom/qml/QGroundControl/AppSettings/McpSettings.qml",
+            "icon": "qrc:/InstrumentValueIcons/conversation.svg",
+            "insertBefore": "Help"
+        }
+    ]
+}

@@ -1,0 +1,97 @@
+# What's New
+
+This page highlights user-facing changes since the last stable release (V5.1).
+
+## Fly View Map
+
+Fly View now uses the GeoMap 2D/3D map, with your selected map imagery draped over terrain elevation and Google Earth-style camera controls.
+It displays vehicles, the active vehicle's mission, the flown flight path, and launch and ground station locations.
+With several vehicles connected, only the active vehicle's mission is drawn, where the earlier map drew the mission of every vehicle.
+Map click actions work in both 2D and 3D. See [Fly View Map](../fly_view/geoview.md) for details.
+
+## Fly View
+
+### Click to ROI Altitude
+
+The **ROI at location** map click action now supports setting the ROI altitude.
+An altitude slider (meters above home, defaulting to 0 = ground level) is shown before you confirm the ROI, so the vehicle can point at an elevated target instead of only ground points.
+
+### Vehicle Messages Read/Unread
+
+Vehicle messages now have a read/unread state. Unread messages are shown in bold in the **Flight Status** indicator's message list.
+Press **Mark as Read** to mark them read while keeping the messages, instead of having to delete them. **Clear** still deletes them.
+See [Vehicle Messages](../fly_view/fly_view_toolbar.md#vehicle-messages) for details.
+
+### Flight Status Severity Label
+
+The red count of critical messages on the **Flight Status** indicator is replaced by a label showing the most severe issue: **Error**, **Warning** or **Info**.
+It combines unread vehicle messages, health and arming checks, and an incomplete pre-flight checklist, so it stays shown until those issues are resolved, not just until messages are marked read.
+See [Flight Status Badges](../fly_view/fly_view_toolbar.md#flight-status-badges) for details.
+
+## Vehicle Setup
+
+### Betaflight Safety Overview
+
+The Betaflight Safety overview now includes geofence status and action alongside ground station and autopilot link-loss actions.
+Disabled actions and geofences are muted; an enabled geofence shows whether it lands or returns home.
+See [Safety (Betaflight)](../setup_view/betaflight/safety.md) for details.
+
+## Maps
+
+### iOS: Clear the Map Cache After Updating
+
+Map tiles cached by V5.1 on iOS are stored under different map type numbers than this version uses.
+After updating, the map can show tiles of a different map type than the one selected, and offline tile sets are listed under the wrong map type.
+Terrain elevation is not affected.
+
+To fix this, delete the cache once: in **Application Settings > Maps**, under **Offline Maps**, open **Default Tile Set** and press **Delete**.
+This also deletes the tile sets you created, so download those again afterwards.
+See [Maps](../settings_view/maps.md#offline-maps) for details. Other platforms are not affected.
+
+### Max Memory Cache Setting Removed
+
+The **Max memory cache** setting is removed from the Maps settings. It applied to the earlier map only.
+
+### Terrain Elevation From QGroundControl's Own Terrain Tiles
+
+Terrain heights for mission planning, the terrain profile and the terrain sent to a vehicle now come from QGroundControl's own terrain tiles, built from the Copernicus DEM. The GeoMap engine renders from the same tiles.
+
+- **Planned heights can change.** A height is now interpolated between the data points around it, where it used to be that of the nearest 30 m cell, and the earlier source differs from the Copernicus DEM on steep terrain. On flat and moderate terrain heights stay within about a meter. On very steep terrain they can move by 10 m or more: check existing plans that use terrain heights there.
+- **The Elevation Provider setting is removed.** There is one source of terrain elevation.
+- **Offline elevation tile sets serve planning.** **Fetch elevation data** in a new offline tile set downloads these tiles, which give mission planning, a vehicle's terrain and the GeoMap engine their terrain without an internet connection.
+- **Elevation tile sets from V5.1 are removed.** They hold data of the earlier source. The first start of this version removes them and names them in a message: create them again.
+
+See [Offline Terrain Elevation](../settings_view/maps.md#offline-terrain-elevation) for details.
+
+## Telemetry Logs
+
+### Log Files Named for Flight Start
+
+Telemetry logs (`.tlog`) are now named for the time recording started, instead of the time the log was saved at disconnect.
+See [Telemetry Logs from Vehicle](../settings_view/general.md#telemetry_logs) for details.
+
+## Custom Builds
+
+### Fly View Map Items
+
+`QGCCorePlugin::customMapItems` is removed, because Fly View no longer displays QtLocation map items.
+Custom builds must provide GeoMap items through `customGeoMapItems` and replace any custom layer code that adds QtLocation items directly to the map.
+See [Fly View Customization](../../qgc-dev-guide/custom_build/fly_view.md#map-items).
+
+### Qt Location Map Removed
+
+The `FlightMap` QML control and the `QGroundControl` Qt Location map plugin are removed: every map in QGC is now a GeoMap.
+Custom QML which uses `FlightMap`, or a Qt Location `Map` with `Plugin { name: "QGroundControl" }`, must move to `GeoMapView` (`src/GeoMap/GeoMapView.qml`), and its Qt Location map items to GeoMap items.
+The `HeightIndicator` QML control is removed with it: `GeoMapMissionHeightBadge` (`src/GeoMap/GeoMapMissionHeightBadge.qml`) is its GeoMap equivalent.
+`QGeoFileTileCacheQGC` and `QGeoTileFetcherQGC` are removed as well: custom C++ uses `QGCMapEngine::cacheTile`, `QGCMapEngine::createFetchTileTask` and `UrlFactory::getNetworkRequest`.
+The map tile code moved from `src/QtLocationPlugin` to `src/MapTiles`. Its log categories are now named `MapTiles.*`, and the `UrlFactory` functions lost the `Qt` in their names (`getQtMapIdFromProviderType` is `getMapIdFromProviderType`, `getMapProviderFromQtMapId` is `getMapProviderFromMapId`, `getProviderTypeFromQtMapId` is `getProviderTypeFromMapId`).
+
+### Terrain Query Classes Replaced
+
+`TerrainAtCoordinateQuery`, `TerrainPathQuery`, `TerrainPolyPathQuery` and `TerrainAreaQuery` are removed, along with the `elevationMapProvider` setting and `QGroundControl.elevationProviderName`.
+Custom code that needs terrain heights uses `TerrainElevation` (`src/Terrain/TerrainElevation.h`): `requestHeights` and `requestPathHeights` answer through a callback, and `heightsIfLoaded` answers at once.
+
+### Custom Settings Pages
+
+Custom builds can now add their own pages to Application Settings, and replace, reposition, or remove the stock pages, using the same JSON-driven page generation as regular QGC — no hand-written settings QML required.
+See [Generated Settings Pages](../../qgc-dev-guide/views/settings_generation.md#custom-build-settings-pages) in the developer guide for details.
