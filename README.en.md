@@ -1,0 +1,181 @@
+<p align="center">
+  <img src="custom/res/icons/SmartGCS.png" alt="SmartGCS Logo" width="160">
+</p>
+
+<h1 align="center">SmartGCS</h1>
+
+<p align="center">
+  <a href="README.md">简体中文</a> | <strong>English</strong>
+</p>
+
+<p align="center">
+  <strong>Smarter Ground Control Station · AI-Enabled Drone Operations</strong><br>
+  Connect your vehicle, operator, and AI through a live ground station workspace.
+</p>
+
+<p align="center">
+  <a href="https://github.com/mavlink/qgroundcontrol"><img src="https://img.shields.io/badge/Based_on-QGroundControl-168BFF?style=flat-square" alt="Based on QGroundControl"></a>
+  <img src="https://img.shields.io/badge/C%2B%2B-20-00599C?style=flat-square" alt="C++20">
+  <img src="https://img.shields.io/badge/Qt-6-41CD52?style=flat-square" alt="Qt 6">
+  <img src="https://img.shields.io/badge/AI-MCP-8B5CF6?style=flat-square" alt="AI MCP">
+  <img src="https://img.shields.io/badge/Build-Windows-0078D4?style=flat-square" alt="Windows build">
+</p>
+
+<p align="center">
+  <a href="#features">Features</a> ·
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="custom/docs/MCP接入说明.md">MCP Guide (中文)</a> ·
+  <a href="https://github.com/gz82570636/SmartGCS/releases">Downloads &amp; Releases</a> ·
+  <a href="#acknowledgments">Thanks to QGC</a>
+</p>
+
+---
+
+## About SmartGCS
+
+**SmartGCS** is an AI-enabled drone ground control station built on [QGroundControl (QGC)](https://github.com/mavlink/qgroundcontrol), for MAVLink flight controllers such as PX4 and ArduPilot.
+
+Alongside QGC's flight monitoring, mission planning, and vehicle setup capabilities, SmartGCS embeds an **MCP (Model Context Protocol) server**. External AI clients can read live telemetry, inspect flight controller alerts, query parameters, and request supported control actions according to the ground station's operating policy. AI suggestions and actions awaiting operator approval appear in an assistant overlay in the Fly View.
+
+> Thank you to the QGroundControl team and every contributor. SmartGCS builds its core ground station capabilities on QGC's open-source work. Custom branding and AI extensions are primarily located in [`custom/`](custom/).
+
+## Features
+
+### AI and operator collaboration
+
+| Capability | Description |
+| --- | --- |
+| 🔌 Embedded MCP server | Streamable HTTP, legacy SSE, and a stdio proxy for compatible AI clients |
+| 📡 Live vehicle data | Active vehicle status, telemetry groups, battery, GPS, flight controller alerts, and mission waypoints |
+| ⚙️ Parameter assistant | Search parameters, inspect metadata, refresh values, and request changes through QGC's Fact System |
+| 🧭 Flight and gimbal control | Tools for mode changes, arming/disarming, takeoff, landing, return, and gimbal control; availability depends on the flight controller and connected equipment |
+| 💬 Operator interaction | AI messages, suggestions, and approval cards in the Fly View; `confirm_write` is the default policy |
+| 🛠️ Companion Agent Skill | A local Python CLI that discovers connection settings so agents can query and call ground station tools |
+
+### Ground station capabilities from QGroundControl
+
+- **Flight monitoring**: maps, instruments, live telemetry, and connections to multiple vehicles.
+- **Mission planning**: waypoint editing, surveys, and structure scans.
+- **Vehicle setup**: sensor calibration, radio, flight modes, and power configuration.
+- **Video and diagnostics**: GStreamer video streaming and recording, MAVLink Inspector, console, and log tools.
+
+## Quick Start
+
+### 1. Start the ground station
+
+Check [Releases](https://github.com/gz82570636/SmartGCS/releases) for published packages. To build from source, see [Windows Build](#windows-build).
+
+Run `SmartGCS.exe`, connect a flight controller or simulator, and open **Settings → AI MCP** to check the service status, listening address, and operating policy.
+
+### 2. Connect an AI client
+
+The default Streamable HTTP endpoint is:
+
+```text
+http://127.0.0.1:19100/mcp
+```
+
+For clients that use `mcpServers` configuration and support HTTP, use this example:
+
+```json
+{
+  "mcpServers": {
+    "smartgcs": {
+      "url": "http://127.0.0.1:19100/mcp"
+    }
+  }
+}
+```
+
+Use the address shown in the settings page. If token authentication is enabled, use **Copy Configuration JSON** on that page to obtain the configuration with authentication headers. For legacy SSE, the stdio proxy, and detailed settings, see the [MCP connection guide (Chinese)](custom/docs/MCP接入说明.md).
+
+### 3. Use the companion Skill / CLI
+
+The repository includes a [`smartgcs` Agent Skill](custom/skills/smartgcs/SKILL.md) with a Python CLI. With the ground station running, execute these commands from the source root:
+
+```powershell
+# Discover the service and check connectivity
+python custom/skills/smartgcs/scripts/smartgcs.py health
+
+# Inspect the active vehicle
+python custom/skills/smartgcs/scripts/smartgcs.py status
+
+# Read selected telemetry groups and alerts
+python custom/skills/smartgcs/scripts/smartgcs.py telemetry --groups vehicle,gps,battery
+python custom/skills/smartgcs/scripts/smartgcs.py alerts --limit 30
+```
+
+Under the default `confirm_write` policy, parameter writes and flight control requests require operator approval inside the ground station. See the [Skill guide (Chinese)](custom/skills/smartgcs/SKILL.md) for the complete command reference and workflow.
+
+## Windows Build
+
+SmartGCS has been built on Windows using **MSVC 2022 + Qt 6.10.3** with the custom build script. Upstream QGroundControl supports other desktop and mobile platforms; SmartGCS extensions still need to be built and validated separately on those platforms.
+
+### Prerequisites
+
+- Git and MSVC 2022 Build Tools with the C++ toolchain.
+- Qt 6.10.3 with the `msvc2022_64` kit and the modules required by the upstream build guide.
+- CMake 3.28 or later, Ninja, Python, and the project's Python tooling dependencies.
+- For the complete environment setup, see the [QGC build guide](docs/en/qgc-dev-guide/getting_started/index.md) and [development tools guide](tools/README.md).
+
+### Clone and build
+
+```powershell
+git clone https://github.com/gz82570636/SmartGCS.git
+cd SmartGCS
+
+.\custom\tools\build_windows_c.cmd
+```
+
+The script defaults to `C:\Qt\6.10.3\msvc2022_64`, discovers MSVC, and finds CMake, Ninja, and Python on `PATH`. Override tool locations with `QT_ROOT`, `VCVARS`, `CMAKE_EXE`, `NINJA_EXE`, or `SMARTGCS_PYTHON`. See the [build script](custom/tools/build_windows_c.cmd) for details.
+
+The deployed runtime is placed in:
+
+```text
+build/staging/
+├── bin/SmartGCS.exe
+├── lib/
+└── libexec/
+```
+
+Keep the complete deployment directory when running or distributing the application so it can locate the Qt, QML, and GStreamer runtime files.
+
+## Project Structure
+
+| Path | Contents |
+| --- | --- |
+| [`custom/src/`](custom/src/) | SmartGCS plugin, Fly View extensions, and MCP Bridge implementation |
+| [`custom/res/`](custom/res/) | Branding, AI MCP settings page, and assistant overlay |
+| [`custom/skills/smartgcs/`](custom/skills/smartgcs/) | Agent Skill and local CLI |
+| [`custom/docs/`](custom/docs/) | MCP connection documentation |
+| [`custom/tools/`](custom/tools/) | Windows build script and stdio proxy |
+| [`src/`](src/) | QGroundControl core modules and related project changes |
+| [`test/`](test/) · [`tools/`](tools/) | Tests, development tools, and quality checks |
+| [`docs/`](docs/) · [`translations/`](translations/) | Documentation and translations |
+
+## Contributing
+
+Report problems and suggest improvements through [Issues](https://github.com/gz82570636/SmartGCS/issues), or submit a Pull Request. Include your operating system, application version, steps to reproduce, and relevant logs. Screenshots help with UI issues.
+
+Before contributing, read [AGENTS.md](AGENTS.md), the [coding style guide](CODING_STYLE.md), and the [contributing guide](.github/CONTRIBUTING.md). Build, test, and lint commands are documented in [tools/README.md](tools/README.md).
+
+## Acknowledgments
+
+**Special thanks to the [QGroundControl](https://github.com/mavlink/qgroundcontrol) team, maintainers, and every contributor.**
+
+QGC provides the ground station architecture, flight controller communication, mission planning, parameter system, and cross-platform interface on which SmartGCS depends. This sustained open-source work makes it possible for SmartGCS to explore collaboration between AI and drone operators.
+
+We also thank MAVLink, PX4, ArduPilot, Qt, GStreamer, and their communities for the protocol, flight control, interface, and video capabilities that support this project.
+
+- [QGroundControl source](https://github.com/mavlink/qgroundcontrol)
+- [QGC user manual](https://docs.qgroundcontrol.com/master/en/qgc-user-guide/)
+- [QGC developer guide](https://docs.qgroundcontrol.com/master/en/qgc-dev-guide/)
+- [MAVLink documentation](https://mavlink.io/)
+
+## License
+
+SmartGCS additions use the repository's [Apache 2.0 license](LICENSE). Upstream QGroundControl files retain their existing [Apache 2.0](LICENSE-APACHE) / [GPL v3](LICENSE-GPL) license notices. Third-party components retain their own licenses and copyright notices. For Qt build and distribution licensing information, see the repository's [QGroundControl license information](.github/COPYING.md).
+
+## Star History
+
+[![Star History Chart](https://star-history.dera.page/svg?repos=gz82570636/SmartGCS&type=date&legend=top-left)](https://star-history.dera.page/#gz82570636/SmartGCS&type=date&legend=top-left)

@@ -5,6 +5,10 @@
 <h1 align="center">SmartGCS</h1>
 
 <p align="center">
+  <strong>简体中文</strong> | <a href="README.en.md">English</a>
+</p>
+
+<p align="center">
   <strong>Smarter Ground Control Station · AI 智能无人机地面站</strong><br>
   连接飞控、飞手与 AI，让地面站成为智能助手的实时工作台。
 </p>
@@ -32,8 +36,6 @@
 **SmartGCS** 是基于 [QGroundControl（QGC）](https://github.com/mavlink/qgroundcontrol) 开发的 AI 智能无人机地面站，面向 PX4、ArduPilot 等 MAVLink 飞控平台。
 
 在 QGC 飞行监控、航线规划和设备配置能力的基础上，SmartGCS 内置 **MCP（Model Context Protocol）服务**，让外部 AI 客户端能够读取实时遥测、分析飞控告警、查询参数，并按照地面站的操作策略发起控制请求。AI 的建议和待确认操作可以直接呈现在飞行界面的助手浮层中。
-
-*SmartGCS is an AI-enabled ground control station built on QGroundControl. Its embedded MCP server connects AI clients to live vehicle data, parameters, mission state, and supported control actions.*
 
 > 感谢 QGroundControl 开发团队和所有贡献者。SmartGCS 的地面站核心能力建立在 QGC 的开源成果之上，自定义品牌与 AI 扩展主要位于 [`custom/`](custom/) 目录。
 
