@@ -151,7 +151,7 @@ SmartGCS 已有 Windows 构建产物，当前自定义脚本使用 **MSVC 2022 +
 
 - Git、MSVC 2022 Build Tools（C++ 工具链）。
 - Qt 6.10.3，使用 `msvc2022_64` 套件，并安装上游构建指南要求的模块。
-- CMake 3.28 或更高版本、Ninja、Python，以及项目工具所需的 Python 依赖。
+- CMake 3.28 或更高版本、Ninja、Python，以及用于安装锁定 Python 依赖的 uv。
 - 完整依赖与配置方式参见 [QGC 构建指南](docs/en/qgc-dev-guide/getting_started/index.md) 和 [项目工具说明](tools/README.md)。
 
 ### 获取源码并编译
@@ -160,10 +160,13 @@ SmartGCS 已有 Windows 构建产物，当前自定义脚本使用 **MSVC 2022 +
 git clone https://github.com/gz82570636/SmartGCS.git
 cd SmartGCS
 
+# 安装代码生成脚本所需的锁定依赖
+uv sync --frozen --project tools --group scripts
+
 .\custom\tools\build_windows_c.cmd
 ```
 
-脚本默认使用 `C:\Qt\6.10.3\msvc2022_64`，自动查找 MSVC，并从 `PATH` 查找 CMake、Ninja 和 Python。需要调整工具路径时，可设置 `QT_ROOT`、`VCVARS`、`CMAKE_EXE`、`NINJA_EXE` 或 `SMARTGCS_PYTHON`，详见 [构建脚本](custom/tools/build_windows_c.cmd)。
+脚本默认使用 `C:\Qt\6.10.3\msvc2022_64`，自动查找 MSVC，并从 `PATH` 查找 CMake、Ninja。Python 优先使用 `tools/.venv` 中的项目环境，再尝试已有构建缓存与 `PATH`。需要调整工具路径时，可设置 `QT_ROOT`、`VCVARS`、`CMAKE_EXE`、`NINJA_EXE` 或 `SMARTGCS_PYTHON`，详见 [构建脚本](custom/tools/build_windows_c.cmd)。
 
 构建完成后，部署目录为：
 
@@ -175,6 +178,8 @@ build/staging/
 ```
 
 运行和分发时请保留完整部署目录，确保 Qt、QML 与 GStreamer 运行时可被找到。
+
+构建脚本还会生成 **`build/SmartGCS.lnk` 启动快捷方式**，并检查构建目录与部署目录中程序的所有 Windows 图标帧是否与 SmartGCS 图标一致。旧构建残留的 `build/Release/QGroundControl.exe` 会归档到 `build/previous-release/`，避免混淆启动入口。
 
 ## 项目结构
 
@@ -194,6 +199,8 @@ build/staging/
 欢迎通过 [Issues](https://github.com/gz82570636/SmartGCS/issues) 反馈问题、提出建议，或提交 Pull Request。反馈时请附上系统环境、版本、复现步骤及相关日志；界面问题也可以附截图。
 
 开发前请阅读 [AGENTS.md](AGENTS.md)、[代码风格](CODING_STYLE.md) 和 [贡献指南](.github/CONTRIBUTING.md)。构建、测试和检查命令见 [tools/README.md](tools/README.md)。
+
+提交内容应包含源码、必要品牌资源、文档及共享工程配置。构建产物、运行日志、缓存和个人 IDE / AI 工具状态由 `.gitignore` 排除；发布软件包通过 Releases 分发。
 
 ## 致谢
 

@@ -151,7 +151,7 @@ SmartGCS has been built on Windows using **MSVC 2022 + Qt 6.10.3** with the cust
 
 - Git and MSVC 2022 Build Tools with the C++ toolchain.
 - Qt 6.10.3 with the `msvc2022_64` kit and the modules required by the upstream build guide.
-- CMake 3.28 or later, Ninja, Python, and the project's Python tooling dependencies.
+- CMake 3.28 or later, Ninja, Python, and uv for installing the locked Python dependencies.
 - For the complete environment setup, see the [QGC build guide](docs/en/qgc-dev-guide/getting_started/index.md) and [development tools guide](tools/README.md).
 
 ### Clone and build
@@ -160,10 +160,13 @@ SmartGCS has been built on Windows using **MSVC 2022 + Qt 6.10.3** with the cust
 git clone https://github.com/gz82570636/SmartGCS.git
 cd SmartGCS
 
+# Install the locked code-generation dependencies
+uv sync --frozen --project tools --group scripts
+
 .\custom\tools\build_windows_c.cmd
 ```
 
-The script defaults to `C:\Qt\6.10.3\msvc2022_64`, discovers MSVC, and finds CMake, Ninja, and Python on `PATH`. Override tool locations with `QT_ROOT`, `VCVARS`, `CMAKE_EXE`, `NINJA_EXE`, or `SMARTGCS_PYTHON`. See the [build script](custom/tools/build_windows_c.cmd) for details.
+The script defaults to `C:\Qt\6.10.3\msvc2022_64`, discovers MSVC, and finds CMake and Ninja on `PATH`. For Python, it prefers the project environment in `tools/.venv`, then tries the existing build cache and `PATH`. Override tool locations with `QT_ROOT`, `VCVARS`, `CMAKE_EXE`, `NINJA_EXE`, or `SMARTGCS_PYTHON`. See the [build script](custom/tools/build_windows_c.cmd) for details.
 
 The deployed runtime is placed in:
 
@@ -175,6 +178,8 @@ build/staging/
 ```
 
 Keep the complete deployment directory when running or distributing the application so it can locate the Qt, QML, and GStreamer runtime files.
+
+The build script also creates a **`build/SmartGCS.lnk` launcher** and checks every Windows icon frame in both the build and deployed executables against the SmartGCS icon. A legacy `build/Release/QGroundControl.exe` is archived under `build/previous-release/` to keep the launch targets clear.
 
 ## Project Structure
 
@@ -194,6 +199,8 @@ Keep the complete deployment directory when running or distributing the applicat
 Report problems and suggest improvements through [Issues](https://github.com/gz82570636/SmartGCS/issues), or submit a Pull Request. Include your operating system, application version, steps to reproduce, and relevant logs. Screenshots help with UI issues.
 
 Before contributing, read [AGENTS.md](AGENTS.md), the [coding style guide](CODING_STYLE.md), and the [contributing guide](.github/CONTRIBUTING.md). Build, test, and lint commands are documented in [tools/README.md](tools/README.md).
+
+Commit source code, required branding assets, documentation, and shared project configuration. Build outputs, runtime logs, caches, and personal IDE or AI tool state are excluded by `.gitignore`; distribute release packages through Releases.
 
 ## Acknowledgments
 

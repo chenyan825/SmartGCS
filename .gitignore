@@ -1,5 +1,5 @@
 # ==============================================================================
-# QGroundControl - Git Ignore Patterns
+# SmartGCS / QGroundControl - Git Ignore Patterns
 # ==============================================================================
 
 # ------------------------------------------------------------------------------
@@ -70,6 +70,7 @@ obj/
 debug/
 release/
 /qgroundcontrol
+/SmartGCS
 bin/*.exe
 bin/*.txt
 bin/mac
@@ -165,6 +166,14 @@ Qt*-linux*.tar.*
 .gemini/
 .geminiignore
 .cursorignore
+.agents/
+.codebuddy/
+.workbuddy/
+.copilot/
+.zcode/
+
+# Machine-specific Windows launch shortcuts
+/*.lnk
 
 # Python tooling caches
 .ruff_cache/
