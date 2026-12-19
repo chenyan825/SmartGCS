@@ -199,7 +199,7 @@ Rectangle {
         anchors.margins:    -_horizontalMargin * 2
         color:              qgcPal.windowPanel
         border.color:       qgcPal.borderSubtle
-        radius:             ScreenTools.defaultBorderRadius
+        radius:             ScreenTools.panelBorderRadius
     }
 
     ColumnLayout {
@@ -356,7 +356,8 @@ Rectangle {
                                 color:          sectionBtn.sectionChecked || sectionBtn.pressed ? qgcPal.accentSubtle : (sectionBtn.enabled && sectionBtn.hovered ? qgcPal.windowCard : "transparent")
                                 border.width:   sectionBtn.sectionChecked || sectionBtn.pressed ? 1 : 0
                                 border.color:   qgcPal.accent
-                                radius:         ScreenTools.defaultFontPixelWidth / 2
+                                radius:         ScreenTools.defaultBorderRadius
+                                Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast } }
                             }
 
                             contentItem: QGCLabel {

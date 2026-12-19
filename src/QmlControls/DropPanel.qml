@@ -60,7 +60,7 @@ Popup {
 
         Rectangle {
             x:      _dropRight ? _arrowPointWidth : 0
-            radius: ScreenTools.defaultFontPixelHeight / 2
+            radius: ScreenTools.panelBorderRadius
             width:  parent.implicitWidth - _arrowPointWidth
             height: parent.implicitHeight
             color:  _qgcPal.window

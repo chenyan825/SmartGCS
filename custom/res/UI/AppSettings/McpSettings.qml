@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -8,26 +10,28 @@ import QGroundControl.Controls
 Rectangle {
     id: root
     anchors.fill: parent
-    color: "#12161E"
+    color: qgcPal.window
 
+    // qmllint disable unqualified
     readonly property var _settings: typeof mcpSettings !== "undefined" ? mcpSettings : null
     readonly property var _mcp: typeof mcpBridge !== "undefined" ? mcpBridge : null
-    readonly property bool _running: _mcp !== null && _mcp.running
-    readonly property bool _authEnforced: _mcp !== null && _mcp.authEnforced
-    readonly property string _safetyMode: _settings ? _settings.mcpSafetyMode : "confirm_write"
+    // qmllint enable unqualified
+    readonly property bool _running: root._mcp !== null && root._mcp.running
+    readonly property bool _authEnforced: root._mcp !== null && root._mcp.authEnforced
+    readonly property string _safetyMode: root._settings ? root._settings.mcpSafetyMode : "confirm_write"
 
-    // Design tokens (modern dark GCS theme)
-    readonly property color _bgCard: "#1B212C"
-    readonly property color _bgInset: "#10141C"
-    readonly property color _bgHover: "#232B3A"
-    readonly property color _border: "#2B3445"
-    readonly property color _borderFocus: "#3B82F6"
-    readonly property color _accent: "#3B82F6"
-    readonly property color _green: "#22C55E"
-    readonly property color _amber: "#F59E0B"
-    readonly property color _red: "#EF4444"
-    readonly property color _textPrimary: "#E6EDF3"
-    readonly property color _textMuted: "#8B949E"
+    QGCPalette { id: qgcPal; colorGroupEnabled: root.enabled }
+
+    readonly property color _bgCard: qgcPal.windowCard
+    readonly property color _bgInset: qgcPal.windowInset
+    readonly property color _bgHover: qgcPal.accentSubtle
+    readonly property color _border: qgcPal.borderSubtle
+    readonly property color _accent: qgcPal.accent
+    readonly property color _aiAccent: qgcPal.brandAccent
+    readonly property color _amber: qgcPal.warningText
+    readonly property color _red: qgcPal.errorText
+    readonly property color _textPrimary: qgcPal.textPrimary
+    readonly property color _textMuted: qgcPal.textSecondary
 
     property int _configTab: 0 // 0=HTTP, 1=SSE, 2=Stdio
     property bool _copiedHint: false
@@ -46,112 +50,65 @@ Rectangle {
     }
 
     function _commit(overrideEnabled, overrideSafety, overrideAuth) {
-        if (!_settings) {
+        if (!root._settings) {
             return
         }
-        const en = (overrideEnabled !== undefined) ? overrideEnabled : _settings.mcpEnabled
-        const sf = (overrideSafety !== undefined) ? overrideSafety : _settings.mcpSafetyMode
-        const au = (overrideAuth !== undefined) ? overrideAuth : _settings.mcpRequireAuthOnLoopback
+        const en = (overrideEnabled !== undefined) ? overrideEnabled : root._settings.mcpEnabled
+        const sf = (overrideSafety !== undefined) ? overrideSafety : root._settings.mcpSafetyMode
+        const au = (overrideAuth !== undefined) ? overrideAuth : root._settings.mcpRequireAuthOnLoopback
         const parsedPort = parseInt(mcpPortField.text, 10)
         const usePort = (isNaN(parsedPort) || parsedPort <= 0 || parsedPort > 65535) ? 19100 : parsedPort
-        _settings.applyMcpSettings(en, mcpHostField.text, usePort, sf, au)
+        root._settings.applyMcpSettings(en, mcpHostField.text, usePort, sf, au)
     }
 
     function _currentSnippet() {
-        if (!_mcp) {
+        if (!root._mcp) {
             return ""
         }
-        if (_configTab === 1) return _mcp.sseConfigJson
-        if (_configTab === 2) return _mcp.stdioConfigJson
-        return _mcp.clientConfigJson
+        if (_configTab === 1) return root._mcp.sseConfigJson
+        if (_configTab === 2) return root._mcp.stdioConfigJson
+        return root._mcp.clientConfigJson
     }
 
-    // Reusable sleek dark input
-    component DarkInput: TextField {
-        color: root._textPrimary
-        placeholderTextColor: root._textMuted
-        selectionColor: root._accent
-        selectedTextColor: "white"
-        font.pixelSize: 13
-        leftPadding: 12
-        rightPadding: 12
-        topPadding: 8
-        bottomPadding: 8
-        implicitHeight: 36
-        background: Rectangle {
-            radius: 7
-            color: root._bgInset
-            border.color: parent.activeFocus ? root._borderFocus : root._border
-            border.width: parent.activeFocus ? 2 : 1
-        }
+    component ThemedInput: QGCTextField {
+        font.pointSize: ScreenTools.defaultFontPointSize
     }
 
-    // Reusable modern pill button
-    component PillButton: Rectangle {
-        id: btn
-        property string text: ""
-        property bool primary: false
+    component ActionButton: QGCButton {
         property bool success: false
-        signal clicked()
-
-        implicitHeight: 34
-        implicitWidth: Math.max(84, btnLabel.implicitWidth + 24)
-        radius: 7
-        color: {
-            if (success) return "#166534"
-            if (primary) return btnMouse.pressed ? "#1D4ED8" : (btnMouse.containsMouse ? "#2563EB" : root._accent)
-            return btnMouse.pressed ? "#2C3649" : (btnMouse.containsMouse ? root._bgHover : "#212836")
-        }
-        border.color: success ? root._green : (primary ? "#60A5FA" : root._border)
-        border.width: 1
-
-        Text {
-            id: btnLabel
-            anchors.centerIn: parent
-            text: btn.text
-            color: (btn.primary || btn.success) ? "white" : root._textPrimary
-            font.pixelSize: 12
-            font.bold: btn.primary || btn.success
-        }
-        MouseArea {
-            id: btnMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: btn.clicked()
-        }
+        backgroundColor: success ? qgcPal.accentSubtle : (primary ? qgcPal.accent : qgcPal.windowInset)
     }
 
-    // Reusable modern toggle switch
-    component ModernSwitch: Rectangle {
+    component ModernSwitch: Switch {
         id: sw
-        property bool checked: false
-        signal toggled(bool value)
+        signal valueToggled(bool value)
 
-        implicitWidth: 44
-        implicitHeight: 24
-        radius: 12
-        color: checked ? root._green : "#2D3648"
-        border.color: checked ? "#4ADE80" : "#3E495E"
-        border.width: 1
+        implicitWidth: ScreenTools.defaultFontPixelHeight * 2.5
+        implicitHeight: ScreenTools.defaultFontPixelHeight * 1.4
+        padding: 0
+        onToggled: valueToggled(checked)
 
-        Behavior on color { ColorAnimation { duration: 140 } }
+        indicator: Rectangle {
+            width: sw.width
+            height: sw.height
+            radius: height / 2
+            color: sw.checked ? root._accent : qgcPal.borderSubtle
+            border.color: sw.activeFocus ? root._accent : color
+            border.width: 1
+            Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast } }
 
-        Rectangle {
-            width: 18
-            height: 18
-            radius: 9
-            y: 3
-            x: sw.checked ? (sw.width - width - 3) : 3
-            color: "white"
-            Behavior on x { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+            Rectangle {
+                readonly property real inset: parent.height * 0.125
+                width: parent.height - inset * 2
+                height: width
+                radius: height / 2
+                y: inset
+                x: sw.checked ? parent.width - width - inset : inset
+                color: qgcPal.accentText
+                Behavior on x { NumberAnimation { duration: ScreenTools.motionDuration; easing.type: Easing.OutCubic } }
+            }
         }
-
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: sw.toggled(!sw.checked)
-        }
+        contentItem: Item { }
     }
 
     // Reusable selectable safety policy card
@@ -166,9 +123,16 @@ Rectangle {
 
         Layout.fillWidth: true
         implicitHeight: pcCol.implicitHeight + 22
-        radius: 9
-        color: selected ? "#1B283D" : (pcMouse.containsMouse ? root._bgHover : root._bgInset)
-        border.color: selected ? badgeColor : root._border
+        radius: ScreenTools.cardBorderRadius
+        activeFocusOnTab: true
+        Accessible.role: Accessible.RadioButton
+        Accessible.name: title
+        Accessible.checked: selected
+        Keys.onSpacePressed: root._commit(undefined, pc.modeKey, undefined)
+        Keys.onReturnPressed: root._commit(undefined, pc.modeKey, undefined)
+        Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast } }
+        color: selected ? qgcPal.accentSubtle : (pcMouse.containsMouse ? root._bgHover : root._bgInset)
+        border.color: selected ? root._accent : root._border
         border.width: selected ? 2 : 1
 
         RowLayout {
@@ -180,19 +144,19 @@ Rectangle {
             spacing: 12
 
             Rectangle {
-                width: 16
-                height: 16
-                radius: 8
+                Layout.preferredWidth: ScreenTools.defaultFontPixelHeight
+                Layout.preferredHeight: ScreenTools.defaultFontPixelHeight
+                radius: height / 2
                 color: "transparent"
-                border.color: pc.selected ? pc.badgeColor : root._textMuted
+                border.color: pc.selected ? root._accent : root._textMuted
                 border.width: 2
                 Rectangle {
                     anchors.centerIn: parent
                     width: 8
                     height: 8
-                    radius: 4
+                    radius: height / 2
                     visible: pc.selected
-                    color: pc.badgeColor
+                    color: root._accent
                 }
             }
 
@@ -210,7 +174,7 @@ Rectangle {
                     }
                     Rectangle {
                         visible: pc.badge.length > 0
-                        radius: 4
+                        radius: height / 2
                         color: Qt.rgba(pc.badgeColor.r, pc.badgeColor.g, pc.badgeColor.b, 0.18)
                         border.color: Qt.rgba(pc.badgeColor.r, pc.badgeColor.g, pc.badgeColor.b, 0.55)
                         border.width: 1
@@ -220,7 +184,7 @@ Rectangle {
                             id: pcBadgeLbl
                             anchors.centerIn: parent
                             text: pc.badge
-                            color: pc.badgeColor
+                            color: root._textPrimary
                             font.pixelSize: 10
                             font.bold: true
                         }
@@ -267,9 +231,9 @@ Rectangle {
             Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: heroCol.implicitHeight + 32
-                radius: 12
+                radius: ScreenTools.panelBorderRadius
                 color: root._bgCard
-                border.color: root._running ? "#1E4631" : root._border
+                border.color: root._border
                 border.width: 1
 
                 ColumnLayout {
@@ -286,16 +250,16 @@ Rectangle {
 
                         // Accent emblem
                         Rectangle {
-                            width: 40
-                            height: 40
-                            radius: 10
-                            color: root._running ? "#143322" : "#222A38"
-                            border.color: root._running ? root._green : root._border
+                            Layout.preferredWidth: ScreenTools.defaultFontPixelHeight * 2.25
+                            Layout.preferredHeight: ScreenTools.defaultFontPixelHeight * 2.25
+                            radius: ScreenTools.cardBorderRadius
+                            color: root._running ? root._aiAccent : root._bgInset
+                            border.color: root._running ? root._aiAccent : root._border
                             border.width: 1
                             Text {
                                 anchors.centerIn: parent
                                 text: "MCP"
-                                color: root._running ? root._green : root._textMuted
+                                color: root._running ? (qgcPal.globalTheme === QGCPalette.Dark ? qgcPal.window : qgcPal.textPrimary) : root._textMuted
                                 font.pixelSize: 12
                                 font.bold: true
                             }
@@ -322,22 +286,22 @@ Rectangle {
                         // Status pill + refresh button + master switch
                         RowLayout {
                             spacing: 10
-                            PillButton {
+                            ActionButton {
                                 text: root._refreshedHint ? qsTr("✓ 已刷新") : qsTr("刷新服务")
                                 success: root._refreshedHint
                                 onClicked: {
-                                    if (_mcp) {
+                                    if (root._mcp) {
                                         root._commit()
-                                        _mcp.restartServer()
+                                        root._mcp.restartServer()
                                         root._refreshedHint = true
                                         refreshedTimer.restart()
                                     }
                                 }
                             }
                             Rectangle {
-                                radius: 12
-                                color: root._running ? "#132D1E" : "#242B38"
-                                border.color: root._running ? root._green : root._border
+                                radius: ScreenTools.panelBorderRadius
+                                color: root._bgInset
+                                border.color: root._running ? root._aiAccent : root._border
                                 border.width: 1
                                 implicitWidth: stRow.implicitWidth + 18
                                 implicitHeight: 26
@@ -346,22 +310,22 @@ Rectangle {
                                     anchors.centerIn: parent
                                     spacing: 6
                                     Rectangle {
-                                        width: 7
-                                        height: 7
-                                        radius: 4
-                                        color: root._running ? root._green : root._textMuted
+                                        Layout.preferredWidth: ScreenTools.defaultFontPixelWidth
+                                        Layout.preferredHeight: ScreenTools.defaultFontPixelWidth
+                                        radius: height / 2
+                                        color: root._running ? root._aiAccent : root._textMuted
                                     }
                                     Text {
                                         text: root._running ? qsTr("运行中") : qsTr("已停止")
-                                        color: root._running ? root._green : root._textMuted
+                                        color: root._textPrimary
                                         font.pixelSize: 12
                                         font.bold: true
                                     }
                                 }
                             }
                             ModernSwitch {
-                                checked: _settings ? _settings.mcpEnabled : true
-                                onToggled: (val) => root._commit(val, undefined, undefined)
+                                checked: root._settings ? root._settings.mcpEnabled : true
+                                onValueToggled: (val) => root._commit(val, undefined, undefined)
                             }
                         }
                     }
@@ -376,7 +340,7 @@ Rectangle {
                         Rectangle {
                             Layout.fillWidth: true
                             implicitHeight: 54
-                            radius: 8
+                            radius: ScreenTools.cardBorderRadius
                             color: root._bgInset
                             border.color: root._border
                             ColumnLayout {
@@ -387,7 +351,7 @@ Rectangle {
                                 Text {
                                     Layout.fillWidth: true
                                     elide: Text.ElideRight
-                                    text: _mcp ? _mcp.endpointUrl : "http://127.0.0.1:19100/mcp"
+                                    text: root._mcp ? root._mcp.endpointUrl : "http://127.0.0.1:19100/mcp"
                                     color: root._textPrimary
                                     font.family: "Consolas"
                                     font.pixelSize: 13
@@ -399,7 +363,7 @@ Rectangle {
                         Rectangle {
                             Layout.fillWidth: true
                             implicitHeight: 54
-                            radius: 8
+                            radius: ScreenTools.cardBorderRadius
                             color: root._bgInset
                             border.color: root._border
                             ColumnLayout {
@@ -409,7 +373,7 @@ Rectangle {
                                 Text { text: qsTr("认证策略"); color: root._textMuted; font.pixelSize: 11 }
                                 Text {
                                     text: root._authEnforced ? qsTr("Bearer Token 校验") : qsTr("本机回环免密直连")
-                                    color: root._authEnforced ? root._amber : root._green
+                                    color: root._textPrimary
                                     font.pixelSize: 13
                                     font.bold: true
                                 }
@@ -419,7 +383,7 @@ Rectangle {
                         Rectangle {
                             Layout.fillWidth: true
                             implicitHeight: 54
-                            radius: 8
+                            radius: ScreenTools.cardBorderRadius
                             color: root._bgInset
                             border.color: root._border
                             ColumnLayout {
@@ -428,8 +392,8 @@ Rectangle {
                                 spacing: 2
                                 Text { text: qsTr("已处理请求 / 待确认"); color: root._textMuted; font.pixelSize: 11 }
                                 Text {
-                                    text: _mcp ? qsTr("%1 次  ·  %2 项待确认").arg(_mcp.requestCount).arg(_mcp.pendingCount) : "0 · 0"
-                                    color: (_mcp && _mcp.pendingCount > 0) ? root._amber : root._textPrimary
+                                    text: root._mcp ? qsTr("%1 次  ·  %2 项待确认").arg(root._mcp.requestCount).arg(root._mcp.pendingCount) : "0 · 0"
+                                    color: root._textPrimary
                                     font.pixelSize: 13
                                     font.bold: true
                                 }
@@ -440,9 +404,9 @@ Rectangle {
                     // Error banner if listen failed
                     Rectangle {
                         Layout.fillWidth: true
-                        visible: _mcp !== null && _mcp.lastError && _mcp.lastError.length > 0
-                        radius: 7
-                        color: "#2D1819"
+                        visible: root._mcp !== null && root._mcp.lastError && root._mcp.lastError.length > 0
+                        radius: ScreenTools.defaultBorderRadius
+                        color: Qt.rgba(root._red.r, root._red.g, root._red.b, 0.08)
                         border.color: root._red
                         border.width: 1
                         implicitHeight: errTxt.implicitHeight + 16
@@ -451,9 +415,9 @@ Rectangle {
                             anchors.fill: parent
                             anchors.margins: 8
                             wrapMode: Text.WordWrap
-                            color: "#FCA5A5"
+                            color: root._red
                             font.pixelSize: 12
-                            text: _mcp ? qsTr("服务异常：%1").arg(_mcp.lastError) : ""
+                            text: root._mcp ? qsTr("服务异常：%1").arg(root._mcp.lastError) : ""
                         }
                     }
                 }
@@ -471,7 +435,7 @@ Rectangle {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     implicitHeight: netCol.implicitHeight + 32
-                    radius: 12
+                    radius: ScreenTools.panelBorderRadius
                     color: root._bgCard
                     border.color: root._border
                     border.width: 1
@@ -498,10 +462,10 @@ Rectangle {
                                 Layout.fillWidth: true
                                 spacing: 4
                                 Text { text: qsTr("监听地址"); color: root._textMuted; font.pixelSize: 12 }
-                                DarkInput {
+                                ThemedInput {
                                     id: mcpHostField
                                     Layout.fillWidth: true
-                                    text: _settings ? _settings.mcpHost : "127.0.0.1"
+                                    text: root._settings ? root._settings.mcpHost : "127.0.0.1"
                                     onEditingFinished: root._commit()
                                 }
                             }
@@ -509,10 +473,10 @@ Rectangle {
                                 Layout.preferredWidth: 110
                                 spacing: 4
                                 Text { text: qsTr("端口"); color: root._textMuted; font.pixelSize: 12 }
-                                DarkInput {
+                                ThemedInput {
                                     id: mcpPortField
                                     Layout.fillWidth: true
-                                    text: _settings ? String(_settings.mcpPort) : "19100"
+                                    text: root._settings ? String(root._settings.mcpPort) : "19100"
                                     inputMethodHints: Qt.ImhDigitsOnly
                                     onEditingFinished: root._commit()
                                 }
@@ -522,7 +486,7 @@ Rectangle {
                         // Loopback auth toggle row
                         Rectangle {
                             Layout.fillWidth: true
-                            radius: 8
+                            radius: ScreenTools.cardBorderRadius
                             color: root._bgInset
                             border.color: root._border
                             implicitHeight: lbRow.implicitHeight + 16
@@ -550,8 +514,8 @@ Rectangle {
                                     }
                                 }
                                 ModernSwitch {
-                                    checked: _settings ? _settings.mcpRequireAuthOnLoopback : false
-                                    onToggled: (val) => root._commit(undefined, undefined, val)
+                                    checked: root._settings ? root._settings.mcpRequireAuthOnLoopback : false
+                                    onValueToggled: (val) => root._commit(undefined, undefined, val)
                                 }
                             }
                         }
@@ -563,15 +527,15 @@ Rectangle {
                             RowLayout {
                                 Layout.fillWidth: true
                                 spacing: 8
-                                DarkInput {
+                                ThemedInput {
                                     Layout.fillWidth: true
                                     readOnly: true
                                     font.family: "Consolas"
-                                    text: _settings ? _settings.mcpToken : ""
+                                    text: root._settings ? root._settings.mcpToken : ""
                                 }
-                                PillButton {
+                                ActionButton {
                                     text: qsTr("重置密钥")
-                                    onClicked: if (_settings) _settings.regenerateMcpToken()
+                                    onClicked: if (root._settings) root._settings.regenerateMcpToken()
                                 }
                             }
                         }
@@ -579,8 +543,8 @@ Rectangle {
                         Rectangle {
                             Layout.fillWidth: true
                             visible: mcpHostField.text.trim() !== "127.0.0.1" && mcpHostField.text.trim() !== "localhost"
-                            radius: 7
-                            color: "#2B2112"
+                            radius: ScreenTools.defaultBorderRadius
+                            color: Qt.rgba(root._amber.r, root._amber.g, root._amber.b, 0.08)
                             border.color: root._amber
                             border.width: 1
                             implicitHeight: lanWarn.implicitHeight + 14
@@ -589,7 +553,7 @@ Rectangle {
                                 anchors.fill: parent
                                 anchors.margins: 7
                                 wrapMode: Text.WordWrap
-                                color: "#FCD34D"
+                                color: root._amber
                                 font.pixelSize: 12
                                 text: qsTr("局域网暴露提醒：非 127.0.0.1 绑定时，请妥善保管上方 Bearer Token。")
                             }
@@ -602,7 +566,7 @@ Rectangle {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     implicitHeight: secCol.implicitHeight + 32
-                    radius: 12
+                    radius: ScreenTools.panelBorderRadius
                     color: root._bgCard
                     border.color: root._border
                     border.width: 1
@@ -626,7 +590,7 @@ Rectangle {
                             modeKey: "readonly"
                             title: qsTr("只读观测模式")
                             badge: qsTr("最安全")
-                            badgeColor: root._green
+                            badgeColor: root._border
                             desc: qsTr("仅允许 AI 读取实时遥测、告警、任务与全部参数，并在界面弹出诊断建议，禁止一切改参与飞行控制。")
                         }
 
@@ -642,7 +606,7 @@ Rectangle {
                             modeKey: "auto"
                             title: qsTr("自动执行模式")
                             badge: qsTr("带范围校验")
-                            badgeColor: root._amber
+                            badgeColor: root._border
                             desc: qsTr("通过范围与枚举校验后直接执行 AI 的改参与控制指令，无需弹窗确认，适用于仿真与台架调试。")
                         }
 
@@ -650,7 +614,7 @@ Rectangle {
                             modeKey: "unrestricted"
                             title: qsTr("完全免确认模式")
                             badge: qsTr("高风险 · 全权直通")
-                            badgeColor: root._red
+                            badgeColor: root._border
                             desc: qsTr("完全不需要人工确认，AI 可直接修改任意参数（含跳过范围软限制）及执行解锁、起飞、切模式等所有风险操作。")
                         }
                     }
@@ -661,7 +625,7 @@ Rectangle {
             Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: cfgCol.implicitHeight + 32
-                radius: 12
+                radius: ScreenTools.panelBorderRadius
                 color: root._bgCard
                 border.color: root._border
                 border.width: 1
@@ -684,13 +648,13 @@ Rectangle {
                             font.bold: true
                             Layout.fillWidth: true
                         }
-                        PillButton {
+                        ActionButton {
                             text: root._copiedHint ? qsTr("✓ 已复制") : qsTr("复制配置 JSON")
                             primary: !root._copiedHint
                             success: root._copiedHint
                             onClicked: {
-                                if (_mcp) {
-                                    _mcp.copyText(root._currentSnippet())
+                                if (root._mcp) {
+                                    root._mcp.copyText(root._currentSnippet())
                                     root._copiedHint = true
                                     copiedTimer.restart()
                                 }
@@ -708,26 +672,27 @@ Rectangle {
                                 { idx: 2, label: qsTr("Stdio 代理脚本") }
                             ]
                             delegate: Rectangle {
+                                id: protocolTab
                                 required property var modelData
-                                readonly property bool active: root._configTab === modelData.idx
+                                readonly property bool active: root._configTab === protocolTab.modelData.idx
                                 implicitHeight: 30
                                 implicitWidth: tabLbl.implicitWidth + 22
-                                radius: 6
-                                color: active ? "#1D2F4D" : root._bgInset
+                                radius: ScreenTools.defaultBorderRadius
+                                color: active ? qgcPal.accentSubtle : root._bgInset
                                 border.color: active ? root._accent : root._border
                                 border.width: 1
                                 Text {
                                     id: tabLbl
                                     anchors.centerIn: parent
-                                    text: modelData.label
-                                    color: active ? "#93C5FD" : root._textMuted
+                                    text: protocolTab.modelData.label
+                                    color: protocolTab.active ? root._textPrimary : root._textMuted
                                     font.pixelSize: 12
-                                    font.bold: active
+                                    font.bold: protocolTab.active
                                 }
                                 MouseArea {
                                     anchors.fill: parent
                                     cursorShape: Qt.PointingHandCursor
-                                    onClicked: root._configTab = modelData.idx
+                                    onClicked: root._configTab = protocolTab.modelData.idx
                                 }
                             }
                         }
@@ -735,8 +700,8 @@ Rectangle {
 
                     Rectangle {
                         Layout.fillWidth: true
-                        radius: 8
-                        color: "#0D1117"
+                        radius: ScreenTools.cardBorderRadius
+                        color: root._bgInset
                         border.color: root._border
                         border.width: 1
                         implicitHeight: codeTxt.implicitHeight + 24
@@ -748,7 +713,7 @@ Rectangle {
                             readOnly: true
                             selectByMouse: true
                             wrapMode: TextEdit.WrapAnywhere
-                            color: "#A5D6FF"
+                            color: root._textPrimary
                             selectionColor: root._accent
                             font.family: "Consolas"
                             font.pixelSize: 13

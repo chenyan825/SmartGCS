@@ -408,7 +408,7 @@ ApplicationWindow {
 
         background: Rectangle {
             color:  qgcPal.alertBackground
-            radius: ScreenTools.defaultFontPixelWidth / 2
+            radius: ScreenTools.defaultBorderRadius
         }
 
         contentItem: QGCLabel {
@@ -561,7 +561,7 @@ ApplicationWindow {
 
         background: Rectangle {
             color:          qgcPal.alertBackground
-            radius:         ScreenTools.defaultFontPixelHeight * 0.5
+            radius:         ScreenTools.panelBorderRadius
             border.color:   qgcPal.alertBorder
             border.width:   2
 
@@ -572,7 +572,7 @@ ApplicationWindow {
                 anchors.top:                parent.top
                 anchors.topMargin:          -(height / 2)
                 color:                      qgcPal.alertBackground
-                radius:                     ScreenTools.defaultFontPixelHeight * 0.25
+                radius:                     ScreenTools.defaultBorderRadius
                 border.color:               qgcPal.alertBorder
                 border.width:               1
                 width:                      Math.min(vehicleWarningLabel.implicitWidth + _margins, parent.width - ScreenTools.defaultFontPixelHeight)
@@ -647,6 +647,12 @@ ApplicationWindow {
 
     Popup {
         id:             indicatorDrawer
+        enter: Transition {
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: ScreenTools.motionDuration; easing.type: Easing.OutCubic }
+        }
+        exit: Transition {
+            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: ScreenTools.motionDurationFast; easing.type: Easing.OutCubic }
+        }
         x:              calcXPosition()
         y:              ScreenTools.toolbarHeight + _margins
         leftInset:      0
@@ -694,7 +700,7 @@ ApplicationWindow {
                 anchors.fill:   parent
                 color:          QGroundControl.globalPalette.window
                 border.color:   QGroundControl.globalPalette.borderSubtle
-                radius:         indicatorDrawer._margins
+                radius:         ScreenTools.panelBorderRadius
                 opacity:        0.85
             }
 

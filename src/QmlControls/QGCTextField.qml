@@ -91,6 +91,11 @@ TextField {
         implicitWidth:  ScreenTools.implicitTextFieldWidth
         implicitHeight: ScreenTools.implicitTextFieldHeight
 
+        Behavior on border.color {
+            enabled: !control.validationError
+            ColorAnimation { duration: ScreenTools.motionDurationFast }
+        }
+
         RowLayout {
             id:                     unitsHelpLayout
             anchors.top:            parent.top
@@ -113,6 +118,7 @@ TextField {
                 Layout.preferredWidth:  helpLabel.contentWidth * 3
                 Layout.alignment:       Qt.AlignVCenter
                 color:                  control.color
+                radius:                 ScreenTools.defaultBorderRadius
                 visible:                control.showHelp && control.activeFocus
 
                 QGCLabel {

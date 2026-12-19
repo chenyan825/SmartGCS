@@ -40,6 +40,13 @@ Popup {
     focus:              true
     margins:            0
 
+    enter: Transition {
+        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: ScreenTools.motionDuration; easing.type: Easing.OutCubic }
+    }
+    exit: Transition {
+        NumberAnimation { property: "opacity"; from: 1; to: 0; duration: ScreenTools.motionDurationFast; easing.type: Easing.OutCubic }
+    }
+
     default property alias dialogContent: dialogContentParent.data
 
     property string title
@@ -203,7 +210,7 @@ Popup {
         width:          mainLayout.width + _contentMargin * 2
         height:         mainLayout.height + _contentMargin * 2
         color:          _qgcPal.windowCard
-        radius:         root.padding / 2
+        radius:         ScreenTools.panelBorderRadius
         border.width:   1
         border.color:   _qgcPal.borderSubtle
     }
@@ -250,6 +257,7 @@ Popup {
             Layout.preferredWidth:  Math.min(maxAvailableWidth, totalContentWidth)
             Layout.preferredHeight: Math.min(maxAvailableHeight, totalContentHeight)
             color:                  _qgcPal.window
+            radius:                 ScreenTools.cardBorderRadius
 
             property real totalContentWidth:    dialogContentParent.childrenRect.width + _contentMargin * 2
             property real totalContentHeight:   dialogContentParent.childrenRect.height + _contentMargin * 2

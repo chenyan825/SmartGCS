@@ -22,14 +22,19 @@ Item {
     Loader {
         id: mcpOverlayLoader
         anchors.top: parent.top
-        anchors.topMargin: _toolsMargin
+        anchors.topMargin: _root._toolsMargin
         anchors.right: parent.right
-        anchors.rightMargin: _toolsMargin
+        anchors.rightMargin: _root._toolsMargin
         z: 85
         source: "qrc:/Custom/qml/QGroundControl/Controls/McpAssistantOverlay.qml"
         onLoaded: {
             if (item) {
-                item.maxPanelWidth = Qt.binding(function() { return Math.min(_root.width * 0.32, 410) })
+                item.maxPanelHeight = Qt.binding(function() { return _root.height * 0.65 })
+                item.maxPanelWidth = Qt.binding(function() {
+                    return Math.min(_root.width - _root._toolsMargin * 2,
+                                    Math.max(_root.width * 0.32, ScreenTools.defaultFontPixelWidth * 32),
+                                    ScreenTools.defaultFontPixelWidth * 48)
+                })
             }
         }
     }

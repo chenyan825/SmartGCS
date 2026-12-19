@@ -109,19 +109,20 @@ Item {
                 var panelY = 0
                 var panelWidth = parent.width - _arrowPointWidth
                 var panelHeight = parent.height
+                var cornerRadius = Math.min(ScreenTools.panelBorderRadius, panelWidth / 2, panelHeight / 2)
 
                 var context = getContext("2d")
                 context.reset()
                 context.beginPath()
 
-                context.moveTo(panelX, panelY)                              // top left
-                context.lineTo(panelX + panelWidth, panelY)                 // top right
-                context.lineTo(panelX + panelWidth, panelX + panelHeight)   // bottom right
-                context.lineTo(panelX, panelY + panelHeight)                // bottom left
+                context.moveTo(panelX + cornerRadius, panelY)
+                context.arcTo(panelX + panelWidth, panelY, panelX + panelWidth, panelY + panelHeight, cornerRadius)
+                context.arcTo(panelX + panelWidth, panelY + panelHeight, panelX, panelY + panelHeight, cornerRadius)
+                context.arcTo(panelX, panelY + panelHeight, panelX, panelY, cornerRadius)
                 context.lineTo(arrowBase2.x, arrowBase2.y)
                 context.lineTo(arrowPoint.x, arrowPoint.y)
                 context.lineTo(arrowBase1.x, arrowBase1.y)
-                context.lineTo(panelX, panelY)                              // top left
+                context.arcTo(panelX, panelY, panelX + panelWidth, panelY, cornerRadius)
 
                 context.closePath()
                 context.fillStyle = qgcPal.windowCard

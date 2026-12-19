@@ -50,10 +50,10 @@ CheckBox {
         implicitHeight: implicitWidth
         x:              control.leftPadding
         y:              parent.height / 2 - height / 2
-        color:          control.enabled ? "white" : "transparent"
+        color:          qgcPal.windowInset
         border.color:   control.enabled ? qgcPal.textSecondary : qgcPal.borderSubtle
         border.width:   1
-        radius:         ScreenTools.defaultBorderRadius
+        radius:         Math.round(ScreenTools.defaultFontPixelHeight * 0.2)
         opacity:        control.checkedState === Qt.PartiallyChecked ? 0.5 : 1
 
         Rectangle {
@@ -61,6 +61,7 @@ CheckBox {
             color:          qgcPal.accent
             opacity:        control.hovered ? .2 : 0
             radius:         parent.radius
+            Behavior on opacity { NumberAnimation { duration: ScreenTools.motionDurationFast } }
         }
 
         QGCColoredImage {

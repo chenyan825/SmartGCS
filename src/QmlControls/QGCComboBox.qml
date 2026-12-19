@@ -66,7 +66,7 @@ T.ComboBox {
 
     // The items in the popup
     delegate: ItemDelegate {
-        width: _popupWidth
+        width: control.popup.availableWidth
         height: Math.round(popupItemMetrics.height * 1.75)
 
         property string _text: control.textRole ?
@@ -87,6 +87,7 @@ T.ComboBox {
         }
 
         background: Rectangle {
+            radius: ScreenTools.defaultBorderRadius
             color: control.currentIndex === index ? qgcPal.accentSubtle : (highlighted ? qgcPal.windowCard : qgcPal.windowPanel)
             border.width: control.currentIndex === index ? 1 : 0
             border.color: qgcPal.accent
@@ -119,13 +120,15 @@ T.ComboBox {
         border.color: _showHighlight ? qgcPal.accent : qgcPal.borderSubtle
         border.width: 1
         radius: ScreenTools.defaultBorderRadius
+        Behavior on border.color { ColorAnimation { duration: ScreenTools.motionDurationFast } }
     }
 
     popup: T.Popup {
+        padding: Math.round(ScreenTools.defaultFontPixelWidth * 0.5)
         x: Math.max(-_controlPos.x, Math.min(control.width - _popupWidth, control.Window.width - _controlPos.x - _popupWidth))
         y: _openAbove ? -height : control.height
         width: _popupWidth
-        height: Math.min(contentItem.implicitHeight, _openAbove ? _spaceAbove : _spaceBelow)
+        height: Math.min(contentItem.implicitHeight + topPadding + bottomPadding, _openAbove ? _spaceAbove : _spaceBelow)
         topMargin: 6
         bottomMargin: 6
 
@@ -141,19 +144,21 @@ T.ComboBox {
             currentIndex: control.highlightedIndex
             highlightMoveDuration: 0
 
-            Rectangle {
-                z: 10
-                width: parent.width
-                height: parent.height
-                color: "transparent"
-                border.color: qgcPal.borderSubtle
-            }
-
             T.ScrollIndicator.vertical: ScrollIndicator { }
         }
 
         background: Rectangle {
             color: qgcPal.windowPanel
+            radius: ScreenTools.cardBorderRadius
+            border.color: qgcPal.borderSubtle
+            border.width: 1
+        }
+
+        enter: Transition {
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: ScreenTools.motionDuration; easing.type: Easing.OutCubic }
+        }
+        exit: Transition {
+            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: ScreenTools.motionDurationFast; easing.type: Easing.OutCubic }
         }
     }
 }

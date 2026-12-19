@@ -112,7 +112,12 @@ Item {
     property real comboBoxPadding:                  defaultFontPixelWidth
     property real controlVerticalPadding:           Math.round(defaultFontPixelHeight * 0.3)
     property real implicitSliderHeight:             defaultFontPixelHeight
-    property real defaultBorderRadius:              defaultFontPixelWidth / 2
+    property real defaultBorderRadius:              Math.round(defaultFontPixelHeight * 0.55)
+    readonly property real cardBorderRadius:        Math.round(defaultFontPixelHeight * 0.8)
+    readonly property real panelBorderRadius:       Math.round(defaultFontPixelHeight * 1.1)
+    readonly property int motionDurationFast:       120
+    readonly property int motionDuration:           180
+    readonly property int motionDurationSlow:       240
 
     // It's not possible to centralize an even number of pixels, checkBoxIndicatorSize should be an odd number to allow centralization
     property real checkBoxIndicatorSize:            2 * Math.floor(defaultFontPixelHeight / 2) + 1

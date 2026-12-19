@@ -3,8 +3,10 @@
 #include <QtCore/QBuffer>
 #include <QtCore/QCoreApplication>
 #include <QtCore/QDir>
+#include <QtCore/QElapsedTimer>
 #include <QtCore/QFileInfo>
 #include <QtCore/QTimer>
+#include <QtGui/QEnterEvent>
 #include <QtGui/QImage>
 #include <QtGui/QKeyEvent>
 #include <QtGui/QMouseEvent>
@@ -156,21 +158,28 @@ QJsonObject McpUiAutomation::injectClick(double x, double y, int delayReleaseMs)
 
     const QPointF localPos(x, y);
     const QPointF globalPos = win->mapToGlobal(localPos);
+    QElapsedTimer eventClock;
+    eventClock.start();
+    const auto timestamp = static_cast<ulong>(eventClock.msecsSinceReference());
 
-    auto *moveEv = new QMouseEvent(QEvent::MouseMove, localPos, globalPos,
-                                   Qt::NoButton, Qt::NoButton, Qt::NoModifier);
-    auto *pressEv = new QMouseEvent(QEvent::MouseButtonPress, localPos, globalPos,
-                                    Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+    // An off-screen native window never receives the platform's pointer-enter event.
+    QCoreApplication::postEvent(win, new QEnterEvent(localPos, localPos, globalPos));
+
+    auto* moveEv = new QMouseEvent(QEvent::MouseMove, localPos, globalPos, Qt::NoButton, Qt::NoButton, Qt::NoModifier);
+    auto* pressEv = new QMouseEvent(QEvent::MouseButtonPress, localPos, globalPos, Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+    moveEv->setTimestamp(timestamp);
+    pressEv->setTimestamp(timestamp + 1);
     QCoreApplication::postEvent(win, moveEv);
     QCoreApplication::postEvent(win, pressEv);
 
     QPointer<QQuickWindow> winPtr(win);
-    QTimer::singleShot(qBound(10, delayReleaseMs, 500), this, [winPtr, localPos, globalPos]() {
+    const int releaseDelay = qBound(10, delayReleaseMs, 500);
+    QTimer::singleShot(releaseDelay, this, [winPtr, localPos, globalPos, timestamp, releaseDelay]() {
         if (!winPtr) {
             return;
         }
-        auto *releaseEv = new QMouseEvent(QEvent::MouseButtonRelease, localPos, globalPos,
-                                          Qt::LeftButton, Qt::NoButton, Qt::NoModifier);
+        auto* releaseEv = new QMouseEvent(QEvent::MouseButtonRelease, localPos, globalPos, Qt::LeftButton, Qt::NoButton, Qt::NoModifier);
+        releaseEv->setTimestamp(timestamp + static_cast<ulong>(releaseDelay) + 1);
         QCoreApplication::postEvent(winPtr, releaseEv);
     });
 

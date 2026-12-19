@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -8,311 +10,224 @@ import QGroundControl.Controls
 Item {
     id: root
 
+    property bool expanded: true
+    property real maxPanelWidth: ScreenTools.defaultFontPixelWidth * 46
+    property real maxPanelHeight: ScreenTools.defaultFontPixelHeight * 28
+
+    // qmllint disable unqualified
     readonly property var _mcp: typeof mcpBridge !== "undefined" ? mcpBridge : null
+    // qmllint enable unqualified
     readonly property var _approvals: _mcp ? _mcp.pendingApprovals : []
     readonly property var _messages: _mcp ? _mcp.messages : []
     readonly property bool hasContent: _approvals.length > 0 || _messages.length > 0
-
-    property bool expanded: true
-    property real maxPanelWidth: 400
+    readonly property real _margin: ScreenTools.defaultFontPixelWidth * 1.5
 
     visible: _mcp !== null && hasContent
     implicitWidth: expanded ? maxPanelWidth : collapsedPill.implicitWidth
     implicitHeight: expanded ? panel.height : collapsedPill.implicitHeight
 
-    // Compact collapsed floating pill
-    Rectangle {
+    Behavior on implicitWidth { NumberAnimation { duration: ScreenTools.motionDurationSlow; easing.type: Easing.OutCubic } }
+    Behavior on implicitHeight { NumberAnimation { duration: ScreenTools.motionDurationSlow; easing.type: Easing.OutCubic } }
+
+    QGCPalette { id: qgcPal; colorGroupEnabled: root.enabled }
+
+    QGCButton {
         id: collapsedPill
-        visible: !root.expanded
         anchors.right: parent.right
-        implicitWidth: pillRow.implicitWidth + 24
-        implicitHeight: 34
-        radius: 17
-        color: "#E8161C26"
-        border.color: _approvals.length > 0 ? "#F59E0B" : "#3B82F6"
-        border.width: 2
+        visible: opacity > 0
+        enabled: !root.expanded
+        opacity: root.expanded ? 0 : 1
+        backRadius: height / 2
+        backgroundColor: qgcPal.windowPanel
+        text: root._approvals.length > 0
+              ? qsTr("AI 助手 · %1 项待确认").arg(root._approvals.length)
+              : qsTr("AI 助手 · %1 条回应").arg(root._messages.length)
+        leftPadding: root._margin * 2.5
+        onClicked: root.expanded = true
+        Behavior on opacity { NumberAnimation { duration: ScreenTools.motionDurationFast } }
 
-        RowLayout {
-            id: pillRow
-            anchors.centerIn: parent
-            spacing: 8
-            Rectangle {
-                width: 8
-                height: 8
-                radius: 4
-                color: _approvals.length > 0 ? "#F59E0B" : "#3B82F6"
-            }
-            Text {
-                color: "#E6EDF3"
-                font.pixelSize: 12
-                font.bold: true
-                text: _approvals.length > 0
-                      ? qsTr("AI 助手 · %1 项待确认").arg(_approvals.length)
-                      : qsTr("AI 助手 · %1 条回应").arg(_messages.length)
-            }
-        }
-
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.expanded = true
+        Rectangle {
+            anchors.left: parent.left
+            anchors.leftMargin: root._margin
+            anchors.verticalCenter: parent.verticalCenter
+            width: ScreenTools.defaultFontPixelWidth
+            height: width
+            radius: height / 2
+            color: qgcPal.brandAccent
         }
     }
 
-    // Expanded modern dark glass HUD card
     Rectangle {
         id: panel
-        visible: root.expanded
-        width: root.implicitWidth
-        height: contentCol.implicitHeight + 22
-        radius: 11
-        color: "#EB151B24"
-        border.color: _approvals.length > 0 ? "#D97706" : "#2F3B4E"
+        anchors.right: parent.right
+        width: root.maxPanelWidth
+        height: Math.min(root.maxPanelHeight, headerRow.implicitHeight + cards.implicitHeight + root._margin * 3)
+        radius: ScreenTools.panelBorderRadius
+        color: qgcPal.windowPanel
+        border.color: qgcPal.borderSubtle
         border.width: 1
+        visible: opacity > 0
+        enabled: root.expanded
+        opacity: root.expanded ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: ScreenTools.motionDuration } }
 
-        ColumnLayout {
-            id: contentCol
+        RowLayout {
+            id: headerRow
+            anchors.top: parent.top
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.margins: 12
-            spacing: 8
+            anchors.margins: root._margin
+            spacing: ScreenTools.defaultFontPixelWidth
 
-            // Header bar
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 8
-
-                Rectangle {
-                    width: 8
-                    height: 8
-                    radius: 4
-                    color: _approvals.length > 0 ? "#F59E0B" : "#3B82F6"
-                }
-
-                Text {
-                    Layout.fillWidth: true
-                    color: "#E6EDF3"
-                    font.pixelSize: 13
-                    font.bold: true
-                    text: _approvals.length > 0
-                          ? qsTr("AI 助手 · %1 项待飞手确认").arg(_approvals.length)
-                          : qsTr("AI 助手回应 (%1)").arg(_messages.length)
-                }
-
-                Rectangle {
-                    visible: _messages.length > 0 && _approvals.length === 0
-                    implicitWidth: clrLbl.implicitWidth + 14
-                    implicitHeight: 24
-                    radius: 5
-                    color: clrMouse.containsMouse ? "#2B3445" : "#1F2633"
-                    border.color: "#323E52"
-                    Text {
-                        id: clrLbl
-                        anchors.centerIn: parent
-                        text: qsTr("清空")
-                        color: "#9CA3AF"
-                        font.pixelSize: 11
-                    }
-                    MouseArea {
-                        id: clrMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: if (_mcp) _mcp.clearMessages()
-                    }
-                }
-
-                Rectangle {
-                    implicitWidth: minLbl.implicitWidth + 14
-                    implicitHeight: 24
-                    radius: 5
-                    color: minMouse.containsMouse ? "#2B3445" : "#1F2633"
-                    border.color: "#323E52"
-                    Text {
-                        id: minLbl
-                        anchors.centerIn: parent
-                        text: qsTr("收起")
-                        color: "#CBD5E1"
-                        font.pixelSize: 11
-                    }
-                    MouseArea {
-                        id: minMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: root.expanded = false
-                    }
-                }
+            Rectangle {
+                Layout.preferredWidth: ScreenTools.defaultFontPixelWidth
+                Layout.preferredHeight: ScreenTools.defaultFontPixelWidth
+                radius: height / 2
+                color: qgcPal.brandAccent
             }
+            QGCLabel {
+                Layout.fillWidth: true
+                font.bold: true
+                elide: Text.ElideRight
+                text: root._approvals.length > 0
+                      ? qsTr("AI 助手 · %1 项待确认").arg(root._approvals.length)
+                      : qsTr("AI 助手回应 (%1)").arg(root._messages.length)
+            }
+            QGCButton {
+                visible: root._messages.length > 0 && root._approvals.length === 0
+                text: qsTr("清空")
+                onClicked: if (root._mcp) root._mcp.clearMessages()
+            }
+            QGCButton {
+                text: qsTr("收起")
+                onClicked: root.expanded = false
+            }
+        }
 
-            // Pending approvals (high contrast amber accent)
-            Repeater {
-                model: _approvals
-                delegate: Rectangle {
-                    required property var modelData
-                    Layout.fillWidth: true
-                    radius: 8
-                    color: "#221C14"
-                    border.color: "#B45309"
-                    border.width: 1
-                    implicitHeight: appRow.implicitHeight + 16
+        Flickable {
+            id: scroll
+            anchors.top: headerRow.bottom
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.margins: root._margin
+            contentWidth: width
+            contentHeight: cards.implicitHeight
+            boundsBehavior: Flickable.StopAtBounds
+            clip: true
+            ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
 
-                    RowLayout {
-                        id: appRow
-                        anchors.fill: parent
-                        anchors.margins: 10
-                        spacing: 10
+            ColumnLayout {
+                id: cards
+                width: scroll.width
+                spacing: ScreenTools.defaultFontPixelWidth
 
-                        Rectangle {
-                            Layout.fillHeight: true
-                            width: 3
-                            radius: 2
-                            color: "#F59E0B"
-                        }
+                Repeater {
+                    model: root._approvals
+                    delegate: Rectangle {
+                        id: approvalCard
+                        required property var modelData
+
+                        Layout.fillWidth: true
+                        implicitHeight: approvalColumn.implicitHeight + root._margin * 2
+                        radius: ScreenTools.cardBorderRadius
+                        color: qgcPal.windowCard
+                        border.color: qgcPal.brandAccent
+                        border.width: 1
 
                         ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 6
+                            id: approvalColumn
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.top: parent.top
+                            anchors.margins: root._margin
+                            spacing: ScreenTools.defaultFontPixelWidth
 
-                            Text {
+                            QGCLabel {
                                 Layout.fillWidth: true
                                 wrapMode: Text.WordWrap
                                 font.bold: true
-                                font.pixelSize: 13
-                                color: "#FCD34D"
-                                text: modelData.title
+                                text: approvalCard.modelData.title
                             }
-                            Text {
+                            QGCLabel {
                                 Layout.fillWidth: true
                                 wrapMode: Text.WordWrap
-                                font.pixelSize: 12
-                                color: "#E5E7EB"
-                                text: modelData.description
+                                color: qgcPal.textSecondary
+                                text: approvalCard.modelData.description
                             }
                             RowLayout {
-                                Layout.alignment: Qt.AlignRight
-                                spacing: 8
-
-                                Rectangle {
-                                    implicitWidth: rejLbl.implicitWidth + 20
-                                    implicitHeight: 28
-                                    radius: 6
-                                    opacity: modelData.status === "pending" ? 1.0 : 0.45
-                                    color: rejMouse.containsMouse ? "#3B1D21" : "#261A1D"
-                                    border.color: "#EF4444"
-                                    border.width: 1
-                                    Text {
-                                        id: rejLbl
-                                        anchors.centerIn: parent
-                                        text: qsTr("拒绝")
-                                        color: "#FCA5A5"
-                                        font.pixelSize: 12
-                                        font.bold: true
-                                    }
-                                    MouseArea {
-                                        id: rejMouse
-                                        anchors.fill: parent
-                                        enabled: modelData.status === "pending"
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: if (_mcp) _mcp.rejectAction(modelData.id)
-                                    }
+                                Layout.fillWidth: true
+                                Item { Layout.fillWidth: true }
+                                QGCButton {
+                                    text: qsTr("拒绝")
+                                    enabled: approvalCard.modelData.status === "pending"
+                                    onClicked: if (root._mcp) root._mcp.rejectAction(approvalCard.modelData.id)
                                 }
-
-                                Rectangle {
-                                    implicitWidth: okLbl.implicitWidth + 22
-                                    implicitHeight: 28
-                                    radius: 6
-                                    opacity: modelData.status === "pending" ? 1.0 : 0.6
-                                    color: okMouse.containsMouse ? "#15803D" : "#16A34A"
-                                    border.color: "#4ADE80"
-                                    border.width: 1
-                                    Text {
-                                        id: okLbl
-                                        anchors.centerIn: parent
-                                        text: modelData.status === "executing" ? qsTr("执行中...") : qsTr("同意执行")
-                                        color: "white"
-                                        font.pixelSize: 12
-                                        font.bold: true
-                                    }
-                                    MouseArea {
-                                        id: okMouse
-                                        anchors.fill: parent
-                                        enabled: modelData.status === "pending"
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: if (_mcp) _mcp.approveAction(modelData.id)
-                                    }
+                                QGCButton {
+                                    primary: true
+                                    text: approvalCard.modelData.status === "executing" ? qsTr("执行中…") : qsTr("同意执行")
+                                    enabled: approvalCard.modelData.status === "pending"
+                                    onClicked: if (root._mcp) root._mcp.approveAction(approvalCard.modelData.id)
                                 }
                             }
                         }
                     }
                 }
-            }
 
-            // Recent AI diagnostic messages
-            Repeater {
-                model: _messages.slice(0, 3)
-                delegate: Rectangle {
-                    required property var modelData
-                    readonly property color accentCol: modelData.level === "critical"
-                                                       ? "#EF4444"
-                                                       : (modelData.level === "warning" ? "#F59E0B" : "#3B82F6")
-                    Layout.fillWidth: true
-                    radius: 8
-                    color: "#1B2230"
-                    border.color: "#2B3648"
-                    border.width: 1
-                    implicitHeight: msgRow.implicitHeight + 14
+                Repeater {
+                    model: root._messages.slice(0, 3)
+                    delegate: Rectangle {
+                        id: messageCard
+                        required property var modelData
+                        readonly property bool hasAlert: messageCard.modelData.level === "critical" || messageCard.modelData.level === "warning"
+                        readonly property color indicatorColor: messageCard.modelData.level === "critical" ? qgcPal.errorIndicator
+                                                               : (messageCard.modelData.level === "warning" ? qgcPal.warningIndicator : qgcPal.brandAccent)
 
-                    RowLayout {
-                        id: msgRow
-                        anchors.fill: parent
-                        anchors.margins: 9
-                        spacing: 9
-
-                        Rectangle {
-                            Layout.fillHeight: true
-                            width: 3
-                            radius: 2
-                            color: accentCol
-                        }
+                        Layout.fillWidth: true
+                        implicitHeight: messageColumn.implicitHeight + root._margin * 2
+                        radius: ScreenTools.cardBorderRadius
+                        color: qgcPal.windowCard
+                        border.color: hasAlert ? indicatorColor : qgcPal.borderSubtle
+                        border.width: 1
 
                         ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 3
+                            id: messageColumn
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.top: parent.top
+                            anchors.margins: root._margin
+                            spacing: ScreenTools.defaultFontPixelWidth * 0.5
 
                             RowLayout {
                                 Layout.fillWidth: true
-                                Text {
-                                    Layout.fillWidth: true
-                                    font.bold: true
-                                    font.pixelSize: 12
-                                    color: "#E6EDF3"
-                                    elide: Text.ElideRight
-                                    text: qsTr("%1  ·  %2").arg(modelData.title).arg(modelData.timeText)
+                                spacing: ScreenTools.defaultFontPixelWidth
+                                Rectangle {
+                                    Layout.preferredWidth: ScreenTools.defaultFontPixelWidth
+                                    Layout.preferredHeight: ScreenTools.defaultFontPixelWidth
+                                    radius: height / 2
+                                    color: messageCard.indicatorColor
                                 }
-                                Text {
-                                    text: "✕"
-                                    color: dismissMouse.containsMouse ? "#E6EDF3" : "#6B7280"
-                                    font.pixelSize: 12
-                                    MouseArea {
-                                        id: dismissMouse
-                                        anchors.fill: parent
-                                        anchors.margins: -4
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: if (_mcp) _mcp.dismissMessage(modelData.id)
-                                    }
+                                QGCLabel {
+                                    Layout.fillWidth: true
+                                    wrapMode: Text.WordWrap
+                                    font.bold: true
+                                    text: messageCard.modelData.title
+                                }
+                                QGCButton {
+                                    text: qsTr("关闭")
+                                    onClicked: if (root._mcp) root._mcp.dismissMessage(messageCard.modelData.id)
                                 }
                             }
-                            Text {
+                            QGCLabel {
+                                Layout.fillWidth: true
+                                text: messageCard.modelData.timeText
+                                color: qgcPal.textSecondary
+                                font.pointSize: ScreenTools.smallFontPointSize
+                            }
+                            QGCLabel {
                                 Layout.fillWidth: true
                                 wrapMode: Text.WordWrap
-                                font.pixelSize: 12
-                                color: "#C9D1D9"
-                                text: modelData.message
+                                text: messageCard.modelData.message
                             }
                         }
                     }

@@ -244,7 +244,7 @@ Item {
         height: control.height - y
         visible: control.showBorder
 
-        property real _radius: control._margins
+        property real _radius: Math.min(ScreenTools.cardBorderRadius, width / 2, height / 2)
         property var _topSegments: GroupBox.topBorderSegments(width, _radius,
                                                               _header.visible ? _header.x - control._headerButtonSpacing : _radius,
                                                               _header.visible ? _header.x + control._headerFirstRowRight + control._headerButtonSpacing : _radius)

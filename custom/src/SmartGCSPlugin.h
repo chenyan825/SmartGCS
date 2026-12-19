@@ -26,6 +26,7 @@ public:
 
     static QGCCorePlugin *instance();
 
+    void paletteOverride(const QString& colorName, QGCPalette::PaletteColorInfo_t& colorInfo) override;
     QQmlApplicationEngine *createQmlApplicationEngine(QObject *parent) final;
     void destroyQmlApplicationEngine(QQmlApplicationEngine *qmlEngine) final;
 

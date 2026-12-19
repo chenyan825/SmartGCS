@@ -39,6 +39,7 @@ Row {
         height: root._diameter
         radius: root._diameter / 2
         color: modeMouseArea.pressed ? qgcPal.accent : qgcPal.windowCard
+        Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast } }
         border.width: 1
         border.color: qgcPal.textSecondary
 
@@ -67,6 +68,7 @@ Row {
         height: root._diameter
         radius: root._diameter / 2
         color: compassMouseArea.pressed ? qgcPal.accent : qgcPal.windowCard
+        Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast } }
         border.width: 1
         border.color: qgcPal.textSecondary
 
@@ -92,11 +94,11 @@ Row {
                     anchors.fill: parent
                     preferredRendererType: Shape.CurveRenderer
 
-                    // North half: conventional red needle tip
+                    // North half uses the navigation accent; alarm colors remain reserved for faults.
                     ShapePath {
                         strokeWidth: 1
-                        strokeColor: "#80404040"
-                        fillColor: "#e8594b"
+                        strokeColor: qgcPal.borderSubtle
+                        fillColor: qgcPal.accent
                         startX: needle.width / 2
                         startY: needle.height * 0.14
                         PathLine { x: needle.width * 0.32; y: needle.height / 2 }
@@ -107,8 +109,8 @@ Row {
                     // South half
                     ShapePath {
                         strokeWidth: 1
-                        strokeColor: "#80404040"
-                        fillColor: "white"
+                        strokeColor: qgcPal.borderSubtle
+                        fillColor: qgcPal.textSecondary
                         startX: needle.width / 2
                         startY: needle.height * 0.86
                         PathLine { x: needle.width * 0.32; y: needle.height / 2 }

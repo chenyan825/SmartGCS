@@ -23,6 +23,8 @@ Button {
     background: Rectangle {
         anchors.fill:   parent
         color:          button.checked ? qgcPal.accent : Qt.rgba(0,0,0,0)
+        radius:         ScreenTools.defaultBorderRadius
+        Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast } }
         border.color:   "red"
         border.width:   QGroundControl.corePlugin.showTouchAreas ? 3 : 0
     }

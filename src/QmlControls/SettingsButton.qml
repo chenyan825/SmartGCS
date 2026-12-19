@@ -27,7 +27,8 @@ Button {
         color:          checked || pressed ? qgcPal.accentSubtle : (enabled && hovered ? qgcPal.windowCard : "transparent")
         border.width:   checked || pressed ? 1 : 0
         border.color:   qgcPal.accent
-        radius:         ScreenTools.defaultFontPixelWidth / 2
+        radius:         ScreenTools.defaultBorderRadius
+        Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast } }
     }
 
     contentItem: RowLayout {
@@ -55,6 +56,7 @@ Button {
             width:      ScreenTools.defaultFontPixelHeight * 0.75
             height:     width
             rotation:   control.expanded ? 90 : 0
+            Behavior on rotation { NumberAnimation { duration: ScreenTools.motionDuration; easing.type: Easing.OutCubic } }
 
             MouseArea {
                 anchors.fill: parent

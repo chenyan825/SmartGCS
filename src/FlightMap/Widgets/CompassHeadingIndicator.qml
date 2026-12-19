@@ -16,13 +16,13 @@ Canvas {
 
     Connections {
         target:                 _qgcPal
-        function onGlobalThemeChanged() { control.requestPaint() }
+        function onPaletteChanged() { control.requestPaint() }
     }
 
     onPaint: {
         var ctx = getContext("2d")
-        ctx.strokeStyle = simplified ? "#EE3424" : _qgcPal.textPrimary
-        ctx.fillStyle = "#EE3424"
+        ctx.strokeStyle = simplified ? _qgcPal.accent : _qgcPal.textPrimary
+        ctx.fillStyle = _qgcPal.accent
         ctx.lineWidth = 1
         ctx.beginPath()
         ctx.moveTo(width / 2, 0)
@@ -31,7 +31,7 @@ Canvas {
         ctx.lineTo(width / 2, 0)
         ctx.fill()
         ctx.stroke()
-        ctx.fillStyle = "#C72B27"
+        ctx.fillStyle = Qt.darker(_qgcPal.accent, 1.2)
         ctx.beginPath()
         ctx.moveTo(width / 2, 0)
         ctx.lineTo(0, height)
