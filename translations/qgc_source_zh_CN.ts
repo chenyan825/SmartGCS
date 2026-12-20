@@ -6,7 +6,7 @@
     <message>
       <location filename="../src/ADSB/ADSBVehicleManager.cc" line="228"/>
       <source>ADSB Server Error: %1</source>
-      <translation type="unfinished">ADSB Server Error: %1</translation>
+      <translation>ADSB 服务器错误：%1</translation>
     </message>
     <message>
       <location filename="../src/ADSB/ADSBVehicleManager.cc" line="232"/>
@@ -89,7 +89,7 @@
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMAdvancedTuningCopterComponent.qml" line="144"/>
       <source>Rate</source>
-      <translation type="unfinished">Rate</translation>
+      <translation>速率</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMAdvancedTuningCopterComponent.h" line="15"/>
@@ -1556,12 +1556,12 @@
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMFailsafesComponentSummarySub.qml" line="39"/>
       <source>Firmware not supported</source>
-      <translation type="unfinished">Firmware not supported</translation>
+      <translation>不支持此固件</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMFailsafesComponentSummarySub.qml" line="42"/>
       <source>Disabled</source>
-      <translation type="unfinished">Disabled</translation>
+      <translation>已禁用</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMFailsafesComponentSummarySub.qml" line="49"/>
@@ -1594,7 +1594,7 @@
     <message>
       <location filename="../src/FirmwarePlugin/APM/APMFirmwarePlugin.cc" line="806"/>
       <source>Unable to go to location, vehicle position not known.</source>
-      <translation type="unfinished">Unable to go to location, vehicle position not known.</translation>
+      <translation>无法前往指定位置：未知飞行器位置。</translation>
     </message>
     <message>
       <location filename="../src/FirmwarePlugin/APM/APMFirmwarePlugin.cc" line="865"/>
@@ -1660,12 +1660,12 @@
     <message>
       <location filename="../src/FirmwarePlugin/APM/APMFirmwarePlugin.cc" line="1177"/>
       <source>Follow failed: Home position not set.</source>
-      <translation type="unfinished">Follow failed: Home position not set.</translation>
+      <translation>跟随失败：未设置 home 位置。</translation>
     </message>
     <message>
       <location filename="../src/FirmwarePlugin/APM/APMFirmwarePlugin.cc" line="1187"/>
       <source>Follow failed: Ground station cannot provide required position information.</source>
-      <translation type="unfinished">Follow failed: Ground station cannot provide required position information.</translation>
+      <translation>跟随失败：地面站无法提供所需位置信息。</translation>
     </message>
     <message>
       <location filename="../src/FirmwarePlugin/APM/APMFirmwarePlugin.cc" line="1099"/>
@@ -2657,32 +2657,32 @@
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMMotorIdentification.qml" line="37"/>
       <source>Motor %1 is pulsing. Click the position on the diagram where the spinning motor is.</source>
-      <translation type="unfinished">Motor %1 is pulsing. Click the position on the diagram where the spinning motor is.</translation>
+      <translation>电机 %1 正在脉冲测试。请点击图中正在转动的电机位置。</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMMotorIdentification.qml" line="41"/>
       <source>Reboot the vehicle before identifying motors, so it is using the current settings.</source>
-      <translation type="unfinished">Reboot the vehicle before identifying motors, so it is using the current settings.</translation>
+      <translation>识别电机前请重启飞行器，以便使用当前设置。</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMMotorIdentification.qml" line="43"/>
       <source>Enable motors and set the throttle, then click Identify Motors. Each motor pulses in turn so you can click where it is on the diagram.</source>
-      <translation type="unfinished">Enable motors and set the throttle, then click Identify Motors. Each motor pulses in turn so you can click where it is on the diagram.</translation>
+      <translation>启用电机并设置油门，然后点击“识别电机”。电机会依次脉冲，请在图中点击对应位置。</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMMotorIdentification.qml" line="46"/>
       <source>All motors are in the expected positions.</source>
-      <translation type="unfinished">All motors are in the expected positions.</translation>
+      <translation>所有电机均处于预期位置。</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMMotorIdentification.qml" line="49"/>
       <source>Motors shown in red are not in the expected position. Apply the changes below to reassign the motor outputs to match where each motor is.</source>
-      <translation type="unfinished">Motors shown in red are not in the expected position. Apply the changes below to reassign the motor outputs to match where each motor is.</translation>
+      <translation>红色电机不在预期位置。请应用下方更改，重新分配电机输出。</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMMotorIdentification.qml" line="51"/>
       <source>Motors shown in red are not in the expected position. Check the frame class and type settings, and which flight controller output each motor is connected to.</source>
-      <translation type="unfinished">Motors shown in red are not in the expected position. Check the frame class and type settings, and which flight controller output each motor is connected to.</translation>
+      <translation>红色电机不在预期位置。请检查机架类别、类型设置以及每个电机连接的飞控输出。</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMMotorIdentification.qml" line="59"/>
@@ -2730,7 +2730,7 @@
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMMotorIdentificationController.cc" line="359"/>
       <source>Motor identification stopped because the vehicle did not accept the motor test.</source>
-      <translation type="unfinished">Motor identification stopped because the vehicle did not accept the motor test.</translation>
+      <translation>飞行器未接受电机测试，电机识别已停止。</translation>
     </message>
   </context>
   <context>
@@ -3065,7 +3065,7 @@
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMSensorsComponent.qml" line="493"/>
       <source>Simple Accelerometer Calibration</source>
-      <translation type="unfinished">Simple Accelerometer Calibration</translation>
+      <translation>简易加速度计校准</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMSensorsComponent.qml" line="507"/>
@@ -3624,7 +3624,7 @@ Blue Robotics 推进器靠水润滑，并非设计为在空气中运转，可在
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMSubMotorComponent.qml" line="162"/>
       <source>A 10 second cooldown is required before testing again, please stand by...</source>
-      <translation type="unfinished">A 10 second cooldown is required before testing again, please stand by...</translation>
+      <translation>再次测试前需要冷却 10 秒，请稍候……</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMSubMotorComponent.qml" line="163"/>
@@ -3646,7 +3646,7 @@ Please place your vehicle in water, click the button, and wait. Note that the th
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMSubMotorComponent.qml" line="223"/>
       <source>Auto-Detect Directions</source>
-      <translation type="unfinished">Auto-Detect Directions</translation>
+      <translation>自动检测方向</translation>
     </message>
   </context>
   <context>
@@ -3782,12 +3782,12 @@ Please place your vehicle in water, click the button, and wait. Note that the th
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/ActuatorComponent.cc" line="80"/>
       <source>Required Outputs</source>
-      <translation type="unfinished">Required Outputs</translation>
+      <translation>所需输出</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/ActuatorComponent.cc" line="80"/>
       <source>Setup required</source>
-      <translation type="unfinished">Setup required</translation>
+      <translation>需要设置</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/ActuatorComponent.cc" line="91"/>
@@ -3936,7 +3936,7 @@ Please place your vehicle in water, click the button, and wait. Note that the th
       <location filename="../src/AutoPilotPlugins/PX4/AirframeComponent.qml" line="263"/>
       <location filename="../src/AutoPilotPlugins/PX4/AirframeComponent.qml" line="375"/>
       <source>Current</source>
-      <translation type="unfinished">Current</translation>
+      <translation>当前</translation>
     </message>
     <message numerus="yes">
       <location filename="../src/AutoPilotPlugins/PX4/AirframeComponent.qml" line="280"/>
@@ -3949,12 +3949,12 @@ Please place your vehicle in water, click the button, and wait. Note that the th
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/AirframeComponent.qml" line="307"/>
       <source>Airframes</source>
-      <translation type="unfinished">Airframes</translation>
+      <translation>机架</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/AirframeComponent.qml" line="317"/>
       <source>Select a frame type to choose an airframe.</source>
-      <translation type="unfinished">Select a frame type to choose an airframe.</translation>
+      <translation>请选择机架类型，然后选择具体机架。</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/AirframeComponent.qml" line="398"/>
@@ -3969,7 +3969,7 @@ Please place your vehicle in water, click the button, and wait. Note that the th
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/AirframeComponent.qml" line="414"/>
       <source>Discard</source>
-      <translation type="unfinished">Discard</translation>
+      <translation>放弃</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/AirframeComponent.qml" line="425"/>
@@ -3995,42 +3995,42 @@ Please place your vehicle in water, click the button, and wait. Note that the th
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/AirframeComponent.cc" line="67"/>
       <source>System ID</source>
-      <translation type="unfinished">System ID</translation>
+      <translation>系统 ID</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/AirframeComponent.cc" line="75"/>
       <location filename="../src/AutoPilotPlugins/PX4/AirframeComponent.cc" line="78"/>
       <source>Airframe type</source>
-      <translation type="unfinished">Airframe type</translation>
+      <translation>机架类型</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/AirframeComponent.cc" line="75"/>
       <location filename="../src/AutoPilotPlugins/PX4/AirframeComponent.cc" line="76"/>
       <source>Setup required</source>
-      <translation type="unfinished">Setup required</translation>
+      <translation>需要设置</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/AirframeComponent.cc" line="76"/>
       <location filename="../src/AutoPilotPlugins/PX4/AirframeComponent.cc" line="79"/>
       <location filename="../src/AutoPilotPlugins/PX4/AirframeComponent.cc" line="81"/>
       <source>Vehicle</source>
-      <translation type="unfinished">Vehicle</translation>
+      <translation>飞行器</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/AirframeComponent.cc" line="85"/>
       <location filename="../src/AutoPilotPlugins/PX4/AirframeComponent.cc" line="87"/>
       <source>Firmware Version</source>
-      <translation type="unfinished">Firmware Version</translation>
+      <translation>固件版本</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/AirframeComponent.cc" line="85"/>
       <source>Unknown</source>
-      <translation type="unfinished">Unknown</translation>
+      <translation>未知</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/AirframeComponent.cc" line="98"/>
       <source>Custom Fw. Ver.</source>
-      <translation type="unfinished">Custom Fw. Ver.</translation>
+      <translation>自定义固件版本</translation>
     </message>
   </context>
   <context>
@@ -4100,12 +4100,12 @@ Please place your vehicle in water, click the button, and wait. Note that the th
     <message>
       <location filename="../src/Android/AndroidInterface.cc" line="212"/>
       <source>Background activity</source>
-      <translation type="unfinished">Background activity</translation>
+      <translation>后台活动</translation>
     </message>
     <message>
       <location filename="../src/Android/AndroidInterface.cc" line="213"/>
       <source>%1 is running</source>
-      <translation type="unfinished">%1 is running</translation>
+      <translation>%1 正在运行</translation>
     </message>
     <message>
       <location filename="../src/Android/AndroidInterface.cc" line="215"/>
@@ -5750,12 +5750,12 @@ Click Ok to start the auto-tuning process.
     <message>
       <location filename="../src/PlanView/CameraCalcCamera.qml" line="78"/>
       <source>Landscape</source>
-      <translation type="unfinished">Landscape</translation>
+      <translation>横向</translation>
     </message>
     <message>
       <location filename="../src/PlanView/CameraCalcCamera.qml" line="85"/>
       <source>Portrait</source>
-      <translation type="unfinished">Portrait</translation>
+      <translation>纵向</translation>
     </message>
     <message>
       <location filename="../src/PlanView/CameraCalcCamera.qml" line="105"/>
@@ -5932,12 +5932,12 @@ Click Ok to start the auto-tuning process.
     <message>
       <location filename="../src/AutoPilotPlugins/Common/ConfigParamCell.qml" line="123"/>
       <source>Reboot required</source>
-      <translation type="unfinished">Reboot required</translation>
+      <translation>需要重启</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/Common/ConfigParamCell.qml" line="123"/>
       <source>Applies after reboot</source>
-      <translation type="unfinished">Applies after reboot</translation>
+      <translation>重启后生效</translation>
     </message>
   </context>
   <context>
@@ -5950,18 +5950,18 @@ Click Ok to start the auto-tuning process.
     <message>
       <location filename="../src/GPS/Qml/CorrectionsStatus.qml" line="28"/>
       <source>Source</source>
-      <translation type="unfinished">Source</translation>
+      <translation>来源</translation>
     </message>
     <message>
       <location filename="../src/GPS/Qml/CorrectionsStatus.qml" line="31"/>
       <source>Waiting</source>
       <extracomment>No fresh correction stream is available yet</extracomment>
-      <translation type="unfinished">Waiting</translation>
+      <translation>等待中</translation>
     </message>
     <message>
       <location filename="../src/GPS/Qml/CorrectionsStatus.qml" line="31"/>
       <source>None</source>
-      <translation type="unfinished">None</translation>
+      <translation>无</translation>
     </message>
     <message>
       <location filename="../src/GPS/Qml/CorrectionsStatus.qml" line="45"/>
@@ -5980,7 +5980,7 @@ Click Ok to start the auto-tuning process.
     <message>
       <location filename="../src/MissionManager/CorridorScanComplexItem.cc" line="88"/>
       <source>Internal Error: Preset load failed. Name: %1 Error: %2</source>
-      <translation type="unfinished">Internal Error: Preset load failed. Name: %1 Error: %2</translation>
+      <translation>内部错误：预设加载失败。名称：%1，错误：%2</translation>
     </message>
     <message>
       <location filename="../src/MissionManager/CorridorScanComplexItem.cc" line="115"/>
@@ -6043,22 +6043,22 @@ Click Ok to start the auto-tuning process.
     <message>
       <location filename="../src/AnalyzeView/GeoTag/DataFlashParser.cc" line="87"/>
       <source>Invalid DataFlash log format</source>
-      <translation type="unfinished">Invalid DataFlash log format</translation>
+      <translation>DataFlash 日志格式无效</translation>
     </message>
     <message>
       <location filename="../src/AnalyzeView/GeoTag/DataFlashParser.cc" line="94"/>
       <source>No message formats found in log</source>
-      <translation type="unfinished">No message formats found in log</translation>
+      <translation>日志中未找到消息格式</translation>
     </message>
     <message>
       <location filename="../src/AnalyzeView/GeoTag/DataFlashParser.cc" line="109"/>
       <source>No CAM (camera) messages found in log</source>
-      <translation type="unfinished">No CAM (camera) messages found in log</translation>
+      <translation>日志中未找到 CAM（相机）消息</translation>
     </message>
     <message>
       <location filename="../src/AnalyzeView/GeoTag/DataFlashParser.cc" line="130"/>
       <source>No valid camera capture events found in log</source>
-      <translation type="unfinished">No valid camera capture events found in log</translation>
+      <translation>日志中未找到有效的相机拍摄事件</translation>
     </message>
   </context>
   <context>
@@ -7061,7 +7061,7 @@ Click Ok to start the auto-tuning process.
     <message>
       <location filename="../src/FactSystem/Fact.cc" line="363"/>
       <source>No value selected</source>
-      <translation type="unfinished">No value selected</translation>
+      <translation>未选择值</translation>
     </message>
     <message>
       <location filename="../src/FactSystem/Fact.cc" line="406"/>
@@ -7165,42 +7165,42 @@ Click Ok to start the auto-tuning process.
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/FailureInjection.cc" line="56"/>
       <source>No response</source>
-      <translation type="unfinished">No response</translation>
+      <translation>无响应</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/FailureInjection.cc" line="58"/>
       <source>Duplicate command</source>
-      <translation type="unfinished">Duplicate command</translation>
+      <translation>重复指令</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/FailureInjection.cc" line="113"/>
       <source>Temporarily rejected</source>
-      <translation type="unfinished">Temporarily rejected</translation>
+      <translation>暂时拒绝</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/FailureInjection.cc" line="116"/>
       <source>Denied</source>
-      <translation type="unfinished">Denied</translation>
+      <translation>已拒绝</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/FailureInjection.cc" line="119"/>
       <source>Unsupported</source>
-      <translation type="unfinished">Unsupported</translation>
+      <translation>不支持</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/FailureInjection.cc" line="122"/>
       <source>Failed</source>
-      <translation type="unfinished">Failed</translation>
+      <translation>失败</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/FailureInjection.cc" line="125"/>
       <source>Cancelled</source>
-      <translation type="unfinished">Cancelled</translation>
+      <translation>已取消</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/FailureInjection.cc" line="159"/>
       <source>Interrupted</source>
-      <translation type="unfinished">Interrupted</translation>
+      <translation>已中断</translation>
     </message>
   </context>
   <context>
@@ -7214,7 +7214,7 @@ Click Ok to start the auto-tuning process.
       <location filename="../src/AutoPilotPlugins/PX4/FailureInjectionComponent.qml" line="201"/>
       <location filename="../src/AutoPilotPlugins/PX4/FailureInjectionComponent.cc" line="7"/>
       <source>Failure Injection</source>
-      <translation type="unfinished">Failure Injection</translation>
+      <translation>故障注入</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/FailureInjectionComponent.qml" line="210"/>
@@ -7229,23 +7229,23 @@ Click Ok to start the auto-tuning process.
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/FailureInjectionComponent.qml" line="227"/>
       <source>Inject Failure</source>
-      <translation type="unfinished">Inject Failure</translation>
+      <translation>注入故障</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/FailureInjectionComponent.qml" line="236"/>
       <location filename="../src/AutoPilotPlugins/PX4/FailureInjectionComponent.qml" line="346"/>
       <source>Component</source>
-      <translation type="unfinished">Component</translation>
+      <translation>组件</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/FailureInjectionComponent.qml" line="249"/>
       <source>Failure type</source>
-      <translation type="unfinished">Failure type</translation>
+      <translation>故障类型</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/FailureInjectionComponent.qml" line="260"/>
       <source>Inject failure</source>
-      <translation type="unfinished">Inject failure</translation>
+      <translation>注入故障</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/FailureInjectionComponent.qml" line="268"/>
@@ -7275,22 +7275,22 @@ Click Ok to start the auto-tuning process.
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/FailureInjectionComponent.qml" line="318"/>
       <source>Activity</source>
-      <translation type="unfinished">Activity</translation>
+      <translation>活动</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/FailureInjectionComponent.qml" line="323"/>
       <source>Newest first</source>
-      <translation type="unfinished">Newest first</translation>
+      <translation>最新在前</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/FailureInjectionComponent.qml" line="326"/>
       <source>Reset all</source>
-      <translation type="unfinished">Reset all</translation>
+      <translation>全部重置</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/FailureInjectionComponent.qml" line="340"/>
       <source>Time</source>
-      <translation type="unfinished">Time</translation>
+      <translation>时间</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/FailureInjectionComponent.qml" line="352"/>
@@ -7300,12 +7300,12 @@ Click Ok to start the auto-tuning process.
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/FailureInjectionComponent.qml" line="358"/>
       <source>Instances</source>
-      <translation type="unfinished">Instances</translation>
+      <translation>实例</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/FailureInjectionComponent.qml" line="363"/>
       <source>Result</source>
-      <translation type="unfinished">Result</translation>
+      <translation>结果</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/FailureInjectionComponent.qml" line="417"/>
@@ -7328,32 +7328,32 @@ Click Ok to start the auto-tuning process.
     <message>
       <location filename="../src/PlanView/FenceInspector.qml" line="42"/>
       <source>Polygon %1</source>
-      <translation type="unfinished">Polygon %1</translation>
+      <translation>多边形 %1</translation>
     </message>
     <message>
       <location filename="../src/PlanView/FenceInspector.qml" line="44"/>
       <source>Circle %1</source>
-      <translation type="unfinished">Circle %1</translation>
+      <translation>圆形 %1</translation>
     </message>
     <message>
       <location filename="../src/PlanView/FenceInspector.qml" line="46"/>
       <source>Breach return point</source>
-      <translation type="unfinished">Breach return point</translation>
+      <translation>越界返航点</translation>
     </message>
     <message>
       <location filename="../src/PlanView/FenceInspector.qml" line="77"/>
       <source>Include</source>
-      <translation type="unfinished">Include</translation>
+      <translation>包含</translation>
     </message>
     <message>
       <location filename="../src/PlanView/FenceInspector.qml" line="77"/>
       <source>Exclude</source>
-      <translation type="unfinished">Exclude</translation>
+      <translation>排除</translation>
     </message>
     <message>
       <location filename="../src/PlanView/FenceInspector.qml" line="91"/>
       <source>Center on home</source>
-      <translation type="unfinished">Center on home</translation>
+      <translation>以 home 为中心</translation>
     </message>
     <message>
       <location filename="../src/PlanView/FenceInspector.qml" line="114"/>
@@ -7373,7 +7373,7 @@ Click Ok to start the auto-tuning process.
     <message>
       <location filename="../src/PlanView/FenceInspector.qml" line="129"/>
       <source>Radius</source>
-      <translation type="unfinished">Radius</translation>
+      <translation>半径</translation>
     </message>
     <message>
       <location filename="../src/PlanView/FenceInspector.qml" line="141"/>
@@ -7388,7 +7388,7 @@ Click Ok to start the auto-tuning process.
     <message>
       <location filename="../src/PlanView/FenceInspector.qml" line="148"/>
       <source>Set at map center</source>
-      <translation type="unfinished">Set at map center</translation>
+      <translation>设置为地图中心</translation>
     </message>
   </context>
   <context>
@@ -7396,42 +7396,42 @@ Click Ok to start the auto-tuning process.
     <message>
       <location filename="../src/PlanView/FenceItemList.qml" line="51"/>
       <source>Polygon %1</source>
-      <translation type="unfinished">Polygon %1</translation>
+      <translation>多边形 %1</translation>
     </message>
     <message>
       <location filename="../src/PlanView/FenceItemList.qml" line="53"/>
       <source>Circle %1</source>
-      <translation type="unfinished">Circle %1</translation>
+      <translation>圆形 %1</translation>
     </message>
     <message>
       <location filename="../src/PlanView/FenceItemList.qml" line="55"/>
       <source>Breach return point</source>
-      <translation type="unfinished">Breach return point</translation>
+      <translation>越界返航点</translation>
     </message>
     <message>
       <location filename="../src/PlanView/FenceItemList.qml" line="65"/>
       <source>Set</source>
-      <translation type="unfinished">Set</translation>
+      <translation>设置</translation>
     </message>
     <message>
       <location filename="../src/PlanView/FenceItemList.qml" line="65"/>
       <source>Not set</source>
-      <translation type="unfinished">Not set</translation>
+      <translation>未设置</translation>
     </message>
     <message>
       <location filename="../src/PlanView/FenceItemList.qml" line="70"/>
       <source>Include</source>
-      <translation type="unfinished">Include</translation>
+      <translation>包含</translation>
     </message>
     <message>
       <location filename="../src/PlanView/FenceItemList.qml" line="70"/>
       <source>Exclude</source>
-      <translation type="unfinished">Exclude</translation>
+      <translation>排除</translation>
     </message>
     <message>
       <location filename="../src/PlanView/FenceItemList.qml" line="72"/>
       <source>Home</source>
-      <translation type="unfinished">Home</translation>
+      <translation>Home</translation>
     </message>
     <message>
       <location filename="../src/PlanView/FenceItemList.qml" line="73"/>
@@ -7501,7 +7501,7 @@ Click Ok to start the auto-tuning process.
     <message>
       <location filename="../src/Vehicle/VehicleSetup/FirmwareImage.cc" line="43"/>
       <source>Unsupported file format</source>
-      <translation type="unfinished">Unsupported file format</translation>
+      <translation>不支持的文件格式</translation>
     </message>
     <message>
       <location filename="../src/Vehicle/VehicleSetup/FirmwareImage.cc" line="109"/>
@@ -7756,7 +7756,7 @@ Click Ok to start the auto-tuning process.
     <message>
       <location filename="../src/Vehicle/VehicleSetup/FirmwareUpgrade.qml" line="213"/>
       <source>Firmware Files</source>
-      <translation type="unfinished">Firmware Files</translation>
+      <translation>固件文件</translation>
     </message>
     <message>
       <location filename="../src/Vehicle/VehicleSetup/FirmwareUpgrade.qml" line="275"/>
@@ -7871,7 +7871,7 @@ Click Ok to start the auto-tuning process.
     <message>
       <location filename="../src/Vehicle/VehicleSetup/FirmwareUpgrade.qml" line="607"/>
       <source>No vehicle is connected.</source>
-      <translation type="unfinished">No vehicle is connected.</translation>
+      <translation>未连接飞行器。</translation>
     </message>
     <message>
       <location filename="../src/Vehicle/VehicleSetup/FirmwareUpgrade.qml" line="612"/>
@@ -8211,7 +8211,7 @@ VTOL</translation>
       <location filename="../src/AutoPilotPlugins/PX4/FlightModesComponent.cc" line="90"/>
       <location filename="../src/AutoPilotPlugins/PX4/FlightModesComponent.cc" line="95"/>
       <source>Mode selection</source>
-      <translation type="unfinished">Mode selection</translation>
+      <translation>模式选择</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/FlightModesComponent.cc" line="88"/>
@@ -8226,17 +8226,17 @@ VTOL</translation>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/FlightModesComponent.cc" line="95"/>
       <source>Not assigned</source>
-      <translation type="unfinished">Not assigned</translation>
+      <translation>未分配</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/FlightModesComponent.cc" line="103"/>
       <source>Flight Mode %1</source>
-      <translation type="unfinished">Flight Mode %1</translation>
+      <translation>飞行模式 %1</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/FlightModesComponent.cc" line="109"/>
       <source>Mode on boot</source>
-      <translation type="unfinished">Mode on boot</translation>
+      <translation>启动时模式</translation>
     </message>
   </context>
   <context>
@@ -8258,7 +8258,7 @@ VTOL</translation>
       <location filename="../src/FlyView/FlyViewGeoMap.qml" line="380"/>
       <source>Go here</source>
       <comment>Go to location waypoint</comment>
-      <translation type="unfinished">Go here</translation>
+      <translation>前往此处</translation>
     </message>
     <message>
       <location filename="../src/FlyView/FlyViewGeoMap.qml" line="498"/>
@@ -8270,7 +8270,7 @@ VTOL</translation>
       <location filename="../src/FlyView/FlyViewGeoMap.qml" line="558"/>
       <source>Orbit</source>
       <comment>Orbit waypoint</comment>
-      <translation type="unfinished">Orbit</translation>
+      <translation>环绕</translation>
     </message>
     <message>
       <location filename="../src/FlyView/FlyViewGeoMap.qml" line="574"/>
@@ -8280,12 +8280,12 @@ VTOL</translation>
     <message>
       <location filename="../src/FlyView/FlyViewGeoMap.qml" line="619"/>
       <source>Cancel ROI</source>
-      <translation type="unfinished">Cancel ROI</translation>
+      <translation>取消 ROI</translation>
     </message>
     <message>
       <location filename="../src/FlyView/FlyViewGeoMap.qml" line="628"/>
       <source>Edit Position</source>
-      <translation type="unfinished">Edit Position</translation>
+      <translation>编辑位置</translation>
     </message>
   </context>
   <context>
@@ -8298,22 +8298,22 @@ VTOL</translation>
     <message>
       <location filename="../src/FlyView/FlyViewGeoMapChrome.qml" line="75"/>
       <source>Analyze</source>
-      <translation type="unfinished">Analyze</translation>
+      <translation>分析</translation>
     </message>
     <message>
       <location filename="../src/FlyView/FlyViewGeoMapChrome.qml" line="82"/>
       <source>Stats</source>
-      <translation type="unfinished">Stats</translation>
+      <translation>统计</translation>
     </message>
     <message>
       <location filename="../src/FlyView/FlyViewGeoMapChrome.qml" line="90"/>
       <source>Stop</source>
-      <translation type="unfinished">Stop</translation>
+      <translation>停止</translation>
     </message>
     <message>
       <location filename="../src/FlyView/FlyViewGeoMapChrome.qml" line="90"/>
       <source>Record</source>
-      <translation type="unfinished">Record</translation>
+      <translation>录制</translation>
     </message>
   </context>
   <context>
@@ -8347,32 +8347,32 @@ VTOL</translation>
     <message>
       <location filename="../src/FlyView/FlyViewMapClickDropPanel.qml" line="44"/>
       <source>Go to location</source>
-      <translation type="unfinished">Go to location</translation>
+      <translation>前往位置</translation>
     </message>
     <message>
       <location filename="../src/FlyView/FlyViewMapClickDropPanel.qml" line="72"/>
       <source>Orbit at location</source>
-      <translation type="unfinished">Orbit at location</translation>
+      <translation>在此处环绕</translation>
     </message>
     <message>
       <location filename="../src/FlyView/FlyViewMapClickDropPanel.qml" line="84"/>
       <source>ROI at location</source>
-      <translation type="unfinished">ROI at location</translation>
+      <translation>在此处设置 ROI</translation>
     </message>
     <message>
       <location filename="../src/FlyView/FlyViewMapClickDropPanel.qml" line="94"/>
       <source>Set home here</source>
-      <translation type="unfinished">Set home here</translation>
+      <translation>将此处设为 Home</translation>
     </message>
     <message>
       <location filename="../src/FlyView/FlyViewMapClickDropPanel.qml" line="104"/>
       <source>Set Estimator Origin</source>
-      <translation type="unfinished">Set Estimator Origin</translation>
+      <translation>设置估计器原点</translation>
     </message>
     <message>
       <location filename="../src/FlyView/FlyViewMapClickDropPanel.qml" line="114"/>
       <source>Set Heading</source>
-      <translation type="unfinished">Set Heading</translation>
+      <translation>设置航向</translation>
     </message>
     <message>
       <location filename="../src/FlyView/FlyViewMapClickDropPanel.qml" line="124"/>
@@ -9345,7 +9345,7 @@ VTOL</translation>
     <message>
       <location filename="../src/GPS/Qml/GcsPositionStatus.qml" line="27"/>
       <source>Source</source>
-      <translation type="unfinished">Source</translation>
+      <translation>来源</translation>
     </message>
     <message>
       <location filename="../src/GPS/Qml/GcsPositionStatus.qml" line="33"/>
@@ -14661,7 +14661,7 @@ Switch to raw joystick mode and calibrate again?</translation>
     <message>
       <location filename="../src/AppSettings/MockLink.qml" line="101"/>
       <source>Disabled</source>
-      <translation type="unfinished">Disabled</translation>
+      <translation>已禁用</translation>
     </message>
     <message>
       <location filename="../src/AppSettings/MockLink.qml" line="102"/>
@@ -14804,7 +14804,7 @@ Switch to raw joystick mode and calibrate again?</translation>
     <message>
       <location filename="../src/AppSettings/MockLinkSettings.qml" line="183"/>
       <source>Disabled</source>
-      <translation type="unfinished">Disabled</translation>
+      <translation>已禁用</translation>
     </message>
     <message>
       <location filename="../src/AppSettings/MockLinkSettings.qml" line="184"/>
@@ -16186,7 +16186,7 @@ Is this really what you want?</source>
       <location filename="../src/AutoPilotPlugins/PX4/PX4BatteryComponent.qml" line="302"/>
       <location filename="../src/AutoPilotPlugins/PX4/PX4BatteryComponent.cc" line="25"/>
       <source>Current</source>
-      <translation type="unfinished">Current</translation>
+      <translation>当前</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/PX4BatteryComponent.cc" line="9"/>
@@ -16251,7 +16251,7 @@ Is this really what you want?</source>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/PX4BatteryComponent.cc" line="131"/>
       <source>Source</source>
-      <translation type="unfinished">Source</translation>
+      <translation>来源</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/PX4BatteryComponent.cc" line="132"/>
@@ -16323,7 +16323,7 @@ Is this really what you want?</source>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/PX4BatteryRows.js" line="30"/>
       <source>Source</source>
-      <translation type="unfinished">Source</translation>
+      <translation>来源</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/PX4BatteryRows.js" line="31"/>
@@ -16657,7 +16657,7 @@ Is this really what you want?</source>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/PX4CollisionComponent.cc" line="43"/>
       <source>Disabled</source>
-      <translation type="unfinished">Disabled</translation>
+      <translation>已禁用</translation>
     </message>
   </context>
   <context>
@@ -16815,7 +16815,7 @@ Is this really what you want?</source>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/PX4EscComponent.cc" line="97"/>
       <source>Disabled</source>
-      <translation type="unfinished">Disabled</translation>
+      <translation>已禁用</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/PX4EscComponent.cc" line="101"/>
@@ -18233,7 +18233,7 @@ Is this really what you want?</source>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/PX4FlightModeRows.js" line="54"/>
       <source>Mode on boot</source>
-      <translation type="unfinished">Mode on boot</translation>
+      <translation>启动时模式</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/PX4FlightModeRows.js" line="55"/>
@@ -18688,7 +18688,7 @@ Is this really what you want?</source>
       <location filename="../src/AutoPilotPlugins/PX4/PX4FlightModes.qml" line="326"/>
       <location filename="../src/AutoPilotPlugins/PX4/PX4FlightModes.qml" line="327"/>
       <source>None</source>
-      <translation type="unfinished">None</translation>
+      <translation>无</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/PX4FlightModes.qml" line="357"/>
@@ -19035,7 +19035,7 @@ Is this really what you want?</source>
       <location filename="../src/AutoPilotPlugins/PX4/PX4RadioComponent.cc" line="90"/>
       <location filename="../src/AutoPilotPlugins/PX4/PX4RadioComponent.cc" line="91"/>
       <source>Setup required</source>
-      <translation type="unfinished">Setup required</translation>
+      <translation>需要设置</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/PX4RadioComponent.cc" line="89"/>
@@ -19062,7 +19062,7 @@ Is this really what you want?</source>
       <location filename="../src/AutoPilotPlugins/PX4/PX4RadioComponent.cc" line="95"/>
       <location filename="../src/AutoPilotPlugins/PX4/PX4RadioComponent.cc" line="96"/>
       <source>Disabled</source>
-      <translation type="unfinished">Disabled</translation>
+      <translation>已禁用</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/PX4RadioComponent.cc" line="95"/>
@@ -19875,7 +19875,7 @@ Is this really what you want?</source>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/PX4SerialPortsComponent.qml" line="240"/>
       <source>Reboot required</source>
-      <translation type="unfinished">Reboot required</translation>
+      <translation>需要重启</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/PX4SerialPortsComponent.qml" line="258"/>
@@ -19934,7 +19934,7 @@ Is this really what you want?</source>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/PX4SerialPortsController.cc" line="151"/>
       <source>None</source>
-      <translation type="unfinished">None</translation>
+      <translation>无</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/PX4SerialPortsController.cc" line="235"/>
@@ -20392,7 +20392,7 @@ Is this really what you want?</source>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentPlaneRate.qml" line="149"/>
       <source>Rate</source>
-      <translation type="unfinished">Rate</translation>
+      <translation>速率</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/PX4TuningComponentPlaneRate.qml" line="60"/>
@@ -21705,12 +21705,12 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
       <location filename="../src/PlanView/PlanTabPage.qml" line="122"/>
       <source>Vehicle</source>
-      <translation type="unfinished">Vehicle</translation>
+      <translation>飞行器</translation>
     </message>
     <message>
       <location filename="../src/PlanView/PlanTabPage.qml" line="148"/>
       <source>Home</source>
-      <translation type="unfinished">Home</translation>
+      <translation>Home</translation>
     </message>
     <message>
       <location filename="../src/PlanView/PlanTabPage.qml" line="166"/>
@@ -21730,7 +21730,7 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
       <location filename="../src/PlanView/PlanTabPage.qml" line="174"/>
       <source>Set</source>
-      <translation type="unfinished">Set</translation>
+      <translation>设置</translation>
     </message>
     <message>
       <location filename="../src/PlanView/PlanTabPage.qml" line="190"/>
@@ -22070,7 +22070,7 @@ Click &apos;Ok&apos; to upload the Plan anyway.</source>
     <message>
       <location filename="../src/GPS/Positioning/PositionManager.cc" line="452"/>
       <source>None</source>
-      <translation type="unfinished">None</translation>
+      <translation>无</translation>
     </message>
     <message>
       <location filename="../src/GPS/Positioning/PositionManager.cc" line="454"/>
@@ -24626,7 +24626,7 @@ Error description:
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/SensorsCalibrationPanel.qml" line="236"/>
       <source>Failed</source>
-      <translation type="unfinished">Failed</translation>
+      <translation>失败</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/SensorsCalibrationPanel.qml" line="238"/>
@@ -24848,7 +24848,7 @@ Error description:
       <location filename="../src/AutoPilotPlugins/PX4/SensorsComponent.cc" line="103"/>
       <location filename="../src/AutoPilotPlugins/PX4/SensorsComponent.cc" line="117"/>
       <source>Setup required</source>
-      <translation type="unfinished">Setup required</translation>
+      <translation>需要设置</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/SensorsComponent.cc" line="105"/>
@@ -25146,7 +25146,7 @@ Error description:
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/SensorsSideRow.qml" line="54"/>
       <source>Waiting</source>
-      <translation type="unfinished">Waiting</translation>
+      <translation>等待中</translation>
     </message>
   </context>
   <context>
@@ -26057,7 +26057,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
       <location filename="../src/MissionManager/SurveyComplexItem.cc" line="177"/>
       <source>Internal Error: Preset load failed. Name: %1 Error: %2</source>
-      <translation type="unfinished">Internal Error: Preset load failed. Name: %1 Error: %2</translation>
+      <translation>内部错误：预设加载失败。名称：%1，错误：%2</translation>
     </message>
     <message>
       <location filename="../src/MissionManager/SurveyComplexItem.cc" line="200"/>
@@ -27759,7 +27759,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
       <location filename="../src/Vehicle/VehicleSetup/VehicleSummaryCard.qml" line="88"/>
       <source>Setup required</source>
-      <translation type="unfinished">Setup required</translation>
+      <translation>需要设置</translation>
     </message>
   </context>
   <context>
@@ -28088,7 +28088,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
       <location filename="../src/Settings/VideoSettings.cc" line="78"/>
       <source>None</source>
-      <translation type="unfinished">None</translation>
+      <translation>无</translation>
     </message>
     <message>
       <location filename="../src/Settings/VideoSettings.cc" line="88"/>
@@ -28178,7 +28178,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
       <location filename="../src/Toolbar/VideoStreamIndicator.qml" line="38"/>
       <source>Waiting</source>
-      <translation type="unfinished">Waiting</translation>
+      <translation>等待中</translation>
     </message>
     <message>
       <location filename="../src/Toolbar/VideoStreamIndicator.qml" line="71"/>
@@ -28249,7 +28249,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
       <location filename="../src/VideoManager/Qml/VideoStreamStatsGroup.qml" line="37"/>
       <source>Source</source>
-      <translation type="unfinished">Source</translation>
+      <translation>来源</translation>
     </message>
     <message>
       <location filename="../src/VideoManager/Qml/VideoStreamStatsGroup.qml" line="44"/>
