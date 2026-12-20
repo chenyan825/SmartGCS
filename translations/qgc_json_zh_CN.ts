@@ -118,31 +118,31 @@
       <extracomment>.groups[Android Serial].heading</extracomment>
       <location filename="../src/AppSettings/pages/CommLinks.SettingsUI.json"/>
       <source>Android Serial</source>
-      <translation type="unfinished">Android Serial</translation>
+      <translation>Android 串口</translation>
     </message>
     <message>
       <extracomment>.groups[Android Serial].keywords[1]</extracomment>
       <location filename="../src/AppSettings/pages/CommLinks.SettingsUI.json"/>
       <source>posix</source>
-      <translation type="unfinished">posix</translation>
+      <translation>POSIX</translation>
     </message>
     <message>
       <extracomment>.groups[Android Serial].keywords[2]</extracomment>
       <location filename="../src/AppSettings/pages/CommLinks.SettingsUI.json"/>
       <source>uart</source>
-      <translation type="unfinished">uart</translation>
+      <translation>UART</translation>
     </message>
     <message>
       <extracomment>.groups[Android Serial].keywords[3]</extracomment>
       <location filename="../src/AppSettings/pages/CommLinks.SettingsUI.json"/>
       <source>tty</source>
-      <translation type="unfinished">tty</translation>
+      <translation>TTY</translation>
     </message>
     <message>
       <extracomment>.groups[Android Serial].keywords[4]</extracomment>
       <location filename="../src/AppSettings/pages/CommLinks.SettingsUI.json"/>
       <source>android</source>
-      <translation type="unfinished">android</translation>
+      <translation>Android</translation>
     </message>
     <message>
       <extracomment>.groups[AutoConnect].heading</extracomment>
@@ -241,7 +241,7 @@
       <extracomment>.groups[General].keywords[8]</extracomment>
       <location filename="../src/AppSettings/pages/FlyView.SettingsUI.json"/>
       <source>force arm</source>
-      <translation type="unfinished">force arm</translation>
+      <translation>强制解锁</translation>
     </message>
     <message>
       <extracomment>.groups[Guided Commands].heading</extracomment>
@@ -406,205 +406,205 @@
       <extracomment>.groups[GNSS Receiver Status].sectionName</extracomment>
       <location filename="../src/AppSettings/pages/GNSSReceiver.SettingsUI.json"/>
       <source>GNSS Receiver Status</source>
-      <translation type="unfinished">GNSS Receiver Status</translation>
+      <translation>GNSS 接收机状态</translation>
     </message>
     <message>
       <extracomment>.groups[GNSS Receiver Status].keywords[0], .groups[GNSS Receiver].keywords[0]</extracomment>
       <location filename="../src/AppSettings/pages/GNSSReceiver.SettingsUI.json"/>
       <source>rtk</source>
-      <translation type="unfinished">rtk</translation>
+      <translation>RTK</translation>
     </message>
     <message>
       <extracomment>.groups[GNSS Receiver Status].keywords[1], .groups[GNSS Receiver].keywords[1]</extracomment>
       <location filename="../src/AppSettings/pages/GNSSReceiver.SettingsUI.json"/>
       <source>gnss</source>
-      <translation type="unfinished">gnss</translation>
+      <translation>GNSS</translation>
     </message>
     <message>
       <extracomment>.groups[GNSS Receiver Status].keywords[2], .groups[GNSS Receiver].keywords[2], .groups[GCS Position].keywords[6]</extracomment>
       <location filename="../src/AppSettings/pages/GNSSReceiver.SettingsUI.json"/>
       <source>gps</source>
-      <translation type="unfinished">gps</translation>
+      <translation>GPS</translation>
     </message>
     <message>
       <extracomment>.groups[GNSS Receiver Status].keywords[3], .groups[GNSS Receiver].keywords[5]</extracomment>
       <location filename="../src/AppSettings/pages/GNSSReceiver.SettingsUI.json"/>
       <source>base station</source>
-      <translation type="unfinished">base station</translation>
+      <translation>基站</translation>
     </message>
     <message>
       <extracomment>.groups[GNSS Receiver Status].keywords[4], .groups[GNSS Receiver].keywords[6]</extracomment>
       <location filename="../src/AppSettings/pages/GNSSReceiver.SettingsUI.json"/>
       <source>receiver</source>
-      <translation type="unfinished">receiver</translation>
+      <translation>接收机</translation>
     </message>
     <message>
       <extracomment>.groups[GNSS Receiver Status].keywords[5]</extracomment>
       <location filename="../src/AppSettings/pages/GNSSReceiver.SettingsUI.json"/>
       <source>status</source>
-      <translation type="unfinished">status</translation>
+      <translation>状态</translation>
     </message>
     <message>
       <extracomment>.groups[GNSS Receiver Status].keywords[6]</extracomment>
       <location filename="../src/AppSettings/pages/GNSSReceiver.SettingsUI.json"/>
       <source>fix</source>
-      <translation type="unfinished">fix</translation>
+      <translation>定位</translation>
     </message>
     <message>
       <extracomment>.groups[GNSS Receiver Status].keywords[7]</extracomment>
       <location filename="../src/AppSettings/pages/GNSSReceiver.SettingsUI.json"/>
       <source>satellites</source>
-      <translation type="unfinished">satellites</translation>
+      <translation>卫星数</translation>
     </message>
     <message>
       <extracomment>.groups[GNSS Receiver Status].keywords[8]</extracomment>
       <location filename="../src/AppSettings/pages/GNSSReceiver.SettingsUI.json"/>
       <source>jamming</source>
-      <translation type="unfinished">jamming</translation>
+      <translation>干扰</translation>
     </message>
     <message>
       <extracomment>.groups[GNSS Receiver Status].keywords[9]</extracomment>
       <location filename="../src/AppSettings/pages/GNSSReceiver.SettingsUI.json"/>
       <source>spoofing</source>
-      <translation type="unfinished">spoofing</translation>
+      <translation>欺骗</translation>
     </message>
     <message>
       <extracomment>.groups[GNSS Receiver].sectionName</extracomment>
       <location filename="../src/AppSettings/pages/GNSSReceiver.SettingsUI.json"/>
       <source>GNSS Receiver</source>
-      <translation type="unfinished">GNSS Receiver</translation>
+      <translation>GNSS 接收机</translation>
     </message>
     <message>
       <extracomment>.groups[GNSS Receiver].keywords[3], .groups[GCS Position].keywords[5]</extracomment>
       <location filename="../src/AppSettings/pages/GNSSReceiver.SettingsUI.json"/>
       <source>nmea</source>
-      <translation type="unfinished">nmea</translation>
+      <translation>NMEA</translation>
     </message>
     <message>
       <extracomment>.groups[GNSS Receiver].keywords[4]</extracomment>
       <location filename="../src/AppSettings/pages/GNSSReceiver.SettingsUI.json"/>
       <source>external gps</source>
-      <translation type="unfinished">external gps</translation>
+      <translation>外部 GPS</translation>
     </message>
     <message>
       <extracomment>.groups[GNSS Receiver].keywords[7]</extracomment>
       <location filename="../src/AppSettings/pages/GNSSReceiver.SettingsUI.json"/>
       <source>role</source>
-      <translation type="unfinished">role</translation>
+      <translation>角色</translation>
     </message>
     <message>
       <extracomment>.groups[GNSS Receiver].keywords[8]</extracomment>
       <location filename="../src/AppSettings/pages/GNSSReceiver.SettingsUI.json"/>
       <source>passive</source>
-      <translation type="unfinished">passive</translation>
+      <translation>被动</translation>
     </message>
     <message>
       <extracomment>.groups[GNSS Receiver].keywords[9]</extracomment>
       <location filename="../src/AppSettings/pages/GNSSReceiver.SettingsUI.json"/>
       <source>position only</source>
-      <translation type="unfinished">position only</translation>
+      <translation>仅位置</translation>
     </message>
     <message>
       <extracomment>.groups[GNSS Receiver].keywords[10]</extracomment>
       <location filename="../src/AppSettings/pages/GNSSReceiver.SettingsUI.json"/>
       <source>survey-in</source>
-      <translation type="unfinished">survey-in</translation>
+      <translation>测量初始化</translation>
     </message>
     <message>
       <extracomment>.groups[GNSS Receiver].keywords[11]</extracomment>
       <location filename="../src/AppSettings/pages/GNSSReceiver.SettingsUI.json"/>
       <source>fixed position</source>
-      <translation type="unfinished">fixed position</translation>
+      <translation>固定位置</translation>
     </message>
     <message>
       <extracomment>.groups[GNSS Receiver].keywords[12]</extracomment>
       <location filename="../src/AppSettings/pages/GNSSReceiver.SettingsUI.json"/>
       <source>u-blox</source>
-      <translation type="unfinished">u-blox</translation>
+      <translation>u-blox</translation>
     </message>
     <message>
       <extracomment>.groups[GNSS Receiver].keywords[13]</extracomment>
       <location filename="../src/AppSettings/pages/GNSSReceiver.SettingsUI.json"/>
       <source>septentrio</source>
-      <translation type="unfinished">septentrio</translation>
+      <translation>Septentrio</translation>
     </message>
     <message>
       <extracomment>.groups[GNSS Receiver].keywords[14]</extracomment>
       <location filename="../src/AppSettings/pages/GNSSReceiver.SettingsUI.json"/>
       <source>automatic</source>
-      <translation type="unfinished">automatic</translation>
+      <translation>自动</translation>
     </message>
     <message>
       <extracomment>.groups[GNSS Receiver].keywords[15]</extracomment>
       <location filename="../src/AppSettings/pages/GNSSReceiver.SettingsUI.json"/>
       <source>detection</source>
-      <translation type="unfinished">detection</translation>
+      <translation>检测</translation>
     </message>
     <message>
       <extracomment>.groups[GNSS Receiver].keywords[16]</extracomment>
       <location filename="../src/AppSettings/pages/GNSSReceiver.SettingsUI.json"/>
       <source>serial</source>
-      <translation type="unfinished">serial</translation>
+      <translation>串口</translation>
     </message>
     <message>
       <extracomment>.groups[GNSS Receiver].keywords[17]</extracomment>
       <location filename="../src/AppSettings/pages/GNSSReceiver.SettingsUI.json"/>
       <source>tcp</source>
-      <translation type="unfinished">tcp</translation>
+      <translation>TCP</translation>
     </message>
     <message>
       <extracomment>.groups[GNSS Receiver].keywords[18]</extracomment>
       <location filename="../src/AppSettings/pages/GNSSReceiver.SettingsUI.json"/>
       <source>udp</source>
-      <translation type="unfinished">udp</translation>
+      <translation>UDP</translation>
     </message>
     <message>
       <extracomment>.groups[GNSS Receiver].keywords[19]</extracomment>
       <location filename="../src/AppSettings/pages/GNSSReceiver.SettingsUI.json"/>
       <source>startup</source>
-      <translation type="unfinished">startup</translation>
+      <translation>启动</translation>
     </message>
     <message>
       <extracomment>.groups[GNSS Receiver].keywords[20]</extracomment>
       <location filename="../src/AppSettings/pages/GNSSReceiver.SettingsUI.json"/>
       <source>auto connect</source>
-      <translation type="unfinished">auto connect</translation>
+      <translation>自动连接</translation>
     </message>
     <message>
       <extracomment>.groups[GCS Position].sectionName</extracomment>
       <location filename="../src/AppSettings/pages/GNSSReceiver.SettingsUI.json"/>
       <source>GCS Position</source>
-      <translation type="unfinished">GCS Position</translation>
+      <translation>地面站位置</translation>
     </message>
     <message>
       <extracomment>.groups[GCS Position].keywords[0]</extracomment>
       <location filename="../src/AppSettings/pages/GNSSReceiver.SettingsUI.json"/>
       <source>gcs position</source>
-      <translation type="unfinished">gcs position</translation>
+      <translation>地面站位置</translation>
     </message>
     <message>
       <extracomment>.groups[GCS Position].keywords[1]</extracomment>
       <location filename="../src/AppSettings/pages/GNSSReceiver.SettingsUI.json"/>
       <source>ground station position</source>
-      <translation type="unfinished">ground station position</translation>
+      <translation>地面站位置</translation>
     </message>
     <message>
       <extracomment>.groups[GCS Position].keywords[2]</extracomment>
       <location filename="../src/AppSettings/pages/GNSSReceiver.SettingsUI.json"/>
       <source>position source</source>
-      <translation type="unfinished">position source</translation>
+      <translation>位置来源</translation>
     </message>
     <message>
       <extracomment>.groups[GCS Position].keywords[3]</extracomment>
       <location filename="../src/AppSettings/pages/GNSSReceiver.SettingsUI.json"/>
       <source>internal gps</source>
-      <translation type="unfinished">internal gps</translation>
+      <translation>内置 GPS</translation>
     </message>
     <message>
       <extracomment>.groups[GCS Position].keywords[4]</extracomment>
       <location filename="../src/AppSettings/pages/GNSSReceiver.SettingsUI.json"/>
       <source>this device</source>
-      <translation type="unfinished">this device</translation>
+      <translation>此设备</translation>
     </message>
   </context>
   <context>
@@ -865,25 +865,25 @@
       <extracomment>.groups[Units].keywords[9]</extracomment>
       <location filename="../src/AppSettings/pages/General.SettingsUI.json"/>
       <source>coordinates</source>
-      <translation type="unfinished">coordinates</translation>
+      <translation>坐标</translation>
     </message>
     <message>
       <extracomment>.groups[Units].keywords[10]</extracomment>
       <location filename="../src/AppSettings/pages/General.SettingsUI.json"/>
       <source>dms</source>
-      <translation type="unfinished">dms</translation>
+      <translation>度分秒</translation>
     </message>
     <message>
       <extracomment>.groups[Units].keywords[11]</extracomment>
       <location filename="../src/AppSettings/pages/General.SettingsUI.json"/>
       <source>utm</source>
-      <translation type="unfinished">utm</translation>
+      <translation>UTM 坐标</translation>
     </message>
     <message>
       <extracomment>.groups[Units].keywords[12]</extracomment>
       <location filename="../src/AppSettings/pages/General.SettingsUI.json"/>
       <source>mgrs</source>
-      <translation type="unfinished">mgrs</translation>
+      <translation>MGRS 坐标</translation>
     </message>
   </context>
   <context>
@@ -1366,25 +1366,25 @@
       <extracomment>.groups[Corrections Status].sectionName</extracomment>
       <location filename="../src/AppSettings/pages/RTKCorrections.SettingsUI.json"/>
       <source>Corrections Status</source>
-      <translation type="unfinished">Corrections Status</translation>
+      <translation>差分改正状态</translation>
     </message>
     <message>
       <extracomment>.groups[Corrections Status].keywords[0], .groups[NTRIP Connection].keywords[3], .groups[UDP RTCM Input].keywords[2], .groups[Correction Routing].keywords[0]</extracomment>
       <location filename="../src/AppSettings/pages/RTKCorrections.SettingsUI.json"/>
       <source>corrections</source>
-      <translation type="unfinished">corrections</translation>
+      <translation>差分改正</translation>
     </message>
     <message>
       <extracomment>.groups[Corrections Status].keywords[1], .groups[NTRIP Connection].keywords[1], .groups[NTRIP Server].keywords[1]</extracomment>
       <location filename="../src/AppSettings/pages/RTKCorrections.SettingsUI.json"/>
       <source>rtk</source>
-      <translation type="unfinished">rtk</translation>
+      <translation>RTK</translation>
     </message>
     <message>
       <extracomment>.groups[Corrections Status].keywords[2]</extracomment>
       <location filename="../src/AppSettings/pages/RTKCorrections.SettingsUI.json"/>
       <source>status</source>
-      <translation type="unfinished">status</translation>
+      <translation>状态</translation>
     </message>
     <message>
       <extracomment>.groups[Corrections Status].keywords[3]</extracomment>
@@ -1396,31 +1396,31 @@
       <extracomment>.groups[Corrections Status].keywords[4]</extracomment>
       <location filename="../src/AppSettings/pages/RTKCorrections.SettingsUI.json"/>
       <source>data rate</source>
-      <translation type="unfinished">data rate</translation>
+      <translation>数据速率</translation>
     </message>
     <message>
       <extracomment>.groups[NTRIP Connection].sectionName</extracomment>
       <location filename="../src/AppSettings/pages/RTKCorrections.SettingsUI.json"/>
       <source>NTRIP Connection</source>
-      <translation type="unfinished">NTRIP Connection</translation>
+      <translation>NTRIP 连接</translation>
     </message>
     <message>
       <extracomment>.groups[NTRIP Connection].keywords[0], .groups[GGA Position Reporting].keywords[5], .groups[NTRIP Message Filter].keywords[3]</extracomment>
       <location filename="../src/AppSettings/pages/RTKCorrections.SettingsUI.json"/>
       <source>ntrip</source>
-      <translation type="unfinished">ntrip</translation>
+      <translation>NTRIP</translation>
     </message>
     <message>
       <extracomment>.groups[NTRIP Connection].keywords[2]</extracomment>
       <location filename="../src/AppSettings/pages/RTKCorrections.SettingsUI.json"/>
       <source>connection status</source>
-      <translation type="unfinished">connection status</translation>
+      <translation>连接状态</translation>
     </message>
     <message>
       <extracomment>.groups[NTRIP Server].heading</extracomment>
       <location filename="../src/AppSettings/pages/RTKCorrections.SettingsUI.json"/>
       <source>NTRIP Server</source>
-      <translation type="unfinished">NTRIP Server</translation>
+      <translation>NTRIP 服务器</translation>
     </message>
     <message>
       <extracomment>.groups[NTRIP Server].keywords[0]</extracomment>
@@ -1438,7 +1438,7 @@
       <extracomment>.groups[NTRIP Server].keywords[3]</extracomment>
       <location filename="../src/AppSettings/pages/RTKCorrections.SettingsUI.json"/>
       <source>host</source>
-      <translation type="unfinished">host</translation>
+      <translation>主机</translation>
     </message>
     <message>
       <extracomment>.groups[NTRIP Server].keywords[4]</extracomment>
@@ -1450,55 +1450,55 @@
       <extracomment>.groups[NTRIP Server].keywords[5]</extracomment>
       <location filename="../src/AppSettings/pages/RTKCorrections.SettingsUI.json"/>
       <source>username</source>
-      <translation type="unfinished">username</translation>
+      <translation>用户名</translation>
     </message>
     <message>
       <extracomment>.groups[NTRIP Server].keywords[6]</extracomment>
       <location filename="../src/AppSettings/pages/RTKCorrections.SettingsUI.json"/>
       <source>password</source>
-      <translation type="unfinished">password</translation>
+      <translation>密码</translation>
     </message>
     <message>
       <extracomment>.groups[NTRIP Server].keywords[7]</extracomment>
       <location filename="../src/AppSettings/pages/RTKCorrections.SettingsUI.json"/>
       <source>tls</source>
-      <translation type="unfinished">tls</translation>
+      <translation>TLS</translation>
     </message>
     <message>
       <extracomment>.groups[NTRIP Mountpoint].sectionName</extracomment>
       <location filename="../src/AppSettings/pages/RTKCorrections.SettingsUI.json"/>
       <source>NTRIP Mountpoint</source>
-      <translation type="unfinished">NTRIP Mountpoint</translation>
+      <translation>NTRIP 挂载点</translation>
     </message>
     <message>
       <extracomment>.groups[NTRIP Mountpoint].keywords[0]</extracomment>
       <location filename="../src/AppSettings/pages/RTKCorrections.SettingsUI.json"/>
       <source>mountpoint</source>
-      <translation type="unfinished">mountpoint</translation>
+      <translation>挂载点</translation>
     </message>
     <message>
       <extracomment>.groups[NTRIP Mountpoint].keywords[1]</extracomment>
       <location filename="../src/AppSettings/pages/RTKCorrections.SettingsUI.json"/>
       <source>browse</source>
-      <translation type="unfinished">browse</translation>
+      <translation>浏览</translation>
     </message>
     <message>
       <extracomment>.groups[NTRIP Mountpoint].keywords[2], .groups[Correction Routing].keywords[3]</extracomment>
       <location filename="../src/AppSettings/pages/RTKCorrections.SettingsUI.json"/>
       <source>stream</source>
-      <translation type="unfinished">stream</translation>
+      <translation>数据流</translation>
     </message>
     <message>
       <extracomment>.groups[NTRIP Mountpoint].keywords[3]</extracomment>
       <location filename="../src/AppSettings/pages/RTKCorrections.SettingsUI.json"/>
       <source>source table</source>
-      <translation type="unfinished">source table</translation>
+      <translation>源列表</translation>
     </message>
     <message>
       <extracomment>.groups[GGA Position Reporting].heading</extracomment>
       <location filename="../src/AppSettings/pages/RTKCorrections.SettingsUI.json"/>
       <source>GGA Position Reporting</source>
-      <translation type="unfinished">GGA Position Reporting</translation>
+      <translation>GGA 位置上报</translation>
     </message>
     <message>
       <extracomment>.groups[GGA Position Reporting].keywords[0]</extracomment>
@@ -1516,7 +1516,7 @@
       <extracomment>.groups[GGA Position Reporting].keywords[2]</extracomment>
       <location filename="../src/AppSettings/pages/RTKCorrections.SettingsUI.json"/>
       <source>nmea</source>
-      <translation type="unfinished">nmea</translation>
+      <translation>NMEA</translation>
     </message>
     <message>
       <extracomment>.groups[GGA Position Reporting].keywords[3]</extracomment>
@@ -1528,31 +1528,31 @@
       <extracomment>.groups[GGA Position Reporting].keywords[4]</extracomment>
       <location filename="../src/AppSettings/pages/RTKCorrections.SettingsUI.json"/>
       <source>network rtk</source>
-      <translation type="unfinished">network rtk</translation>
+      <translation>网络 RTK</translation>
     </message>
     <message>
       <extracomment>.groups[NTRIP Message Filter].heading</extracomment>
       <location filename="../src/AppSettings/pages/RTKCorrections.SettingsUI.json"/>
       <source>NTRIP Message Filter</source>
-      <translation type="unfinished">NTRIP Message Filter</translation>
+      <translation>NTRIP 消息过滤器</translation>
     </message>
     <message>
       <extracomment>.groups[NTRIP Message Filter].keywords[0], .groups[UDP Forwarding].keywords[4], .groups[Correction Routing].keywords[1]</extracomment>
       <location filename="../src/AppSettings/pages/RTKCorrections.SettingsUI.json"/>
       <source>rtcm</source>
-      <translation type="unfinished">rtcm</translation>
+      <translation>RTCM</translation>
     </message>
     <message>
       <extracomment>.groups[NTRIP Message Filter].keywords[1]</extracomment>
       <location filename="../src/AppSettings/pages/RTKCorrections.SettingsUI.json"/>
       <source>whitelist</source>
-      <translation type="unfinished">whitelist</translation>
+      <translation>白名单</translation>
     </message>
     <message>
       <extracomment>.groups[NTRIP Message Filter].keywords[2]</extracomment>
       <location filename="../src/AppSettings/pages/RTKCorrections.SettingsUI.json"/>
       <source>message filter</source>
-      <translation type="unfinished">message filter</translation>
+      <translation>消息过滤器</translation>
     </message>
     <message>
       <extracomment>.groups[NTRIP Message Filter].controls[0].placeholder</extracomment>
@@ -1564,7 +1564,7 @@
       <extracomment>.groups[UDP RTCM Input].heading</extracomment>
       <location filename="../src/AppSettings/pages/RTKCorrections.SettingsUI.json"/>
       <source>UDP RTCM Input</source>
-      <translation type="unfinished">UDP RTCM Input</translation>
+      <translation>UDP RTCM 输入</translation>
     </message>
     <message>
       <extracomment>.groups[UDP RTCM Input].keywords[0]</extracomment>
@@ -1582,7 +1582,7 @@
       <extracomment>.groups[UDP Forwarding].heading</extracomment>
       <location filename="../src/AppSettings/pages/RTKCorrections.SettingsUI.json"/>
       <source>UDP Forwarding</source>
-      <translation type="unfinished">UDP Forwarding</translation>
+      <translation>UDP 转发</translation>
     </message>
     <message>
       <extracomment>.groups[UDP Forwarding].keywords[0]</extracomment>
@@ -1600,7 +1600,7 @@
       <extracomment>.groups[UDP Forwarding].keywords[2]</extracomment>
       <location filename="../src/AppSettings/pages/RTKCorrections.SettingsUI.json"/>
       <source>relay</source>
-      <translation type="unfinished">relay</translation>
+      <translation>中继</translation>
     </message>
     <message>
       <extracomment>.groups[UDP Forwarding].keywords[3]</extracomment>
@@ -1618,25 +1618,25 @@
       <extracomment>.groups[Correction Routing].keywords[2]</extracomment>
       <location filename="../src/AppSettings/pages/RTKCorrections.SettingsUI.json"/>
       <source>source</source>
-      <translation type="unfinished">source</translation>
+      <translation>来源</translation>
     </message>
     <message>
       <extracomment>.groups[Correction Routing].keywords[4]</extracomment>
       <location filename="../src/AppSettings/pages/RTKCorrections.SettingsUI.json"/>
       <source>routing</source>
-      <translation type="unfinished">routing</translation>
+      <translation>路由</translation>
     </message>
     <message>
       <extracomment>.groups[Correction Routing].keywords[5]</extracomment>
       <location filename="../src/AppSettings/pages/RTKCorrections.SettingsUI.json"/>
       <source>automatic</source>
-      <translation type="unfinished">automatic</translation>
+      <translation>自动</translation>
     </message>
     <message>
       <extracomment>.groups[Correction Routing].keywords[6]</extracomment>
       <location filename="../src/AppSettings/pages/RTKCorrections.SettingsUI.json"/>
       <source>priority</source>
-      <translation type="unfinished">priority</translation>
+      <translation>优先级</translation>
     </message>
   </context>
   <context>
@@ -1795,7 +1795,7 @@
       <extracomment>.groups[GroundStation Location].keywords[3]</extracomment>
       <location filename="../src/AppSettings/pages/RemoteID.SettingsUI.json"/>
       <source>position source</source>
-      <translation type="unfinished">position source</translation>
+      <translation>位置来源</translation>
     </message>
     <message>
       <extracomment>.groups[GroundStation Location].keywords[4]</extracomment>
@@ -1819,7 +1819,7 @@
       <extracomment>.groups[GroundStation Location].keywords[7]</extracomment>
       <location filename="../src/AppSettings/pages/RemoteID.SettingsUI.json"/>
       <source>accuracy</source>
-      <translation type="unfinished">accuracy</translation>
+      <translation>精度</translation>
     </message>
     <message>
       <extracomment>.groups[GroundStation Location].keywords[8]</extracomment>
@@ -1924,7 +1924,7 @@
       <extracomment>.pages[GNSS Receiver].name</extracomment>
       <location filename="../src/AppSettings/pages/SettingsPages.json"/>
       <source>GNSS Receiver</source>
-      <translation type="unfinished">GNSS Receiver</translation>
+      <translation>GNSS 接收机</translation>
     </message>
     <message>
       <extracomment>.pages[RTK Corrections].name</extracomment>
@@ -2242,43 +2242,43 @@
       <extracomment>.groups[Video Source].keywords[4]</extracomment>
       <location filename="../src/AppSettings/pages/Video.SettingsUI.json"/>
       <source>resolution</source>
-      <translation type="unfinished">resolution</translation>
+      <translation>分辨率</translation>
     </message>
     <message>
       <extracomment>.groups[Video Source].keywords[5]</extracomment>
       <location filename="../src/AppSettings/pages/Video.SettingsUI.json"/>
       <source>frame rate</source>
-      <translation type="unfinished">frame rate</translation>
+      <translation>帧率</translation>
     </message>
     <message>
       <extracomment>.groups[Video Source].keywords[6]</extracomment>
       <location filename="../src/AppSettings/pages/Video.SettingsUI.json"/>
       <source>camera format</source>
-      <translation type="unfinished">camera format</translation>
+      <translation>相机格式</translation>
     </message>
     <message>
       <extracomment>.groups[Video Source].keywords[7]</extracomment>
       <location filename="../src/AppSettings/pages/Video.SettingsUI.json"/>
       <source>white balance</source>
-      <translation type="unfinished">white balance</translation>
+      <translation>白平衡</translation>
     </message>
     <message>
       <extracomment>.groups[Video Source].keywords[8]</extracomment>
       <location filename="../src/AppSettings/pages/Video.SettingsUI.json"/>
       <source>zoom</source>
-      <translation type="unfinished">zoom</translation>
+      <translation>缩放</translation>
     </message>
     <message>
       <extracomment>.groups[Video Source].keywords[9]</extracomment>
       <location filename="../src/AppSettings/pages/Video.SettingsUI.json"/>
       <source>exposure</source>
-      <translation type="unfinished">exposure</translation>
+      <translation>曝光</translation>
     </message>
     <message>
       <extracomment>.groups[Video Source].keywords[10]</extracomment>
       <location filename="../src/AppSettings/pages/Video.SettingsUI.json"/>
       <source>focus</source>
-      <translation type="unfinished">focus</translation>
+      <translation>对焦</translation>
     </message>
     <message>
       <extracomment>.groups[Video Source].keywords[11]</extracomment>
@@ -2380,97 +2380,97 @@
       <extracomment>.groups[Settings].keywords[7]</extracomment>
       <location filename="../src/AppSettings/pages/Video.SettingsUI.json"/>
       <source>backend</source>
-      <translation type="unfinished">backend</translation>
+      <translation>后端</translation>
     </message>
     <message>
       <extracomment>.groups[Settings].keywords[8]</extracomment>
       <location filename="../src/AppSettings/pages/Video.SettingsUI.json"/>
       <source>gstreamer</source>
-      <translation type="unfinished">gstreamer</translation>
+      <translation>GStreamer</translation>
     </message>
     <message>
       <extracomment>.groups[Settings].keywords[9]</extracomment>
       <location filename="../src/AppSettings/pages/Video.SettingsUI.json"/>
       <source>qt multimedia</source>
-      <translation type="unfinished">qt multimedia</translation>
+      <translation>Qt Multimedia</translation>
     </message>
     <message>
       <extracomment>.groups[Settings].keywords[10]</extracomment>
       <location filename="../src/AppSettings/pages/Video.SettingsUI.json"/>
       <source>ffmpeg</source>
-      <translation type="unfinished">ffmpeg</translation>
+      <translation>FFmpeg</translation>
     </message>
     <message>
       <extracomment>.groups[Settings].keywords[11]</extracomment>
       <location filename="../src/AppSettings/pages/Video.SettingsUI.json"/>
       <source>tiles</source>
-      <translation type="unfinished">tiles</translation>
+      <translation>瓦片</translation>
     </message>
     <message>
       <extracomment>.groups[Settings].keywords[12]</extracomment>
       <location filename="../src/AppSettings/pages/Video.SettingsUI.json"/>
       <source>audio</source>
-      <translation type="unfinished">audio</translation>
+      <translation>音频</translation>
     </message>
     <message>
       <extracomment>.groups[Settings].keywords[13]</extracomment>
       <location filename="../src/AppSettings/pages/Video.SettingsUI.json"/>
       <source>sound</source>
-      <translation type="unfinished">sound</translation>
+      <translation>声音</translation>
     </message>
     <message>
       <extracomment>.groups[Video Display].heading</extracomment>
       <location filename="../src/AppSettings/pages/Video.SettingsUI.json"/>
       <source>Video Display</source>
-      <translation type="unfinished">Video Display</translation>
+      <translation>视频显示</translation>
     </message>
     <message>
       <extracomment>.groups[Video Display].keywords[0]</extracomment>
       <location filename="../src/AppSettings/pages/Video.SettingsUI.json"/>
       <source>grid lines</source>
-      <translation type="unfinished">grid lines</translation>
+      <translation>网格线</translation>
     </message>
     <message>
       <extracomment>.groups[Video Display].keywords[1]</extracomment>
       <location filename="../src/AppSettings/pages/Video.SettingsUI.json"/>
       <source>telemetry overlay</source>
-      <translation type="unfinished">telemetry overlay</translation>
+      <translation>遥测叠加</translation>
     </message>
     <message>
       <extracomment>.groups[Video Display].keywords[2]</extracomment>
       <location filename="../src/AppSettings/pages/Video.SettingsUI.json"/>
       <source>osd</source>
-      <translation type="unfinished">osd</translation>
+      <translation>OSD</translation>
     </message>
     <message>
       <extracomment>.groups[Video Display].keywords[3]</extracomment>
       <location filename="../src/AppSettings/pages/Video.SettingsUI.json"/>
       <source>display fit</source>
-      <translation type="unfinished">display fit</translation>
+      <translation>显示适配</translation>
     </message>
     <message>
       <extracomment>.groups[Video Display].keywords[4]</extracomment>
       <location filename="../src/AppSettings/pages/Video.SettingsUI.json"/>
       <source>fit width</source>
-      <translation type="unfinished">fit width</translation>
+      <translation>适配宽度</translation>
     </message>
     <message>
       <extracomment>.groups[Video Display].keywords[5]</extracomment>
       <location filename="../src/AppSettings/pages/Video.SettingsUI.json"/>
       <source>fit height</source>
-      <translation type="unfinished">fit height</translation>
+      <translation>适配高度</translation>
     </message>
     <message>
       <extracomment>.groups[Video Display].keywords[6]</extracomment>
       <location filename="../src/AppSettings/pages/Video.SettingsUI.json"/>
       <source>fill</source>
-      <translation type="unfinished">fill</translation>
+      <translation>填充</translation>
     </message>
     <message>
       <extracomment>.groups[Video Display].keywords[7]</extracomment>
       <location filename="../src/AppSettings/pages/Video.SettingsUI.json"/>
       <source>crop</source>
-      <translation type="unfinished">crop</translation>
+      <translation>裁剪</translation>
     </message>
     <message>
       <extracomment>.groups[Local Video Storage].heading</extracomment>
@@ -2518,19 +2518,19 @@
       <extracomment>.groups[Local Video Storage].keywords[6]</extracomment>
       <location filename="../src/AppSettings/pages/Video.SettingsUI.json"/>
       <source>codec</source>
-      <translation type="unfinished">codec</translation>
+      <translation>编码器</translation>
     </message>
     <message>
       <extracomment>.groups[Local Video Storage].keywords[7]</extracomment>
       <location filename="../src/AppSettings/pages/Video.SettingsUI.json"/>
       <source>encoder</source>
-      <translation type="unfinished">encoder</translation>
+      <translation>编码器</translation>
     </message>
     <message>
       <extracomment>.groups[Local Video Storage].keywords[8]</extracomment>
       <location filename="../src/AppSettings/pages/Video.SettingsUI.json"/>
       <source>quality</source>
-      <translation type="unfinished">quality</translation>
+      <translation>质量</translation>
     </message>
   </context>
   <context>
@@ -2569,7 +2569,7 @@
       <extracomment>.groups[General].keywords[4]</extracomment>
       <location filename="../src/AppSettings/pages/Viewer3D.SettingsUI.json"/>
       <source>deprecated</source>
-      <translation type="unfinished">deprecated</translation>
+      <translation>已弃用</translation>
     </message>
     <message>
       <extracomment>.groups[Data].heading</extracomment>
@@ -4113,7 +4113,7 @@
       <extracomment>.QGC.MetaData.Facts[currentAccuracy].shortDesc</extracomment>
       <location filename="../src/GPS/Receiver/GPSReceiverFact.json"/>
       <source>Current Survey-In Accuracy</source>
-      <translation type="unfinished">Current Survey-In Accuracy</translation>
+      <translation>当前测量初始化精度</translation>
     </message>
     <message>
       <extracomment>.QGC.MetaData.Facts[currentAccuracy].longDesc</extracomment>
@@ -4125,25 +4125,25 @@
       <extracomment>.QGC.MetaData.Facts[currentDuration].shortDesc</extracomment>
       <location filename="../src/GPS/Receiver/GPSReceiverFact.json"/>
       <source>Current Survey-In Duration</source>
-      <translation type="unfinished">Current Survey-In Duration</translation>
+      <translation>当前测量初始化时长</translation>
     </message>
     <message>
       <extracomment>.QGC.MetaData.Facts[valid].shortDesc</extracomment>
       <location filename="../src/GPS/Receiver/GPSReceiverFact.json"/>
       <source>Survey-In Valid</source>
-      <translation type="unfinished">Survey-In Valid</translation>
+      <translation>测量初始化有效</translation>
     </message>
     <message>
       <extracomment>.QGC.MetaData.Facts[active].shortDesc</extracomment>
       <location filename="../src/GPS/Receiver/GPSReceiverFact.json"/>
       <source>Survey-In Active</source>
-      <translation type="unfinished">Survey-In Active</translation>
+      <translation>测量初始化进行中</translation>
     </message>
     <message>
       <extracomment>.QGC.MetaData.Facts[numSatellites].shortDesc</extracomment>
       <location filename="../src/GPS/Receiver/GPSReceiverFact.json"/>
       <source>Satellites in View</source>
-      <translation type="unfinished">Satellites in View</translation>
+      <translation>可见卫星数</translation>
     </message>
     <message>
       <extracomment>.QGC.MetaData.Facts[numSatellites].longDesc</extracomment>
@@ -4155,7 +4155,7 @@
       <extracomment>.QGC.MetaData.Facts[numSatellitesUsed].shortDesc</extracomment>
       <location filename="../src/GPS/Receiver/GPSReceiverFact.json"/>
       <source>Satellites Used</source>
-      <translation type="unfinished">Satellites Used</translation>
+      <translation>使用的卫星数</translation>
     </message>
     <message>
       <extracomment>.QGC.MetaData.Facts[numSatellitesUsed].longDesc</extracomment>
@@ -4167,7 +4167,7 @@
       <extracomment>.QGC.MetaData.Facts[fixType].shortDesc</extracomment>
       <location filename="../src/GPS/Receiver/GPSReceiverFact.json"/>
       <source>Receiver Fix</source>
-      <translation type="unfinished">Receiver Fix</translation>
+      <translation>接收机定位状态</translation>
     </message>
     <message>
       <extracomment>.QGC.MetaData.Facts[fixType].longDesc</extracomment>
@@ -4224,7 +4224,7 @@
       <extracomment>.QGC.MetaData.Facts[antennaState].shortDesc</extracomment>
       <location filename="../src/GPS/Receiver/GPSReceiverFact.json"/>
       <source>Antenna</source>
-      <translation type="unfinished">Antenna</translation>
+      <translation>天线</translation>
     </message>
     <message>
       <extracomment>.QGC.MetaData.Facts[antennaState].longDesc</extracomment>
@@ -4270,7 +4270,7 @@
       <extracomment>.QGC.MetaData.Facts[gimbalDeltaYaw].shortDesc</extracomment>
       <location filename="../src/Gimbal/GimbalFact.json"/>
       <source>Gimbal Delta Yaw</source>
-      <translation type="unfinished">Gimbal Delta Yaw</translation>
+      <translation>云台偏航增量</translation>
     </message>
     <message>
       <extracomment>.QGC.MetaData.Facts[deviceId].shortDesc</extracomment>
@@ -11111,13 +11111,13 @@
       <extracomment>.QGC.MetaData.Facts[ecuIndex].shortDesc</extracomment>
       <location filename="../src/Vehicle/FactGroups/EFIFact.json"/>
       <source>ECU Index</source>
-      <translation type="unfinished">ECU Index</translation>
+      <translation>ECU 索引</translation>
     </message>
     <message>
       <extracomment>.QGC.MetaData.Facts[rpm].shortDesc</extracomment>
       <location filename="../src/Vehicle/FactGroups/EFIFact.json"/>
       <source>RPM</source>
-      <translation type="unfinished">RPM</translation>
+      <translation>转速</translation>
     </message>
     <message>
       <extracomment>.QGC.MetaData.Facts[fuelConsumed].shortDesc</extracomment>
@@ -11153,19 +11153,19 @@
       <extracomment>.QGC.MetaData.Facts[baroPress].shortDesc</extracomment>
       <location filename="../src/Vehicle/FactGroups/EFIFact.json"/>
       <source>Barometric Pressure</source>
-      <translation type="unfinished">Barometric Pressure</translation>
+      <translation>气压</translation>
     </message>
     <message>
       <extracomment>.QGC.MetaData.Facts[intakePress].shortDesc</extracomment>
       <location filename="../src/Vehicle/FactGroups/EFIFact.json"/>
       <source>Intake manifold pressure</source>
-      <translation type="unfinished">Intake manifold pressure</translation>
+      <translation>进气歧管压力</translation>
     </message>
     <message>
       <extracomment>.QGC.MetaData.Facts[intakeTemp].shortDesc</extracomment>
       <location filename="../src/Vehicle/FactGroups/EFIFact.json"/>
       <source>Intake manifold temperature</source>
-      <translation type="unfinished">Intake manifold temperature</translation>
+      <translation>进气歧管温度</translation>
     </message>
     <message>
       <extracomment>.QGC.MetaData.Facts[cylinderTemp].shortDesc</extracomment>
@@ -11445,13 +11445,13 @@
       <extracomment>.QGC.MetaData.Facts[horizontalAccuracy].shortDesc</extracomment>
       <location filename="../src/Vehicle/FactGroups/GPSFact.json"/>
       <source>Horizontal Accuracy</source>
-      <translation type="unfinished">Horizontal Accuracy</translation>
+      <translation>水平精度</translation>
     </message>
     <message>
       <extracomment>.QGC.MetaData.Facts[verticalAccuracy].shortDesc</extracomment>
       <location filename="../src/Vehicle/FactGroups/GPSFact.json"/>
       <source>Vertical Accuracy</source>
-      <translation type="unfinished">Vertical Accuracy</translation>
+      <translation>垂直精度</translation>
     </message>
     <message>
       <extracomment>.QGC.MetaData.Facts[courseOverGround].shortDesc</extracomment>
@@ -11494,7 +11494,7 @@
       <extracomment>.QGC.MetaData.Facts[rtkBaseline].shortDesc</extracomment>
       <location filename="../src/Vehicle/FactGroups/GPSFact.json"/>
       <source>RTK Baseline</source>
-      <translation type="unfinished">RTK Baseline</translation>
+      <translation>RTK 基线</translation>
     </message>
     <message>
       <extracomment>.QGC.MetaData.Facts[rtkBaseline].longDesc</extracomment>
@@ -11506,7 +11506,7 @@
       <extracomment>.QGC.MetaData.Facts[rtkRate].shortDesc</extracomment>
       <location filename="../src/Vehicle/FactGroups/GPSFact.json"/>
       <source>RTK Correction Rate</source>
-      <translation type="unfinished">RTK Correction Rate</translation>
+      <translation>RTK 差分改正速率</translation>
     </message>
     <message>
       <extracomment>.QGC.MetaData.Facts[rtkRate].longDesc</extracomment>
@@ -11518,7 +11518,7 @@
       <extracomment>.QGC.MetaData.Facts[rtkSatellites].shortDesc</extracomment>
       <location filename="../src/Vehicle/FactGroups/GPSFact.json"/>
       <source>RTK Satellites</source>
-      <translation type="unfinished">RTK Satellites</translation>
+      <translation>RTK 卫星数</translation>
     </message>
     <message>
       <extracomment>.QGC.MetaData.Facts[rtkSatellites].longDesc</extracomment>

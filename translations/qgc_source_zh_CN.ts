@@ -11,7 +11,7 @@
     <message>
       <location filename="../src/ADSB/ADSBVehicleManager.cc" line="232"/>
       <source>ADSB has been disabled</source>
-      <translation type="unfinished">ADSB has been disabled</translation>
+      <translation>ADSB 已禁用</translation>
     </message>
   </context>
   <context>
@@ -2652,7 +2652,7 @@
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMMotorIdentification.qml" line="34"/>
       <source>Motor %1 is next.</source>
-      <translation type="unfinished">Motor %1 is next.</translation>
+      <translation>下一个是电机 %1。</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMMotorIdentification.qml" line="37"/>
@@ -2687,32 +2687,32 @@
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMMotorIdentification.qml" line="59"/>
       <source>Motor Identification</source>
-      <translation type="unfinished">Motor Identification</translation>
+      <translation>电机识别</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMMotorIdentification.qml" line="74"/>
       <source>Identify Motors</source>
-      <translation type="unfinished">Identify Motors</translation>
+      <translation>识别电机</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMMotorIdentification.qml" line="81"/>
       <source>Cancel</source>
-      <translation type="unfinished">Cancel</translation>
+      <translation>取消</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMMotorIdentification.qml" line="89"/>
       <source>Front</source>
-      <translation type="unfinished">Front</translation>
+      <translation>前方</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMMotorIdentification.qml" line="155"/>
       <source>Expected %1</source>
-      <translation type="unfinished">Expected %1</translation>
+      <translation>预期 %1</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMMotorIdentification.qml" line="185"/>
       <source>Apply Motor Order Fix</source>
-      <translation type="unfinished">Apply Motor Order Fix</translation>
+      <translation>应用电机顺序修复</translation>
     </message>
   </context>
   <context>
@@ -2720,7 +2720,7 @@
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMMotorIdentificationController.cc" line="226"/>
       <source>Motor %1</source>
-      <translation type="unfinished">Motor %1</translation>
+      <translation>电机 %1</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMMotorIdentificationController.cc" line="231"/>
@@ -3126,7 +3126,7 @@
       <location filename="../src/AutoPilotPlugins/APM/APMSensorsComponent.qml" line="586"/>
       <source>Lat: %1 Lon: %2</source>
       <extracomment>%1 is latitude, %2 is longitude</extracomment>
-      <translation type="unfinished">Lat: %1 Lon: %2</translation>
+      <translation>纬度：%1 经度：%2</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMSensorsComponent.qml" line="619"/>
@@ -3424,12 +3424,12 @@ Click Ok to start calibration.</source>
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMSensorsComponentSummary.qml" line="44"/>
       <source>External</source>
-      <translation type="unfinished">External</translation>
+      <translation>外部</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMSensorsComponentSummary.qml" line="44"/>
       <source>Internal</source>
-      <translation type="unfinished">Internal</translation>
+      <translation>内部</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMSensorsComponentSummary.qml" line="46"/>
@@ -3445,22 +3445,22 @@ Click Ok to start calibration.</source>
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMSensorsComponentSummary.qml" line="51"/>
       <source>Primary</source>
-      <translation type="unfinished">Primary</translation>
+      <translation>主</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMSensorsComponentSummary.qml" line="54"/>
       <source>Secondary</source>
-      <translation type="unfinished">Secondary</translation>
+      <translation>次</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMSensorsComponentSummary.qml" line="57"/>
       <source>Tertiary</source>
-      <translation type="unfinished">Tertiary</translation>
+      <translation>第三</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMSensorsComponentSummary.qml" line="59"/>
       <source>Unused</source>
-      <translation type="unfinished">Unused</translation>
+      <translation>未使用</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMSensorsComponentSummary.qml" line="73"/>
@@ -3597,7 +3597,7 @@ Click Ok to start calibration.</source>
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMSubFrameComponentSummary.qml" line="35"/>
       <source>Custom</source>
-      <translation type="unfinished">Custom</translation>
+      <translation>自定义</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/APM/APMSubFrameComponentSummary.qml" line="57"/>
@@ -3792,22 +3792,22 @@ Please place your vehicle in water, click the button, and wait. Note that the th
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/ActuatorComponent.cc" line="91"/>
       <source>Motors</source>
-      <translation type="unfinished">Motors</translation>
+      <translation>电机</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/ActuatorComponent.cc" line="93"/>
       <source>Servos</source>
-      <translation type="unfinished">Servos</translation>
+      <translation>舵机</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/ActuatorComponent.cc" line="100"/>
       <source>Other Outputs</source>
-      <translation type="unfinished">Other Outputs</translation>
+      <translation>其他输出</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/ActuatorComponent.cc" line="106"/>
       <source>Function %1</source>
-      <translation type="unfinished">Function %1</translation>
+      <translation>功能 %1</translation>
     </message>
   </context>
   <context>
@@ -3851,32 +3851,32 @@ Please place your vehicle in water, click the button, and wait. Note that the th
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/AirframeComponent.qml" line="18"/>
       <source>All</source>
-      <translation type="unfinished">All</translation>
+      <translation>全部</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/AirframeComponent.qml" line="18"/>
       <source>Copter</source>
-      <translation type="unfinished">Copter</translation>
+      <translation>多旋翼</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/AirframeComponent.qml" line="18"/>
       <source>Plane</source>
-      <translation type="unfinished">Plane</translation>
+      <translation>固定翼</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/AirframeComponent.qml" line="18"/>
       <source>VTOL</source>
-      <translation type="unfinished">VTOL</translation>
+      <translation>垂直起降</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/AirframeComponent.qml" line="18"/>
       <source>Rover</source>
-      <translation type="unfinished">Rover</translation>
+      <translation>车</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/AirframeComponent.qml" line="18"/>
       <source>Other</source>
-      <translation type="unfinished">Other</translation>
+      <translation>其他</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/AirframeComponent.qml" line="92"/>
@@ -3905,22 +3905,22 @@ Please place your vehicle in water, click the button, and wait. Note that the th
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/AirframeComponent.qml" line="150"/>
       <source>Connected airframe</source>
-      <translation type="unfinished">Connected airframe</translation>
+      <translation>已连接机架</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/AirframeComponent.qml" line="162"/>
       <source>Airframe is not set</source>
-      <translation type="unfinished">Airframe is not set</translation>
+      <translation>尚未设置机架</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/AirframeComponent.qml" line="171"/>
       <source>SYS_AUTOSTART %1 - %2</source>
-      <translation type="unfinished">SYS_AUTOSTART %1 - %2</translation>
+      <translation>SYS_AUTOSTART %1 - %2</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/AirframeComponent.qml" line="172"/>
       <source>Select a frame type below, then choose your airframe.</source>
-      <translation type="unfinished">Select a frame type below, then choose your airframe.</translation>
+      <translation>请先选择下方的机架类型，再选择具体机架。</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/AirframeComponent.qml" line="183"/>
@@ -3930,7 +3930,7 @@ Please place your vehicle in water, click the button, and wait. Note that the th
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/AirframeComponent.qml" line="202"/>
       <source>No frame types match.</source>
-      <translation type="unfinished">No frame types match.</translation>
+      <translation>没有匹配的机架类型。</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/AirframeComponent.qml" line="263"/>
@@ -5945,7 +5945,7 @@ Click Ok to start the auto-tuning process.
     <message>
       <location filename="../src/GPS/Qml/CorrectionsStatus.qml" line="23"/>
       <source>Corrections Status</source>
-      <translation type="unfinished">Corrections Status</translation>
+      <translation>差分改正状态</translation>
     </message>
     <message>
       <location filename="../src/GPS/Qml/CorrectionsStatus.qml" line="28"/>
@@ -9040,7 +9040,7 @@ VTOL</translation>
     <message>
       <location filename="../src/GPS/Core/Common/GPSReceiverConfig.cc" line="134"/>
       <source>survey-in</source>
-      <translation type="unfinished">survey-in</translation>
+      <translation>测量初始化</translation>
     </message>
     <message>
       <location filename="../src/GPS/Core/Common/GPSReceiverConfig.cc" line="135"/>
@@ -9140,7 +9140,7 @@ VTOL</translation>
     <message>
       <location filename="../src/GPS/Qml/GPSReceiverSerialPort.qml" line="77"/>
       <source>Custom</source>
-      <translation type="unfinished">Custom</translation>
+      <translation>自定义</translation>
     </message>
     <message>
       <location filename="../src/GPS/Qml/GPSReceiverSerialPort.qml" line="88"/>
@@ -9158,7 +9158,7 @@ VTOL</translation>
     <message>
       <location filename="../src/GPS/Qml/GPSReceiverSettings.qml" line="40"/>
       <source>GNSS Receiver</source>
-      <translation type="unfinished">GNSS Receiver</translation>
+      <translation>GNSS 接收机</translation>
     </message>
     <message>
       <location filename="../src/GPS/Qml/GPSReceiverSettings.qml" line="95"/>
@@ -9266,7 +9266,7 @@ VTOL</translation>
     <message>
       <location filename="../src/GPS/Qml/GPSReceiverStatus.qml" line="30"/>
       <source>GNSS Receiver Status</source>
-      <translation type="unfinished">GNSS Receiver Status</translation>
+      <translation>GNSS 接收机状态</translation>
     </message>
     <message>
       <location filename="../src/GPS/Qml/GPSReceiverStatus.qml" line="63"/>
@@ -15120,7 +15120,7 @@ Do you wish to proceed?</source>
     <message>
       <location filename="../src/GPS/Qml/NTRIPConnectionStatus.qml" line="30"/>
       <source>NTRIP Connection</source>
-      <translation type="unfinished">NTRIP Connection</translation>
+      <translation>NTRIP 连接</translation>
     </message>
     <message>
       <location filename="../src/GPS/Qml/NTRIPConnectionStatus.qml" line="51"/>
@@ -15231,7 +15231,7 @@ Do you wish to proceed?</source>
     <message>
       <location filename="../src/GPS/NTRIP/NTRIPGgaReporter.cc" line="72"/>
       <source>GCS Position</source>
-      <translation type="unfinished">GCS Position</translation>
+      <translation>地面站位置</translation>
     </message>
   </context>
   <context>
@@ -15467,7 +15467,7 @@ Do you wish to proceed?</source>
     <message>
       <location filename="../src/GPS/Qml/NTRIPMountpointBrowser.qml" line="23"/>
       <source>NTRIP Mountpoint</source>
-      <translation type="unfinished">NTRIP Mountpoint</translation>
+      <translation>NTRIP 挂载点</translation>
     </message>
     <message>
       <location filename="../src/GPS/Qml/NTRIPMountpointBrowser.qml" line="40"/>
@@ -16119,7 +16119,7 @@ Is this really what you want?</source>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/PX4BatteryComponent.qml" line="171"/>
       <source>All</source>
-      <translation type="unfinished">All</translation>
+      <translation>全部</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/PX4BatteryComponent.qml" line="171"/>
@@ -17440,7 +17440,7 @@ Is this really what you want?</source>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/PX4FailsafeRows.js" line="193"/>
       <source>VTOL</source>
-      <translation type="unfinished">VTOL</translation>
+      <translation>垂直起降</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/PX4FailsafeRows.js" line="193"/>
@@ -18631,7 +18631,7 @@ Is this really what you want?</source>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/PX4FlightModes.qml" line="217"/>
       <source>All</source>
-      <translation type="unfinished">All</translation>
+      <translation>全部</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/PX4FlightModes.qml" line="217"/>
@@ -24651,7 +24651,7 @@ Error description:
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/SensorsCalibrationPanel.qml" line="248"/>
       <source>Cancel</source>
-      <translation type="unfinished">Cancel</translation>
+      <translation>取消</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/SensorsCalibrationPanel.qml" line="350"/>
@@ -24755,7 +24755,7 @@ Error description:
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/SensorsCalibrationRow.qml" line="111"/>
       <source>Cancel</source>
-      <translation type="unfinished">Cancel</translation>
+      <translation>取消</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/SensorsCalibrationRow.qml" line="111"/>
@@ -25082,12 +25082,12 @@ Error description:
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/SensorsSetup.qml" line="559"/>
       <source>External</source>
-      <translation type="unfinished">External</translation>
+      <translation>外部</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/SensorsSetup.qml" line="559"/>
       <source>Internal</source>
-      <translation type="unfinished">Internal</translation>
+      <translation>内部</translation>
     </message>
     <message>
       <location filename="../src/AutoPilotPlugins/PX4/SensorsSetup.qml" line="604"/>
@@ -27587,7 +27587,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
       <location filename="../src/Vehicle/FactGroups/VehicleGPSFactGroup.cc" line="253"/>
       <source>Antenna</source>
-      <translation type="unfinished">Antenna</translation>
+      <translation>天线</translation>
     </message>
     <message>
       <location filename="../src/Vehicle/FactGroups/VehicleGPSFactGroup.cc" line="254"/>
@@ -27877,7 +27877,7 @@ If a vehicle still has this key configured, you will no longer be able to commun
     <message>
       <location filename="../src/VideoManager/Qml/VideoDisplaySettingsGroup.qml" line="14"/>
       <source>Video Display</source>
-      <translation type="unfinished">Video Display</translation>
+      <translation>视频显示</translation>
     </message>
     <message>
       <location filename="../src/VideoManager/Qml/VideoDisplaySettingsGroup.qml" line="17"/>
@@ -28679,4 +28679,257 @@ If a vehicle still has this key configured, you will no longer be able to commun
       <translation>无效的压力测试次数（必须大于 0）：%1</translation>
     </message>
   </context>
+
+<context>
+    <name>McpAssistantOverlay</name>
+    <message>
+        <location filename="../custom/res/Controls/McpAssistantOverlay.qml" line="43"/>
+        <location filename="../custom/res/Controls/McpAssistantOverlay.qml" line="93"/>
+        <source>AI 助手 · %1 项待确认</source>
+        <translation>AI 助手 · %1 项待确认</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/Controls/McpAssistantOverlay.qml" line="44"/>
+        <source>AI 助手 · %1 条回应</source>
+        <translation>AI 助手 · %1 条回应</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/Controls/McpAssistantOverlay.qml" line="94"/>
+        <source>AI 助手回应 (%1)</source>
+        <translation>AI 助手回应（%1）</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/Controls/McpAssistantOverlay.qml" line="98"/>
+        <source>清空</source>
+        <translation>清空</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/Controls/McpAssistantOverlay.qml" line="102"/>
+        <source>收起</source>
+        <translation>收起</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/Controls/McpAssistantOverlay.qml" line="162"/>
+        <source>拒绝</source>
+        <translation>拒绝</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/Controls/McpAssistantOverlay.qml" line="168"/>
+        <source>执行中…</source>
+        <translation>执行中…</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/Controls/McpAssistantOverlay.qml" line="168"/>
+        <source>同意执行</source>
+        <translation>同意执行</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/Controls/McpAssistantOverlay.qml" line="217"/>
+        <source>关闭</source>
+        <translation>关闭</translation>
+    </message>
+</context>
+<context>
+    <name>McpSettings</name>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="272"/>
+        <source>AI MCP 服务中心</source>
+        <translation>AI MCP 服务中心</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="280"/>
+        <source>开放标准 MCP 协议（Streamable HTTP / Legacy SSE / Stdio），供 Antigravity、Cursor、Claude 等外部 Agent 实时观测与协同控制地面站</source>
+        <translation>开放标准 MCP 协议（Streamable HTTP / Legacy SSE / Stdio），供 Antigravity、Cursor、Claude 等外部 Agent 实时观测与协同控制地面站</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="290"/>
+        <source>✓ 已刷新</source>
+        <translation>✓ 已刷新</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="290"/>
+        <source>刷新服务</source>
+        <translation>刷新服务</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="319"/>
+        <source>运行中</source>
+        <translation>运行中</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="319"/>
+        <source>已停止</source>
+        <translation>已停止</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="350"/>
+        <source>HTTP 接入地址</source>
+        <translation>HTTP 接入地址</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="373"/>
+        <source>认证策略</source>
+        <translation>认证策略</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="375"/>
+        <source>Bearer Token 校验</source>
+        <translation>Bearer Token 校验</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="375"/>
+        <source>本机回环免密直连</source>
+        <translation>本机回环免密直连</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="393"/>
+        <source>已处理请求 / 待确认</source>
+        <translation>已处理请求 / 待确认</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="395"/>
+        <source>%1 次  ·  %2 项待确认</source>
+        <translation>%1 次 · %2 项待确认</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="420"/>
+        <source>服务异常：%1</source>
+        <translation>服务异常：%1</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="452"/>
+        <source>网络与访问鉴权</source>
+        <translation>网络与访问鉴权</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="464"/>
+        <source>监听地址</source>
+        <translation>监听地址</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="475"/>
+        <source>端口</source>
+        <translation>端口</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="504"/>
+        <source>本机 127.0.0.1 强制校验 Token</source>
+        <translation>本机 127.0.0.1 强制校验 Token</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="511"/>
+        <source>关闭时本机 Agent 填 URL 即可直连；监听 0.0.0.0 时始终强制校验</source>
+        <translation>关闭时本机 Agent 填 URL 即可直连；监听 0.0.0.0 时始终强制校验</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="526"/>
+        <source>Bearer Token</source>
+        <translation>Bearer Token</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="537"/>
+        <source>重置密钥</source>
+        <translation>重置密钥</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="558"/>
+        <source>局域网暴露提醒：非 127.0.0.1 绑定时，请妥善保管上方 Bearer Token。</source>
+        <translation>局域网暴露提醒：非 127.0.0.1 绑定时，请妥善保管上方 Bearer Token。</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="583"/>
+        <source>AI 操作安全策略</source>
+        <translation>AI 操作安全策略</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="591"/>
+        <source>只读观测模式</source>
+        <translation>只读观测模式</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="592"/>
+        <source>最安全</source>
+        <translation>最安全</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="594"/>
+        <source>仅允许 AI 读取实时遥测、告警、任务与全部参数，并在界面弹出诊断建议，禁止一切改参与飞行控制。</source>
+        <translation>仅允许 AI 读取实时遥测、告警、任务与全部参数，并在界面弹出诊断建议，禁止一切改参与飞行控制。</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="599"/>
+        <source>安全确认模式</source>
+        <translation>安全确认模式</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="600"/>
+        <source>推荐</source>
+        <translation>推荐</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="602"/>
+        <source>AI 发起改参、切换模式、解锁或飞行指令时，需飞手在主界面点击「同意执行」，结果将实时回传给 AI。</source>
+        <translation>AI 发起改参、切换模式、解锁或飞行指令时，需飞手在主界面点击「同意执行」，结果将实时回传给 AI。</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="607"/>
+        <source>自动执行模式</source>
+        <translation>自动执行模式</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="608"/>
+        <source>带范围校验</source>
+        <translation>带范围校验</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="610"/>
+        <source>通过范围与枚举校验后直接执行 AI 的改参与控制指令，无需弹窗确认，适用于仿真与台架调试。</source>
+        <translation>通过范围与枚举校验后直接执行 AI 的改参与控制指令，无需弹窗确认，适用于仿真与台架调试。</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="615"/>
+        <source>完全免确认模式</source>
+        <translation>完全免确认模式</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="616"/>
+        <source>高风险 · 全权直通</source>
+        <translation>高风险 · 全权直通</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="618"/>
+        <source>完全不需要人工确认，AI 可直接修改任意参数（含跳过范围软限制）及执行解锁、起飞、切模式等所有风险操作。</source>
+        <translation>完全不需要人工确认，AI 可直接修改任意参数（含跳过范围软限制）及执行解锁、起飞、切模式等所有风险操作。</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="645"/>
+        <source>外部 Agent 客户端快速接入配置</source>
+        <translation>外部 Agent 客户端快速接入配置</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="652"/>
+        <source>✓ 已复制</source>
+        <translation>✓ 已复制</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="652"/>
+        <source>复制配置 JSON</source>
+        <translation>复制配置 JSON</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="670"/>
+        <source>Streamable HTTP (/mcp)</source>
+        <translation>Streamable HTTP（/mcp）</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="671"/>
+        <source>Legacy SSE (/sse)</source>
+        <translation>旧版 SSE（/sse）</translation>
+    </message>
+    <message>
+        <location filename="../custom/res/UI/AppSettings/McpSettings.qml" line="672"/>
+        <source>Stdio 代理脚本</source>
+        <translation>Stdio 代理脚本</translation>
+    </message>
+</context>
 </TS>
