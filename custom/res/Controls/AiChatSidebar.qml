@@ -171,8 +171,8 @@ Rectangle {
 
                 // Subtle AI spark dot
                 Rectangle {
-                    width: 8
-                    height: 8
+                    Layout.preferredWidth: 8
+                    Layout.preferredHeight: 8
                     radius: 4
                     color: _approvals.length > 0 ? _amber : (_busy ? _green : _accent)
 
@@ -498,7 +498,7 @@ Rectangle {
 
                         Rectangle {
                             Layout.fillHeight: true
-                            width: 3
+                            Layout.preferredWidth: 3
                             radius: 1.5
                             color: _amber
                         }
@@ -644,8 +644,8 @@ Rectangle {
 
                     Rectangle {
                         Layout.alignment: Qt.AlignHCenter
-                        width: 44
-                        height: 44
+                        Layout.preferredWidth: 44
+                        Layout.preferredHeight: 44
                         radius: 12
                         color: _accentSoft
                         border.color: "#2E4F82"
@@ -1238,8 +1238,8 @@ Rectangle {
                                 anchors.centerIn: parent
                                 spacing: 5
                                 Rectangle {
-                                    width: 6
-                                    height: 6
+                                    Layout.preferredWidth: 6
+                                    Layout.preferredHeight: 6
                                     radius: 3
                                     color: _safetyColor(_safetyMode)
                                 }
@@ -1274,8 +1274,8 @@ Rectangle {
 
                         // Crisp circular/rounded Send or Stop button
                         Rectangle {
-                            width: 28
-                            height: 28
+                            Layout.preferredWidth: 28
+                            Layout.preferredHeight: 28
                             radius: 7
                             color: _busy ? _red : (promptInput.text.trim().length > 0 ? (sendMouse.containsMouse ? "#2563EB" : _accent) : _bgElevated)
                             border.color: _busy ? "#F87171" : (promptInput.text.trim().length > 0 ? "#60A5FA" : _border)

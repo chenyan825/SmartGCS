@@ -21,6 +21,12 @@
 QGC_LOGGING_CATEGORY(AiChatManagerLog, "AiAssistant.ChatManager")
 
 AiChatManager::AiChatManager(SmartGCSAiSettings *settings, QObject *parent)
+    : QObject(parent)
+    , _settings(settings)
+    , _nam(new QNetworkAccessManager(this))
+    , _elapsedTimer(new QTimer(this))
+    , _streamFlushTimer(new QTimer(this))
+    , _messageModel(new AiMessageModel(this))
 {
     _streamFlushTimer->setSingleShot(true);
     _streamFlushTimer->setInterval(45);

@@ -344,25 +344,33 @@ ApplicationWindow {
     FlyView {
         id:                     flyView
         objectName:             "mainView_fly"
-        anchors.fill:           parent
+        anchors.top:            parent.top
+        anchors.bottom:         parent.bottom
+        anchors.left:           parent.left
+        anchors.right:          aiSideDock.left
         enabled:                !toolDrawer.visible
     }
 
     PlanView {
         id:             planView
         objectName:     "mainView_plan"
-        anchors.fill:   parent
+        anchors.top:    parent.top
+        anchors.bottom: parent.bottom
+        anchors.left:   parent.left
+        anchors.right:  aiSideDock.left
         visible:        false
         enabled:        !toolDrawer.visible
     }
 
+    // VS Code / Antigravity style docked right AI sidebar with safe resize sash
     Item {
         id: aiSideDock
         readonly property var _ai: typeof aiChatManager !== "undefined" ? aiChatManager : null
         readonly property bool _open: _ai ? _ai.sidebarOpen : false
         readonly property int _pending: _ai ? _ai.pendingCount : 0
-        readonly property real _minWidth: 300
-        readonly property real _maxWidth: Math.max(420, Math.round(mainWindow.width * 0.72))
+        readonly property bool _busy: _ai ? _ai.busy : false
+        readonly property real _minWidth: Math.min(280, Math.max(0, mainWindow.width - 80))
+        readonly property real _maxWidth: Math.max(_minWidth, Math.round(mainWindow.width * 0.72))
         property real desiredWidth: 400
         property bool resizing: false
         visible: _ai !== null
@@ -370,45 +378,160 @@ ApplicationWindow {
         anchors.bottom: parent.bottom
         anchors.right: parent.right
         width: _open ? Math.max(_minWidth, Math.min(desiredWidth, _maxWidth)) : 0
+        clip: true
         z: 120
-        Behavior on width { enabled: !aiSideDock.resizing; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+
+        Behavior on width {
+            enabled: !aiSideDock.resizing
+            NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+        }
+
         Loader {
+            id: aiSidebarLoader
             anchors.fill: parent
             active: aiSideDock._ai !== null
             visible: aiSideDock.width > 1
             source: "qrc:/Custom/qml/QGroundControl/Controls/AiChatSidebar.qml"
-            onLoaded: if (item && item.closeRequested) item.closeRequested.connect(function() { if (aiSideDock._ai) aiSideDock._ai.sidebarOpen = false })
+            onLoaded: {
+                if (item && item.closeRequested) {
+                    item.closeRequested.connect(function() {
+                        if (aiSideDock._ai) aiSideDock._ai.sidebarOpen = false
+                    })
+                }
+            }
+            onStatusChanged: {
+                if (status === Loader.Error) {
+                    console.error("Failed to load AiChatSidebar.qml")
+                }
+            }
         }
+
         Rectangle {
             anchors.left: parent.left
             anchors.top: parent.top
             anchors.bottom: parent.bottom
-            width: 3
-            color: resizeSash.pressed ? "#06B6D4" : (resizeSash.containsMouse ? "#2563EB" : "#334155")
-            MouseArea {
-                id: resizeSash
-                anchors.fill: parent
-                hoverEnabled: true
-                cursorShape: Qt.SizeHorCursor
-                onPressed: aiSideDock.resizing = true
-                onPositionChanged: if (pressed) aiSideDock.desiredWidth = Math.max(aiSideDock._minWidth, Math.min(aiSideDock._maxWidth, mainWindow.width - mouse.x))
-                onReleased: aiSideDock.resizing = false
+            width: 2
+            visible: aiSideDock._open && (resizeSash.containsMouse || aiSideDock.resizing)
+            color: resizeSash.pressed ? "#06B6D4" : "#3B82F6"
+            z: 16
+        }
+
+        MouseArea {
+            id: resizeSash
+            anchors.left: parent.left
+            anchors.leftMargin: -4
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            width: 10
+            visible: aiSideDock._open
+            hoverEnabled: true
+            preventStealing: true
+            cursorShape: Qt.SplitHCursor
+            z: 17
+            onPressed: aiSideDock.resizing = true
+            onReleased: aiSideDock.resizing = false
+            onCanceled: aiSideDock.resizing = false
+            onPositionChanged: (mouse) => {
+                if (!pressed) return
+                var pt = mapToItem(mainWindow.contentItem, mouse.x, mouse.y)
+                aiSideDock.desiredWidth = Math.max(aiSideDock._minWidth,
+                                                   Math.min(aiSideDock._maxWidth, mainWindow.width - pt.x))
             }
         }
     }
 
+    // Vertically draggable right-edge handle (AI ‹)
     Rectangle {
         id: aiEdgeToggle
+        property real yRatio: 0.36
+        property bool _draggingY: false
         visible: aiSideDock._ai !== null && !aiSideDock._open
         anchors.right: aiSideDock.left
-        anchors.verticalCenter: parent.verticalCenter
+        y: Math.max(ScreenTools.toolbarHeight + 16,
+                    Math.min(parent.height - height - 16,
+                             Math.round(parent.height * yRatio - height / 2)))
         width: 24
-        height: 82
-        radius: 10
-        color: edgeMouse.pressed ? "#2563EB" : "#111827"
-        border.color: aiSideDock._pending > 0 ? "#F59E0B" : "#334155"
-        Text { anchors.centerIn: parent; text: aiSideDock._pending > 0 ? "!" : "AI"; color: "#FFFFFF"; font.bold: true; font.pixelSize: 11 }
-        MouseArea { id: edgeMouse; anchors.fill: parent; onClicked: if (aiSideDock._ai) aiSideDock._ai.toggleSidebar() }
+        height: 76
+        radius: 6
+        z: 125
+        color: edgeMouse.pressed ? "#F21E3A5F"
+               : (edgeMouse.containsMouse ? "#F21E293B" : "#DD141A24")
+        border.color: aiSideDock._pending > 0 ? "#F59E0B"
+                      : (edgeMouse.containsMouse ? "#3B82F6" : "#334155")
+        border.width: 1
+
+        Rectangle {
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            anchors.margins: 1
+            width: 8
+            color: parent.color
+        }
+
+        Column {
+            anchors.centerIn: parent
+            spacing: 3
+
+            Rectangle {
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: 6
+                height: 6
+                radius: 3
+                color: aiSideDock._pending > 0 ? "#F59E0B"
+                       : (aiSideDock._busy ? "#22C55E" : "#3B82F6")
+            }
+
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: aiSideDock._pending > 0 ? "!" : "AI"
+                color: "#CBD5E1"
+                font.pixelSize: 9
+                font.bold: true
+            }
+
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: "‹"
+                color: edgeMouse.containsMouse ? "#60A5FA" : "#E5E9F0"
+                font.pixelSize: 15
+                font.bold: true
+            }
+        }
+
+        MouseArea {
+            id: edgeMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            preventStealing: true
+            cursorShape: Qt.PointingHandCursor
+            property real _pressY: 0
+            property bool _moved: false
+            onPressed: (mouse) => {
+                _pressY = mapToItem(mainWindow.contentItem, mouse.x, mouse.y).y
+                _moved = false
+            }
+            onPositionChanged: (mouse) => {
+                if (!pressed) return
+                var curY = mapToItem(mainWindow.contentItem, mouse.x, mouse.y).y
+                if (Math.abs(curY - _pressY) > 6) {
+                    _moved = true
+                    aiEdgeToggle._draggingY = true
+                    aiEdgeToggle.yRatio = Math.max(0.12, Math.min(0.88, curY / Math.max(1, mainWindow.height)))
+                }
+            }
+            onReleased: {
+                aiEdgeToggle._draggingY = false
+                if (!_moved && aiSideDock._ai) {
+                    aiSideDock._ai.toggleSidebar()
+                }
+            }
+            onCanceled: aiEdgeToggle._draggingY = false
+        }
+
+        ToolTip.visible: edgeMouse.containsMouse && !aiEdgeToggle._draggingY
+        ToolTip.text: qsTr("打开 AI 侧边栏 (Ctrl+L · 可上下拖动)")
+        ToolTip.delay: 350
     }
 
     Shortcut { sequence: "Ctrl+L"; onActivated: if (aiSideDock._ai) aiSideDock._ai.toggleSidebar() }
@@ -484,7 +607,10 @@ ApplicationWindow {
     Rectangle {
         id:             toolDrawer
         objectName:     "mainView_toolDrawer"
-        anchors.fill:   parent
+        anchors.top:    parent.top
+        anchors.bottom: parent.bottom
+        anchors.left:   parent.left
+        anchors.right:  aiSideDock.left
         visible:        false
         color:          qgcPal.window
 
