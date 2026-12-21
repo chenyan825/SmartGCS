@@ -1,4 +1,4 @@
-import QtQuick
+﻿import QtQuick
 import QtQuick.Controls
 import QtQuick.Dialogs
 import QtQuick.Layouts
@@ -355,6 +355,63 @@ ApplicationWindow {
         visible:        false
         enabled:        !toolDrawer.visible
     }
+
+    Item {
+        id: aiSideDock
+        readonly property var _ai: typeof aiChatManager !== "undefined" ? aiChatManager : null
+        readonly property bool _open: _ai ? _ai.sidebarOpen : false
+        readonly property int _pending: _ai ? _ai.pendingCount : 0
+        readonly property real _minWidth: 300
+        readonly property real _maxWidth: Math.max(420, Math.round(mainWindow.width * 0.72))
+        property real desiredWidth: 400
+        property bool resizing: false
+        visible: _ai !== null
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.right: parent.right
+        width: _open ? Math.max(_minWidth, Math.min(desiredWidth, _maxWidth)) : 0
+        z: 120
+        Behavior on width { enabled: !aiSideDock.resizing; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+        Loader {
+            anchors.fill: parent
+            active: aiSideDock._ai !== null
+            visible: aiSideDock.width > 1
+            source: "qrc:/Custom/qml/QGroundControl/Controls/AiChatSidebar.qml"
+            onLoaded: if (item && item.closeRequested) item.closeRequested.connect(function() { if (aiSideDock._ai) aiSideDock._ai.sidebarOpen = false })
+        }
+        Rectangle {
+            anchors.left: parent.left
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            width: 3
+            color: resizeSash.pressed ? "#06B6D4" : (resizeSash.containsMouse ? "#2563EB" : "#334155")
+            MouseArea {
+                id: resizeSash
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.SizeHorCursor
+                onPressed: aiSideDock.resizing = true
+                onPositionChanged: if (pressed) aiSideDock.desiredWidth = Math.max(aiSideDock._minWidth, Math.min(aiSideDock._maxWidth, mainWindow.width - mouse.x))
+                onReleased: aiSideDock.resizing = false
+            }
+        }
+    }
+
+    Rectangle {
+        id: aiEdgeToggle
+        visible: aiSideDock._ai !== null && !aiSideDock._open
+        anchors.right: aiSideDock.left
+        anchors.verticalCenter: parent.verticalCenter
+        width: 24
+        height: 82
+        radius: 10
+        color: edgeMouse.pressed ? "#2563EB" : "#111827"
+        border.color: aiSideDock._pending > 0 ? "#F59E0B" : "#334155"
+        Text { anchors.centerIn: parent; text: aiSideDock._pending > 0 ? "!" : "AI"; color: "#FFFFFF"; font.bold: true; font.pixelSize: 11 }
+        MouseArea { id: edgeMouse; anchors.fill: parent; onClicked: if (aiSideDock._ai) aiSideDock._ai.toggleSidebar() }
+    }
+
+    Shortcut { sequence: "Ctrl+L"; onActivated: if (aiSideDock._ai) aiSideDock._ai.toggleSidebar() }
 
     footer: LogReplayStatusBar {
         visible: QGroundControl.settingsManager.flyViewSettings.showLogReplayStatusBar.rawValue
@@ -866,3 +923,4 @@ ApplicationWindow {
         }
     }
 }
+

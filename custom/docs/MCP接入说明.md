@@ -1,4 +1,4 @@
-# SmartGCS 内置 MCP 服务器接入说明
+﻿# SmartGCS 内置 MCP 服务器接入说明
 
 ## 连接后获取操作 Skill
 
@@ -64,7 +64,7 @@ SmartGCS 在地面站进程内部集成了符合 **MCP (Model Context Protocol)*
 - `smartgcs://vehicle/active/alerts`：飞控 `STATUSTEXT` 告警与统计
 - `smartgcs://vehicle/active/parameters`：参数目录首页摘要
 - `smartgcs://vehicle/active/mission`：当前任务航点列表
-- `smartgcs://gimbal/c10/status`：MAVLink 云台、云卓 C10 吊舱及视频转发状态
+- `smartgcs://gimbal/c10/status`：MAVLink 云台、MAVLink 云台及视频转发状态
 
 ## 4. 提供的 MCP Tools
 
@@ -117,3 +117,4 @@ SmartGCS 在地面站进程内部集成了符合 **MCP (Model Context Protocol)*
   }
 }
 ```
+

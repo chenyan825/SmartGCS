@@ -1,4 +1,4 @@
-# ============================================================================
+﻿# ============================================================================
 # SmartGCS AI MCP Extension
 # ============================================================================
 
@@ -8,6 +8,9 @@ set(CUSTOM_QML_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/FlyViewCustomLayer.qml"
     "${CMAKE_CURRENT_SOURCE_DIR}/res/UI/AppSettings/McpSettings.qml"
     "${CMAKE_CURRENT_SOURCE_DIR}/res/Controls/McpAssistantOverlay.qml"
+    "${CMAKE_CURRENT_SOURCE_DIR}/res/Controls/AiChatSidebar.qml"
+    "${CMAKE_CURRENT_SOURCE_DIR}/res/Controls/MarkdownRenderer.js"
+    "${CMAKE_CURRENT_SOURCE_DIR}/res/UI/AppSettings/AiSettings.qml"
 )
 
 set_source_files_properties(
@@ -22,8 +25,19 @@ set_source_files_properties(
 )
 set_source_files_properties(
     "${CMAKE_CURRENT_SOURCE_DIR}/res/Controls/McpAssistantOverlay.qml"
-    PROPERTIES
-        QT_RESOURCE_ALIAS "QGroundControl/Controls/McpAssistantOverlay.qml"
+    PROPERTIES QT_RESOURCE_ALIAS "QGroundControl/Controls/McpAssistantOverlay.qml"
+)
+set_source_files_properties(
+    "${CMAKE_CURRENT_SOURCE_DIR}/res/Controls/AiChatSidebar.qml"
+    PROPERTIES QT_RESOURCE_ALIAS "QGroundControl/Controls/AiChatSidebar.qml"
+)
+set_source_files_properties(
+    "${CMAKE_CURRENT_SOURCE_DIR}/res/Controls/MarkdownRenderer.js"
+    PROPERTIES QT_RESOURCE_ALIAS "QGroundControl/Controls/MarkdownRenderer.js"
+)
+set_source_files_properties(
+    "${CMAKE_CURRENT_SOURCE_DIR}/res/UI/AppSettings/AiSettings.qml"
+    PROPERTIES QT_RESOURCE_ALIAS "QGroundControl/AppSettings/AiSettings.qml"
 )
 
 qt_add_resources(
@@ -44,6 +58,8 @@ qt_add_resources(
 set(CUSTOM_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/src/SmartGCSPlugin.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/src/SmartGCSPlugin.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/SmartGCSAiSettings.cc
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/SmartGCSAiSettings.h
     ${CMAKE_CURRENT_SOURCE_DIR}/src/McpBridge/McpBridgeManager.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/src/McpBridge/McpBridgeManager.h
     ${CMAKE_CURRENT_SOURCE_DIR}/src/McpBridge/McpControlService.cc
@@ -62,6 +78,20 @@ set(CUSTOM_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/src/McpBridge/McpUiAutomation.h
     ${CMAKE_CURRENT_SOURCE_DIR}/src/McpBridge/McpUiNotifier.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/src/McpBridge/McpUiNotifier.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/AiAssistant/AiChatManager.cc
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/AiAssistant/AiChatManager.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/AiAssistant/AiControlService.cc
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/AiAssistant/AiControlService.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/AiAssistant/AiMessageModel.cc
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/AiAssistant/AiMessageModel.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/AiAssistant/AiParameterService.cc
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/AiAssistant/AiParameterService.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/AiAssistant/AiTelemetryReader.cc
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/AiAssistant/AiTelemetryReader.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/AiAssistant/AiToolRegistry.cc
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/AiAssistant/AiToolRegistry.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/AiAssistant/AiUiNotifier.cc
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/AiAssistant/AiUiNotifier.h
     PARENT_SCOPE
 )
 
@@ -72,6 +102,7 @@ set(CUSTOM_LIBRARIES
 
 set(CUSTOM_INCLUDE_DIRECTORIES
     ${CMAKE_CURRENT_SOURCE_DIR}/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/AiAssistant
     ${CMAKE_CURRENT_SOURCE_DIR}/src/McpBridge
     PARENT_SCOPE
 )
@@ -89,3 +120,4 @@ set(CUSTOM_QT_COMPONENTS
     Quick
     PARENT_SCOPE
 )
+

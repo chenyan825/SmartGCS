@@ -1,4 +1,4 @@
-#include "SmartGCSPlugin.h"
+﻿#include "SmartGCSPlugin.h"
 
 #include <QtCore/QApplicationStatic>
 #include <QtCore/QCoreApplication>
@@ -13,6 +13,8 @@
 
 #include "McpBridgeManager.h"
 #include "McpSettings.h"
+#include "SmartGCSAiSettings.h"
+#include "AiAssistant/AiChatManager.h"
 
 Q_APPLICATION_STATIC(SmartGCSPlugin, _smartGCSPluginInstance);
 
@@ -20,6 +22,8 @@ SmartGCSPlugin::SmartGCSPlugin(QObject *parent)
     : QGCCorePlugin(parent)
 {
     _mcpSettings = new McpSettings(this);
+    _aiSettings = new SmartGCSAiSettings(this);
+    _aiChat = new AiChatManager(_aiSettings, this);
     _mcpBridge = new McpBridgeManager(_mcpSettings, this);
 }
 
@@ -124,6 +128,12 @@ QQmlApplicationEngine *SmartGCSPlugin::createQmlApplicationEngine(QObject *paren
         if (QQmlContext *ctx = _qmlEngine->rootContext()) {
             ctx->setContextProperty(QStringLiteral("mcpSettings"), _mcpSettings);
             ctx->setContextProperty(QStringLiteral("mcpBridge"), _mcpBridge);
+            ctx->setContextProperty(QStringLiteral("smartGCSAiSettings"), _aiSettings);
+            ctx->setContextProperty(QStringLiteral("aiChatManager"), _aiChat);
+        }
+
+        if (_aiChat) {
+            QTimer::singleShot(500, _aiChat, &AiChatManager::startDeferred);
         }
 
         if (_mcpBridge) {
@@ -170,3 +180,4 @@ QUrl SmartGCSOverrideInterceptor::intercept(const QUrl &url, QQmlAbstractUrlInte
 
     return url;
 }
+

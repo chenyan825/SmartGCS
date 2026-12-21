@@ -1,10 +1,12 @@
-#pragma once
+﻿#pragma once
 
 #include <QtQml/QQmlAbstractUrlInterceptor>
 
 #include "QGCCorePlugin.h"
 
 class McpBridgeManager;
+class SmartGCSAiSettings;
+class AiChatManager;
 class McpSettings;
 class QQmlApplicationEngine;
 
@@ -32,7 +34,10 @@ public:
 
 private:
     McpSettings *_mcpSettings = nullptr;
+    SmartGCSAiSettings *_aiSettings = nullptr;
+    AiChatManager *_aiChat = nullptr;
     McpBridgeManager *_mcpBridge = nullptr;
     QQmlApplicationEngine *_qmlEngine = nullptr;
     SmartGCSOverrideInterceptor *_urlInterceptor = nullptr;
 };
+
