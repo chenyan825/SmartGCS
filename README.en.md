@@ -99,7 +99,7 @@ A troubleshooting session can follow this workflow:
 
 ### 1. Start the ground station
 
-Check [Releases](https://github.com/chenyan825/SmartGCS/releases) for the Windows 11 installer (`SmartGCS-Setup-v1.0.0-win64.exe`). To build from source, see [Windows Build](#windows-build).
+Check [Releases](https://github.com/chenyan825/SmartGCS/releases) for the Windows 11 installer (`SmartGCS-Setup-v1.1.0-win64.exe`). To build from source, see [Windows Build](#windows-build).
 
 Run `SmartGCS.exe`, connect a flight controller or simulator, and open **Settings → AI MCP** to check the service status, listening address, and operating policy.
 

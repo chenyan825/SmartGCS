@@ -3,7 +3,7 @@ setlocal EnableExtensions
 
 for %%I in ("%~dp0..\..") do set "ROOT=%%~fI"
 set "APP_VERSION=%~1"
-if not defined APP_VERSION set "APP_VERSION=1.0.0"
+if not defined APP_VERSION set "APP_VERSION=1.1.0"
 
 set "STAGING=%ROOT%\build\staging"
 set "OUT_DIR=%ROOT%\build\installer"

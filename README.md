@@ -124,7 +124,7 @@ SmartGCS 还在持续迭代中，希望它能真正降低开源无人机的上�
 
 ### 1. 下载 Windows 11 安装包并启动
 
-直接前往 [GitHub Releases](https://github.com/chenyan825/SmartGCS/releases) 下载最新 **`SmartGCS-Setup-v1.0.0-win64.exe`** 安装包（支持 Windows 10/11 64 位，内置 VC++ 运行库自动安装、中英文安装向导、桌面/开始菜单快捷方式及完整卸载）。
+直接前往 [GitHub Releases](https://github.com/chenyan825/SmartGCS/releases) 下载最新 **`SmartGCS-Setup-v1.1.0-win64.exe`** 安装包（支持 Windows 10/11 64 位，内置 VC++ 运行库自动安装、中英文安装向导、桌面/开始菜单快捷方式及完整卸载）。
 
 如需从源码构建或自行打包安装包，参见下方的 [Windows 构建](#windows-构建)。
 
@@ -223,10 +223,10 @@ build/staging/
 安装 NSIS 3.x 后，在构建完成的基础上执行：
 
 ```powershell
-.\custom\tools\build_windows_installer.cmd 1.0.0
+.\custom\tools\build_windows_installer.cmd 1.1.0
 ```
 
-生成的安装包与校验文件位于 `build/installer/SmartGCS-Setup-v1.0.0-win64.exe` 与 `.sha256`（已被 `.gitignore` 忽略，发布时上传至 GitHub Releases）。
+生成的安装包与校验文件位于 `build/installer/SmartGCS-Setup-v1.1.0-win64.exe` 与 `.sha256`（已被 `.gitignore` 忽略，发布时上传至 GitHub Releases）。
 
 ## 项目结构
 
