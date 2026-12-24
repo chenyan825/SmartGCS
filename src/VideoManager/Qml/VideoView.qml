@@ -243,6 +243,7 @@ Item {
 
         objectName:     "videoViewMouseArea"
         anchors.fill:   parent
+        visible:        root.width > 0 && root.height > 0
         enabled:        root.interactive
 
         // Defer single-click handling so a double-click (fullscreen toggle) doesn't also

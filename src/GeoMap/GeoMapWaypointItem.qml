@@ -93,6 +93,7 @@ GeoMapItem {
 
     signal clicked()
     signal dragged(var coordinate)  ///< Horizontal position the marker was dragged to
+    signal dragFinished()
 
     function _coordinateUnderCursor(target) {
         const heightAt = root._terrainRelative && root.surfaceModel
@@ -246,6 +247,7 @@ GeoMapItem {
         draggable: root.draggable
 
         onMarkerClicked: root.clicked()
+        onDragFinished: root.dragFinished()
         onDragged: (target) => {
             // The marker sits on the horizontal plane at its height, so it stays under the cursor at any tilt
             const coordinate = root._coordinateUnderCursor(target)

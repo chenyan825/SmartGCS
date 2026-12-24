@@ -17,6 +17,7 @@ Item {
 
     signal editingLayerChangeRequested(int layer)
 
+    property bool floatingChrome: false
     property string currentTab: Logic.TabPlan
 
     readonly property var   _missionController:     planMasterController.missionController
@@ -151,16 +152,49 @@ Item {
 
         objectName:     "planPanel_card"
         anchors.fill:   parent
+        visible:        !root.floatingChrome
         radius:         ScreenTools.defaultBorderRadius * 2
         color:          qgcPal.windowPanel
         border.color:   qgcPal.borderSubtle
+    }
+
+    RowLayout {
+        id: horizontalTabs
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.margins: ScreenTools.defaultFontPixelWidth * 0.5
+        spacing: ScreenTools.defaultFontPixelWidth * 0.25
+        visible: root.floatingChrome
+
+        Repeater {
+            model: root.tabModel
+            delegate: QGCButton {
+                required property var modelData
+                objectName: root.floatingChrome ? "planPanel_tab_" + modelData.id : ""
+                Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                small: true
+                text: modelData.id === "plan" ? qsTranslate("PlanPanelTabBar", "Plan")
+                    : modelData.id === "mission" ? qsTranslate("PlanPanelTabBar", "Mission")
+                    : modelData.id === "fence" ? qsTranslate("PlanPanelTabBar", "Fence")
+                    : qsTranslate("PlanPanelTabBar", "Rally")
+                enabled: modelData.enabled
+                backgroundColor: modelData.id === root.currentTab ? qgcPal.accentSubtle : qgcPal.windowCard
+                textColor: modelData.warn ? qgcPal.warningText : (modelData.id === root.currentTab ? qgcPal.accent : qgcPal.textPrimary)
+                onClicked: root.selectTab(modelData.id)
+            }
+        }
     }
 
     StackLayout {
         id: pages
 
         objectName:         "planPanel_pages"
-        anchors.fill:       parent
+        anchors.top:        root.floatingChrome ? horizontalTabs.bottom : parent.top
+        anchors.left:       parent.left
+        anchors.right:      parent.right
+        anchors.bottom:     parent.bottom
         anchors.margins:    ScreenTools.defaultFontPixelWidth * 0.5
         currentIndex:       Math.max(Logic.tabIds.indexOf(root.currentTab), 0)
 
@@ -196,6 +230,7 @@ Item {
     // Disabled tab pills do not take mouse events, which would otherwise reach the map under the tabs
     DeadMouseArea {
         anchors.fill:   tabBar
+        visible: !root.floatingChrome
         z:              tabBar.z - 1
     }
 
@@ -203,11 +238,12 @@ Item {
         id: tabBar
 
         objectName:     "planPanel_tabBar"
+        visible:        !root.floatingChrome
         // Hangs off the left edge with its inner side tucked under the card
         x:              -width + ScreenTools.defaultBorderRadius * 2
         y:              ScreenTools.defaultFontPixelHeight
         z:              -1
-        model:          root.tabModel
+        model:          root.floatingChrome ? [] : root.tabModel
         currentTab:     root.currentTab
         style:          Logic.tabStyle(root.height - y, ScreenTools.defaultFontPixelHeight)
 

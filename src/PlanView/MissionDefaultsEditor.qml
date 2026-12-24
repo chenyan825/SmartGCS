@@ -21,9 +21,12 @@ Rectangle {
     property bool _showAscentDescentSpeed: _controllerVehicle ? (_controllerVehicle.multiRotor || _controllerVehicle.vtol) : false
     property bool _isVtol: _controllerVehicle ? _controllerVehicle.vtol : false
 
-    width:  parent ? parent.width : 0
-    height: mainColumn.height + ScreenTools.defaultFontPixelHeight
-    color:  qgcPal.windowPanel
+    width:        parent ? parent.width : 0
+    height:       mainColumn.height + ScreenTools.defaultFontPixelHeight
+    radius:       ScreenTools.cardBorderRadius
+    color:        qgcPal.windowCard
+    border.width: 1
+    border.color: qgcPal.borderSubtle
 
     QGCPalette { id: qgcPal; colorGroupEnabled: _root.enabled }
 
@@ -126,6 +129,7 @@ Rectangle {
             id: vehicleSpeedsSectionHeader
             Layout.fillWidth: true
             text: qsTr("Expected Vehicle Speeds")
+            checked: false
             visible: _root._showCruiseSpeed || _root._showHoverSpeed || _root._showAscentDescentSpeed
         }
 

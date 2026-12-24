@@ -6,7 +6,7 @@ import QGroundControl.Controls
 
 Rectangle {
     id:     _root
-    color:  qgcPal.window
+    color:  "transparent"
     z:      QGroundControl.zOrderTopMost
 
     readonly property real  _defaultTextHeight:     ScreenTools.defaultFontPixelHeight
@@ -61,83 +61,82 @@ Rectangle {
         anchors.fill: parent
     }
 
-    QGCFlickable {
-        id:                 buttonScroll
-        width:              buttonColumn.width
-        anchors.topMargin:  _defaultTextHeight / 2
-        anchors.top:        parent.top
-        anchors.bottom:     parent.bottom
-        anchors.leftMargin: _horizontalMargin
-        anchors.left:       parent.left
-        contentHeight:      buttonColumn.height
-        flickableDirection: Flickable.VerticalFlick
-        clip:               true
+    Rectangle {
+        id:                   buttonRailCard
+        anchors.topMargin:    _verticalMargin
+        anchors.bottomMargin: _verticalMargin
+        anchors.leftMargin:   _horizontalMargin
+        anchors.top:          parent.top
+        anchors.bottom:       parent.bottom
+        anchors.left:         parent.left
+        width:                buttonColumn._maxButtonWidth + _horizontalMargin * 2
+        radius:               ScreenTools.cardBorderRadius
+        color:                qgcPal.windowPanel
+        border.width:         1
+        border.color:         qgcPal.borderSubtle
 
-        Column {
-            id:         buttonColumn
-            width:      _maxButtonWidth
-            spacing:    _defaultTextHeight / 2
+        QGCFlickable {
+            id:                 buttonScroll
+            anchors.fill:       parent
+            anchors.margins:    _horizontalMargin
+            contentHeight:      buttonColumn.height
+            flickableDirection: Flickable.VerticalFlick
+            clip:               true
 
-            property real _maxButtonWidth: {
-                var maxW = 0
-                for (var i = 0; i < buttonRepeater.count; i++) {
-                    var item = buttonRepeater.itemAt(i)
-                    if (item) maxW = Math.max(maxW, item.implicitWidth)
-                }
-                return maxW
-            }
+            Column {
+                id:         buttonColumn
+                width:      _maxButtonWidth
+                spacing:    _defaultTextHeight / 2
 
-            Repeater {
-                id:     buttonRepeater
-                model:  QGroundControl.corePlugin ? QGroundControl.corePlugin.analyzePages : []
-
-                Component.onCompleted: {
-                    if (count > 0) {
-                        _currentPage = QGroundControl.corePlugin.analyzePages[0]
-                        panelContainer.title = _currentPage.title
-                        _updatePanelSource()
+                property real _maxButtonWidth: {
+                    var maxW = 0
+                    for (var i = 0; i < buttonRepeater.count; i++) {
+                        var item = buttonRepeater.itemAt(i)
+                        if (item) maxW = Math.max(maxW, item.implicitWidth)
                     }
+                    return maxW
                 }
 
-                SubMenuButton {
-                    objectName:         "analyzeButton_" + modelData.title
-                    imageResource:      modelData.icon
-                    text:               modelData.title
-                    width:              buttonColumn._maxButtonWidth
-                    checked:            _currentPage === modelData
+                Repeater {
+                    id:     buttonRepeater
+                    model:  QGroundControl.corePlugin ? QGroundControl.corePlugin.analyzePages : []
 
-                    onClicked: {
-                        if (!mainWindow.allowViewSwitch()) {
-                            return
+                    Component.onCompleted: {
+                        if (count > 0) {
+                            _currentPage = QGroundControl.corePlugin.analyzePages[0]
+                            panelContainer.title = _currentPage.title
+                            _updatePanelSource()
                         }
-                        _currentPage        = modelData
-                        panelContainer.title = modelData.title
-                        _updatePanelSource()
+                    }
+
+                    SubMenuButton {
+                        objectName:         "analyzeButton_" + modelData.title
+                        imageResource:      modelData.icon
+                        text:               modelData.title
+                        width:              buttonColumn._maxButtonWidth
+                        checked:            _currentPage === modelData
+
+                        onClicked: {
+                            if (!mainWindow.allowViewSwitch()) {
+                                return
+                            }
+                            _currentPage        = modelData
+                            panelContainer.title = modelData.title
+                            _updatePanelSource()
+                        }
                     }
                 }
             }
         }
     }
 
-    Rectangle {
-        id:                     divider
-        anchors.topMargin:      _verticalMargin
-        anchors.bottomMargin:   _verticalMargin
-        anchors.leftMargin:     _horizontalMargin
-        anchors.left:           buttonScroll.right
-        anchors.top:            parent.top
-        anchors.bottom:         parent.bottom
-        width:                  1
-        color:                  qgcPal.borderSubtle
-    }
-
     Item {
         id:                     panelContainer
         anchors.topMargin:      _verticalMargin
         anchors.bottomMargin:   _verticalMargin
-        anchors.leftMargin:     _horizontalMargin
+        anchors.leftMargin:     _horizontalMargin * 2
         anchors.rightMargin:    _horizontalMargin
-        anchors.left:           divider.right
+        anchors.left:           buttonRailCard.right
         anchors.right:          parent.right
         anchors.top:            parent.top
         anchors.bottom:         parent.bottom

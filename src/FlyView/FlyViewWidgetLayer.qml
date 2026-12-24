@@ -15,6 +15,9 @@ Item {
     property rect   pipViewRect:            Qt.rect(0, height, 0, 0)
     property var    occluders:              _occluders
     property var    mapControl
+    property bool   desktopDashboard: false
+    property bool   showTelemetryBar: true
+    property bool   showVehicleInstruments: true
     property var    viewer3DCameraController
 
     property var    _activeVehicle:         QGroundControl.multiVehicleManager.activeVehicle
@@ -74,6 +77,9 @@ Item {
     FlyViewBottomRightRowLayout {
         id:                 bottomRightRowLayout
         objectName:         "flyViewBottomRightRowLayout"
+        showTelemetryBar:   _root.showTelemetryBar
+        showVehicleInstruments: _root.showVehicleInstruments
+        anchors.bottomMargin: _root.desktopDashboard ? ScreenTools.defaultFontPixelHeight * 0.55 : 0
         anchors.bottom:     parent.bottom
         anchors.right:      parent.right
         spacing:            _layoutSpacing
@@ -139,7 +145,8 @@ Item {
         anchors.top:            parent.top
         z:                      QGroundControl.zOrderWidgets
         maxHeight:              pipViewRect.y - y - _toolsMargin
-        visible:                !QGroundControl.videoManager.fullScreen
+        desktopDashboard:       _root.desktopDashboard
+        visible:                !QGroundControl.videoManager.fullScreen && (!_root.desktopDashboard || toolStrip.hasActions)
     }
 
     VehicleWarnings {
@@ -149,8 +156,8 @@ Item {
 
     Row {
         id:                 mapScaleRow
-        anchors.left:       toolStrip.right
-        anchors.leftMargin: _toolsMargin
+        anchors.left:       toolStrip.visible ? toolStrip.right : parent.left
+        anchors.leftMargin: toolStrip.visible ? _toolsMargin : 0
         anchors.top:        parent.top
         spacing:            _toolsMargin
 
@@ -178,8 +185,8 @@ Item {
 
     Viewer3DScaleBar {
         objectName:         "viewer3DScaleBar"
-        anchors.left:       toolStrip.right
-        anchors.leftMargin: _toolsMargin
+        anchors.left:       toolStrip.visible ? toolStrip.right : parent.left
+        anchors.leftMargin: toolStrip.visible ? _toolsMargin : 0
         anchors.top:        parent.top
         controller:         _root.viewer3DCameraController
         autoHide:           true

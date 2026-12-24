@@ -60,6 +60,9 @@ GeoMapView {
     signal itemSelected(int sequenceNumber)
     /// The split button of the current leg was clicked; coordinate is where a waypoint goes
     signal splitRequested(var coordinate)
+    signal homeDragged(var coordinate)
+    signal waypointDragged(var item, var coordinate, bool launchPosition)
+    signal waypointDragFinished()
     /// The breach return point marker was picked on the map
     signal breachReturnPointSelected()
     /// A fence was picked on the map and is now the selected one
@@ -158,8 +161,34 @@ GeoMapView {
             }
         }
         // The drag only moves home horizontally, keeping its altitude: the ground pick has none
-        onDragged: (coordinate) => root._missionController.setHomePosition(QtPositioning.coordinate(
+        onDragged: (coordinate) => root.homeDragged(QtPositioning.coordinate(
                        coordinate.latitude, coordinate.longitude, root._plannedHomePosition.altitude))
+        onDragFinished: root.waypointDragFinished()
+    }
+
+    GeoMapProjectedPath {
+        id: homeHeadingPath
+        scene: root.scene
+        surfaceModel: root.surfaceModel
+        coordinates: {
+            const home = root._plannedHomePosition
+            const heading = root._missionController ? root._missionController.plannedHomeHeading : NaN
+            return home.isValid && isFinite(heading) ? [home, home.atDistanceAndAzimuth(25, heading)] : []
+        }
+    }
+
+    GeoMapMissionArrow {
+        id: homeHeadingArrow
+        objectName: "planView_homeHeadingArrow"
+        readonly property var points: homeHeadingPath.screenPoints
+        readonly property real dx: points.length === 2 ? points[1].x - points[0].x : 0
+        readonly property real dy: points.length === 2 ? points[1].y - points[0].y : 0
+        readonly property real projectionLength: Math.hypot(dx, dy)
+        readonly property real offset: ScreenTools.defaultFontPixelHeight * 2.6
+        visible: homeHeadingPath.projected && projectionLength > 0.001
+        screenPoint: visible ? Qt.point(points[0].x + dx * offset / projectionLength,
+                                       points[0].y + dy * offset / projectionLength) : Qt.point(0, 0)
+        heading: Math.atan2(dx, -dy) * 180 / Math.PI
     }
 
     Repeater {
@@ -203,14 +232,9 @@ GeoMapView {
         pickable: root._missionPickable
         mapView: root
         onItemClicked: (item) => root.itemSelected(item.sequenceNumber)
-        // Dragging only moves the item horizontally: its altitude is kept apart from its coordinate
-        onItemDragged: (item, coordinate) => item.coordinate = QtPositioning.coordinate(coordinate.latitude, coordinate.longitude)
-        // The launch position is the home position, which does not mark the plan as changed by itself
-        onLaunchPositionDragged: (item, coordinate) => {
-            item.launchCoordinate = QtPositioning.coordinate(coordinate.latitude, coordinate.longitude,
-                                                             item.launchCoordinate.altitude)
-            root._missionController.dirty = true
-        }
+        onItemDragged: (item, coordinate) => root.waypointDragged(item, coordinate, false)
+        onLaunchPositionDragged: (item, coordinate) => root.waypointDragged(item, coordinate, true)
+        onItemDragFinished: root.waypointDragFinished()
         onGroupClicked: (items, marker) => {
             root._closeMissionItemSelectionPanel()
             const topLeft = marker.mapToItem(globals.parent, 0, 0)
@@ -223,6 +247,52 @@ GeoMapView {
             }
         }
         onGroupsInvalidated: root._closeMissionItemSelectionPanel()
+    }
+
+    // Show course and distance only on long enough, straight coordinate-to-coordinate legs in 2D.
+    Repeater {
+        model: root._missionController ? root._missionController.visualItems : 0
+
+        GeoMapItem {
+            id: legLabel
+            required property var object
+            required property int index
+            readonly property var previousItem: index > 0 ? root._missionController.visualItems.get(index - 1) : null
+            readonly property var startCoordinate: previousItem && previousItem.isSimpleItem && previousItem.specifiesCoordinate
+                                                    ? previousItem.coordinate : QtPositioning.coordinate()
+            readonly property var endCoordinate: object.coordinate
+            readonly property real legDistance: startCoordinate.isValid && endCoordinate.isValid ? startCoordinate.distanceTo(endCoordinate) : 0
+            readonly property real legBearing: legDistance > 0 ? startCoordinate.azimuthTo(endCoordinate) : NaN
+            readonly property real legScreenLength: root.scene && root.scene.camera && legDistance > 0
+                ? legDistance / Math.max(0.001, Math.cos(endCoordinate.latitude * Math.PI / 180) * root.scene.camera.distance * root.scene.camera.unitsPerPixelAtUnitDistance) : 0
+
+            objectName: "smartPlanLegLabel_" + object.sequenceNumber
+            scene: root.scene
+            surfaceModel: root.surfaceModel
+            coordinate: legDistance > 0 ? startCoordinate.atDistanceAndAzimuth(legDistance / 2, legBearing) : QtPositioning.coordinate()
+            anchorPoint: Qt.point(width / 2, height / 2)
+            width: legText.implicitWidth + ScreenTools.defaultFontPixelWidth
+            height: legText.implicitHeight + ScreenTools.defaultFontPixelHeight * 0.25
+            visible: root.missionInteractive && !root.tracingMissionItemArea && root.camera.isTopDown && object.isSimpleItem &&
+                     object.specifiesCoordinate && !object.isStandaloneCoordinate && !object.isTakeoffItem && !object.isLandCommand &&
+                     !!previousItem && !previousItem.isStandaloneCoordinate && root._missionController.splinePathFrom(previousItem).length <= 1 &&
+                     legDistance > 0 && legScreenLength > width * 1.5
+            z: 1
+
+            Rectangle {
+                anchors.fill: parent
+                color: QGroundControl.globalPalette.windowTransparent
+                radius: ScreenTools.defaultBorderRadius * 0.5
+                border.color: QGroundControl.globalPalette.borderSubtle
+                QGCLabel {
+                    id: legText
+                    anchors.centerIn: parent
+                    text: isNaN(legLabel.legBearing) ? "" : ("%1°  %2".arg(Math.round(legLabel.legBearing) % 360)
+                        .arg(QGroundControl.unitsConversion.metersToAppSettingsHorizontalDistanceUnitsString(legLabel.legDistance)))
+                    font.pointSize: ScreenTools.smallFontPointSize
+                }
+            }
+        }
     }
 
     GeoMapMissionDirectionArrows {

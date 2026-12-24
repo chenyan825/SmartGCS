@@ -34,21 +34,71 @@ QGCFlickable {
     QGCPalette { id: qgcPal }
 
     QGCPopupDialogFactory {
-        id: transformDialogFactory
-
-        dialogComponent: transformDialogComponent
+        id: homeCoordinatesDialog
+        dialogComponent: Component {
+            EditPositionDialog {
+                objectName: "smartPlanHomePositionDialog"
+                onPositionApplied: (position, previousAltitude) => {
+                    if (typeof root.planMasterController.editPlanHome === "function") {
+                        root.planMasterController.editPlanHome(position)
+                    } else {
+                        root._missionController.setHomePosition(position)
+                    }
+                }
+            }
+        }
     }
 
-    Component {
-        id: transformDialogComponent
+    QGCPopupDialogFactory {
+        id: homeHeadingDialog
+        dialogComponent: Component {
+            QGCPopupDialog {
+                id: headingDialog
+                objectName: "smartPlanHomeHeadingDialog"
+                title: qsTr("Planned home heading")
+                buttons: Dialog.Ok | Dialog.Cancel
+                readonly property bool validHeading: headingField.text.trim() === "" || headingField.acceptableInput
+                acceptButtonEnabled: validHeading
 
-        QGCPopupDialog {
-            title:      qsTr("Transform Mission")
-            buttons:    Dialog.Close
+                onAccepted: {
+                    if (!validHeading) {
+                        preventClose = true
+                        return
+                    }
+                    const heading = headingField.text.trim() === "" ? NaN : Number(headingField.text) % 360
+                    if (typeof root.planMasterController.editPlanHomeHeading === "function") {
+                        root.planMasterController.editPlanHomeHeading(heading)
+                    } else {
+                        root._missionController.setPlannedHomeHeading(heading)
+                    }
+                }
 
-            TransformEditor {
-                missionController:  root._missionController
-                width:              ScreenTools.defaultFontPixelWidth * 50
+                ColumnLayout {
+                    spacing: ScreenTools.defaultFontPixelHeight * 0.5
+                    QGCLabel {
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: ScreenTools.defaultFontPixelWidth * 38
+                        wrapMode: Text.WordWrap
+                        text: qsTr("Map reference, clockwise from true north. Leave blank to clear. Vehicle RTL heading is controlled by the autopilot.")
+                    }
+                    QGCTextField {
+                        id: headingField
+                        objectName: "smartPlanHomeHeadingInput"
+                        Layout.fillWidth: true
+                        numericValuesOnly: true
+                        showUnits: true
+                        unitsLabel: "°"
+                        placeholderText: qsTr("Not set")
+                        text: isFinite(root._missionController.plannedHomeHeading) ? String(root._missionController.plannedHomeHeading) : ""
+                        validator: DoubleValidator { bottom: 0; top: 360; decimals: 2; locale: "C"; notation: DoubleValidator.StandardNotation }
+                    }
+                    QGCLabel {
+                        Layout.fillWidth: true
+                        visible: !headingDialog.validHeading
+                        text: qsTr("Enter a heading from 0° to 360°.")
+                        color: qgcPal.warningText
+                    }
+                }
             }
         }
     }
@@ -185,6 +235,30 @@ QGCFlickable {
             }
         }
 
+        Flow {
+            Layout.fillWidth: true
+            spacing: root._margin * 0.5
+
+            QGCButton {
+                objectName: "smartPlanEditHomeCoordinates"
+                small: true
+                text: qsTr("Edit coordinates")
+                enabled: !root._missionController.homePositionFromVehicle && !root.planMasterController.syncInProgress
+                onClicked: homeCoordinatesDialog.open({
+                    coordinate: root._missionController.homePositionSet ? root._missionController.plannedHomePosition : root.editorMap.center
+                })
+            }
+
+            QGCButton {
+                objectName: "smartPlanEditHomeHeading"
+                small: true
+                text: isFinite(root._missionController.plannedHomeHeading)
+                      ? qsTr("Heading %1°").arg(root._missionController.plannedHomeHeading) : qsTr("Set heading")
+                enabled: root._missionController.homePositionSet && !root.planMasterController.syncInProgress
+                onClicked: homeHeadingDialog.open()
+            }
+        }
+
         PlanPanelGroupHeader {
             objectName: "planPanel_templatesHeader"
             text:       qsTr("Start from a template")
@@ -252,11 +326,11 @@ QGCFlickable {
             text: qsTr("Tools")
         }
 
-        QGCButton {
-            objectName:         "planPanel_transformButton"
+        TransformEditor {
+            objectName:         "planPanel_transformEditor"
             Layout.fillWidth:   true
-            text:               qsTr("Transform mission...")
-            onClicked:          transformDialogFactory.open()
+            missionController:  root._missionController
+            enabled:            !root.planMasterController.syncInProgress
         }
     }
 }

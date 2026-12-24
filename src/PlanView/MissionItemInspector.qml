@@ -76,8 +76,8 @@ Item {
 
     ColumnLayout {
         anchors.fill:       parent
-        anchors.margins:    ScreenTools.defaultFontPixelWidth / 2
-        spacing:            ScreenTools.defaultFontPixelHeight * 0.4
+        anchors.margins:    ScreenTools.defaultFontPixelWidth * 0.75
+        spacing:            ScreenTools.defaultFontPixelHeight * 0.45
 
         RowLayout {
             Layout.fillWidth:   true
@@ -157,10 +157,34 @@ Item {
 
             QGCButton {
                 objectName:     "planPanel_inspectorCommand"
-                small:          true
+                pointSize:      ScreenTools.smallFontPointSize
                 text:           qsTr("Change...")
                 visible:        root._commandEditable
                 onClicked:      commandDialogFactory.open()
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            visible: !!menuLoader.item && menuLoader.item.canEditPosition
+            spacing: ScreenTools.defaultFontPixelWidth * 0.6
+
+            QGCLabel {
+                objectName: "smartPlanWaypointCoordinates"
+                Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                readonly property var position: menuLoader.item ? menuLoader.item.editablePosition : null
+                text: position && position.isValid ? position.latitude.toFixed(7) + ", " + position.longitude.toFixed(7) : "—"
+                color: qgcPal.textSecondary
+                elide: Text.ElideRight
+                font.pointSize: ScreenTools.defaultFontPointSize * 0.92
+            }
+
+            QGCButton {
+                objectName: "smartPlanEditWaypointPosition"
+                pointSize: ScreenTools.smallFontPointSize
+                text: qsTr("Edit coordinates")
+                onClicked: menuLoader.item.editPosition()
             }
         }
 

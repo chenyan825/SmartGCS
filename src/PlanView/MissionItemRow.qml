@@ -12,6 +12,8 @@ Rectangle {
 
     signal clicked
 
+    readonly property bool _routeColumns: root.width >= ScreenTools.defaultFontPixelWidth * 31 && !ScreenTools.isMobile
+    readonly property bool _hasLeg: object.sequenceNumber > 0 && object.specifiesCoordinate && !object.isStandaloneCoordinate && object.distance > 0 && !isNaN(object.azimuth)
     readonly property bool _ready:      object.readyForSaveState === VisualMissionItem.ReadyForSave
     readonly property bool _current:    object.isCurrentItem
     readonly property real _badgeSize:  ScreenTools.defaultFontPixelHeight * 1.5
@@ -27,9 +29,9 @@ Rectangle {
 
     RowLayout {
         anchors.fill:       parent
-        anchors.leftMargin: ScreenTools.defaultFontPixelWidth
-        anchors.rightMargin: ScreenTools.defaultFontPixelWidth
-        spacing:            ScreenTools.defaultFontPixelWidth
+        anchors.leftMargin: ScreenTools.defaultFontPixelWidth * 0.65
+        anchors.rightMargin: ScreenTools.defaultFontPixelWidth * 0.65
+        spacing:            ScreenTools.defaultFontPixelWidth * 0.5
 
         Rectangle {
             objectName:             "planPanel_missionRowIndex_" + root.object.sequenceNumber
@@ -58,11 +60,33 @@ Rectangle {
         }
 
         QGCLabel {
+            visible: root._routeColumns
+            Layout.preferredWidth: ScreenTools.defaultFontPixelWidth * 4.2
+            text: root._hasLeg ? Math.round(root.object.azimuth) % 360 + "°" : "–"
+            color: qgcPal.textSecondary
+            horizontalAlignment: Text.AlignRight
+            font.pointSize: ScreenTools.smallFontPointSize
+        }
+
+        QGCLabel {
+            visible: root._routeColumns
+            Layout.preferredWidth: ScreenTools.defaultFontPixelWidth * 5.8
+            text: root._hasLeg ? QGroundControl.unitsConversion.metersToAppSettingsHorizontalDistanceUnitsString(root.object.distance) : "–"
+            color: qgcPal.textSecondary
+            horizontalAlignment: Text.AlignRight
+            elide: Text.ElideRight
+            font.pointSize: ScreenTools.smallFontPointSize
+        }
+
+        QGCLabel {
             objectName:         "planPanel_missionRowMeta"
             text:               root._meta()
             color:              root._ready ? qgcPal.textSecondary : qgcPal.warningText
             font.pointSize:     ScreenTools.smallFontPointSize
-            visible:            text !== ""
+            Layout.preferredWidth: root._routeColumns ? ScreenTools.defaultFontPixelWidth * 5.8 : implicitWidth
+            horizontalAlignment: Text.AlignRight
+            elide: Text.ElideRight
+            visible:            text !== "" || root._routeColumns
         }
     }
 

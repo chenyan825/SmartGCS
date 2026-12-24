@@ -10,7 +10,11 @@ Rectangle {
     id: root
 
     readonly property var _ai: typeof aiChatManager !== "undefined" ? aiChatManager : null
+    readonly property var _voice: typeof voiceInput !== "undefined" ? voiceInput : null
     readonly property var _settings: typeof smartGCSAiSettings !== "undefined" ? smartGCSAiSettings : null
+    readonly property bool _voiceRec: _voice !== null && _voice.recording
+    readonly property bool _voiceTrans: _voice !== null && _voice.transcribing
+    readonly property string _voiceErr: _voice ? _voice.lastError : ""
     readonly property var _messagesModel: _ai ? _ai.messagesModel : null
     readonly property int _messageCount: _messagesModel ? _messagesModel.count : 0
     readonly property var _approvals: _ai ? _ai.pendingApprovals : []
@@ -23,23 +27,23 @@ Rectangle {
     property bool _replacingKey: false
     signal closeRequested()
 
-    // VS Code Dark+ / Cursor-inspired clean flat palette
-    readonly property color _bgSurface: "#141820"
-    readonly property color _bgHeader: "#181D27"
-    readonly property color _bgElevated: "#1D2430"
-    readonly property color _bgHover: "#242D3D"
-    readonly property color _bgInset: "#0E1219"
-    readonly property color _bgCode: "#0B0E14"
-    readonly property color _border: "#283244"
-    readonly property color _borderStrong: "#36435A"
-    readonly property color _accent: "#3B82F6"
-    readonly property color _accentSoft: "#1A2B47"
-    readonly property color _green: "#22C55E"
+    // Compact sidebar surfaces and status colors
+    readonly property color _bgSurface: "#0E1522"
+    readonly property color _bgHeader: "#101724"
+    readonly property color _bgElevated: "#141D2E"
+    readonly property color _bgHover: "#1A263B"
+    readonly property color _bgInset: "#090E18"
+    readonly property color _bgCode: "#080C14"
+    readonly property color _border: "#223047"
+    readonly property color _borderStrong: "#2D415E"
+    readonly property color _accent: "#0BB4D3"
+    readonly property color _accentSoft: "#142E3B"
+    readonly property color _green: "#10B981"
     readonly property color _amber: "#F59E0B"
     readonly property color _red: "#EF4444"
-    readonly property color _textPrimary: "#E5E9F0"
-    readonly property color _textSecondary: "#B4C0D3"
-    readonly property color _textMuted: "#76839A"
+    readonly property color _textPrimary: "#F1F5F9"
+    readonly property color _textSecondary: "#CBD5E1"
+    readonly property color _textMuted: "#7C8FA8"
 
     color: _bgSurface
     clip: true
@@ -68,12 +72,17 @@ Rectangle {
         return _accent
     }
 
+    function _setSafetyMode(mode) {
+        if (!_settings) return
+        _settings.aiSafetyMode = mode
+    }
+
     function _cycleSafetyMode() {
         if (!_settings) return
         const order = ["readonly", "confirm_write", "auto", "unrestricted"]
         const idx = order.indexOf(_settings.aiSafetyMode)
         const next = order[(idx + 1) % order.length]
-        _settings.setAiSafetyMode(next)
+        _settings.aiSafetyMode = next
     }
 
     function _submit() {
@@ -124,18 +133,18 @@ Rectangle {
         property bool active: false
         signal clicked()
 
-        width: 26
-        height: 26
-        radius: 5
+        width: Math.round(ScreenTools.defaultFontPixelHeight * 1.65)
+        height: width
+        radius: ScreenTools.defaultBorderRadius
         color: active ? _accentSoft : (ibMouse.pressed ? "#2B364A" : (ibMouse.containsMouse ? _bgHover : "transparent"))
-        border.color: active ? "#2B4B7E" : "transparent"
+        border.color: active ? "#23566C" : "transparent"
         border.width: 1
 
         Text {
             anchors.centerIn: parent
             text: ib.iconText
-            color: ib.active ? "#93C5FD" : (ibMouse.containsMouse ? _textPrimary : _textMuted)
-            font.pixelSize: 13
+            color: ib.active ? "#67E8F9" : (ibMouse.containsMouse ? _textPrimary : _textMuted)
+            font.pixelSize: Math.round(ScreenTools.defaultFontPixelHeight * 0.85)
             font.bold: ib.iconText === "+"
         }
 
@@ -371,7 +380,7 @@ Rectangle {
                         }
                         Text {
                             text: qsTr("更换")
-                            color: "#93C5FD"
+                            color: "#67E8F9"
                             font.pixelSize: 11
                             MouseArea {
                                 anchors.fill: parent
@@ -451,7 +460,7 @@ Rectangle {
                         implicitWidth: svLbl.implicitWidth + 16
                         implicitHeight: 26
                         radius: 5
-                        color: svMouse.containsMouse ? "#2563EB" : _accent
+                        color: svMouse.containsMouse ? "#0891B2" : _accent
                         Text { id: svLbl; anchors.centerIn: parent; text: qsTr("保存"); color: "white"; font.pixelSize: 11; font.bold: true }
                         MouseArea {
                             id: svMouse
@@ -648,12 +657,12 @@ Rectangle {
                         Layout.preferredHeight: 44
                         radius: 12
                         color: _accentSoft
-                        border.color: "#2E4F82"
+                        border.color: "#4C3A87"
                         border.width: 1
                         Text {
                             anchors.centerIn: parent
                             text: "✦"
-                            color: "#60A5FA"
+                            color: "#67E8F9"
                             font.pixelSize: 20
                         }
                     }
@@ -674,7 +683,7 @@ Rectangle {
                             wrapMode: Text.WordWrap
                             color: _textMuted
                             font.pixelSize: 12
-                            text: qsTr("直接对话即可查询遥测、诊断告警、读写飞控参数或控制云台")
+                            text: qsTr("直接对话即可查询遥测、诊断告警或读写飞控参数")
                         }
                     }
 
@@ -690,7 +699,7 @@ Rectangle {
                                 { title: qsTr("状态总览"), desc: qsTr("连接 / 模式 / 位置"), prompt: qsTr("查看当前无人机状态和飞行模式") },
                                 { title: qsTr("告警诊断"), desc: qsTr("检查起飞前错误"), prompt: qsTr("检查最近的告警和起飞前错误并给出建议") },
                                 { title: qsTr("电池与 GPS"), desc: qsTr("实时遥测快照"), prompt: qsTr("读取电池和 GPS 实时遥测数据") },
-                                { title: qsTr("云台状态"), desc: qsTr("吊舱与图传状态"), prompt: qsTr("查看云台、C10 吊舱和图传转发状态") }
+                                { title: qsTr("参数检查"), desc: qsTr("搜索与对比默认值"), prompt: qsTr("查看云台、C10 吊舱和图传转发状态") }
                             ]
                             delegate: Rectangle {
                                 required property var modelData
@@ -833,7 +842,7 @@ Rectangle {
                                 spacing: 6
                                 Text {
                                     text: "✦"
-                                    color: "#60A5FA"
+                                    color: "#67E8F9"
                                     font.pixelSize: 11
                                 }
                                 Text {
@@ -865,14 +874,14 @@ Rectangle {
                                     visible: _streaming
                                     radius: 4
                                     color: "#132638"
-                                    border.color: "#2563EB"
+                                    border.color: "#0891B2"
                                     implicitWidth: strmLbl.implicitWidth + 10
                                     implicitHeight: 16
                                     Text {
                                         id: strmLbl
                                         anchors.centerIn: parent
                                         text: qsTr("生成中 %1").arg(root._elapsedText)
-                                        color: "#93C5FD"
+                                        color: "#67E8F9"
                                         font.pixelSize: 10
                                     }
                                 }
@@ -969,7 +978,7 @@ Rectangle {
                                             Layout.fillWidth: true
                                             elide: Text.ElideRight
                                             text: msgDelegate.toolName
-                                            color: "#93C5FD"
+                                            color: "#67E8F9"
                                             font.family: "Consolas"
                                             font.pixelSize: 11
                                         }
@@ -1083,14 +1092,14 @@ Rectangle {
                 implicitHeight: 24
                 radius: 12
                 color: "#E61E293B"
-                border.color: "#3B82F6"
+                border.color: "#0BB4D3"
                 border.width: 1
                 z: 10
                 Text {
                     id: jmpLbl
                     anchors.centerIn: parent
                     text: qsTr("↓ 回到底部")
-                    color: "#93C5FD"
+                    color: "#67E8F9"
                     font.pixelSize: 11
                     font.bold: true
                 }
@@ -1141,7 +1150,7 @@ Rectangle {
                     Layout.fillWidth: true
                     elide: Text.ElideRight
                     text: (_ai && _ai.statusText.length > 0) ? _ai.statusText : qsTr("正在思考")
-                    color: "#B4C0D3"
+                    color: "#CBD5E1"
                     font.pixelSize: 11
                 }
                 Rectangle {
@@ -1154,10 +1163,116 @@ Rectangle {
                         id: elpLbl
                         anchors.centerIn: parent
                         text: root._elapsedText.length > 0 ? root._elapsedText : "0.0s"
-                        color: "#93C5FD"
+                        color: "#67E8F9"
                         font.family: "Consolas"
                         font.pixelSize: 10
                         font.bold: true
+                    }
+                }
+            }
+        }
+
+        // ===== 5.5 Voice Input Status / Error Strip =====
+        Connections {
+            target: root._voice
+            function onTranscriptionReady(text, autoSend) {
+                if (!text || text.trim().length === 0) return
+                const cur = promptInput.text
+                promptInput.text = cur.trim().length > 0 ? (cur.trimEnd() + " " + text.trim()) : text.trim()
+                promptInput.cursorPosition = promptInput.text.length
+                promptInput.forceActiveFocus()
+                if (autoSend && !root._busy) {
+                    root._submit()
+                }
+            }
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            Layout.leftMargin: 12
+            Layout.rightMargin: 12
+            visible: root._voiceRec || root._voiceTrans || root._voiceErr.length > 0
+            implicitHeight: voiceStripRow.implicitHeight + 10
+            radius: 7
+            color: root._voiceRec ? "#2A1215" : (root._voiceTrans ? "#142E3B" : "#2A1517")
+            border.color: root._voiceRec ? "#EF4444" : (root._voiceTrans ? "#0BB4D3" : "#7F1D1D")
+            border.width: 1
+
+            RowLayout {
+                id: voiceStripRow
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.leftMargin: 10
+                anchors.rightMargin: 8
+                spacing: 8
+
+                Rectangle {
+                    Layout.preferredWidth: 7
+                    Layout.preferredHeight: 7
+                    radius: 4
+                    color: root._voiceRec ? "#EF4444" : (root._voiceTrans ? "#67E8F9" : "#F87171")
+                    SequentialAnimation on opacity {
+                        running: root._voiceRec || root._voiceTrans
+                        loops: Animation.Infinite
+                        NumberAnimation { to: 0.3; duration: 480 }
+                        NumberAnimation { to: 1.0; duration: 480 }
+                    }
+                }
+
+                // Live audio waveform bar when recording
+                Row {
+                    visible: root._voiceRec
+                    spacing: 2
+                    Repeater {
+                        model: 5
+                        delegate: Rectangle {
+                            required property int index
+                            readonly property real lvl: root._voice ? root._voice.audioLevel : 0.0
+                            readonly property real factor: index === 2 ? 1.0 : (index === 1 || index === 3 ? 0.72 : 0.45)
+                            width: 3
+                            height: Math.max(4, Math.min(14, Math.round(4 + lvl * 11 * factor)))
+                            radius: 1
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: "#FCA5A5"
+                        }
+                    }
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                    color: root._voiceRec ? "#FECACA" : (root._voiceTrans ? "#DDD6FE" : "#FCA5A5")
+                    font.pixelSize: 11
+                    text: root._voiceRec
+                          ? qsTr("正在录音 %1 · 点击麦克风结束并转文字").arg(root._voice ? root._voice.elapsedText : "00:00")
+                          : (root._voiceTrans
+                             ? qsTr("正在调用 STT 接口转写文字...")
+                             : root._voiceErr)
+                }
+
+                Rectangle {
+                    implicitWidth: 20
+                    implicitHeight: 20
+                    radius: 4
+                    color: vCloseMouse.containsMouse ? "#3F2024" : "transparent"
+                    Text {
+                        anchors.centerIn: parent
+                        text: "×"
+                        color: "#E2E8F0"
+                        font.pixelSize: 13
+                    }
+                    MouseArea {
+                        id: vCloseMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            if (root._voice) {
+                                if (root._voiceRec || root._voiceTrans) root._voice.cancelRecording()
+                                else root._voice.clearError()
+                            }
+                        }
                     }
                 }
             }
@@ -1225,13 +1340,14 @@ Rectangle {
                         Layout.fillWidth: true
                         spacing: 6
 
-                        // Safety policy quick-cycle chip
+                        // Safety policy direct-picker chip (opens upward sleek dark menu)
                         Rectangle {
-                            implicitWidth: sfChipRow.implicitWidth + 12
+                            id: safetyChip
+                            implicitWidth: sfChipRow.implicitWidth + 14
                             implicitHeight: 22
                             radius: 5
-                            color: sfMouse.containsMouse ? _bgHover : _bgElevated
-                            border.color: Qt.rgba(_safetyColor(_safetyMode).r, _safetyColor(_safetyMode).g, _safetyColor(_safetyMode).b, 0.45)
+                            color: (sfMouse.containsMouse || safetyPopup.opened) ? _bgHover : _bgElevated
+                            border.color: Qt.rgba(_safetyColor(_safetyMode).r, _safetyColor(_safetyMode).g, _safetyColor(_safetyMode).b, safetyPopup.opened ? 0.85 : 0.45)
 
                             RowLayout {
                                 id: sfChipRow
@@ -1249,6 +1365,12 @@ Rectangle {
                                     font.pixelSize: 10
                                     font.bold: true
                                 }
+                                Text {
+                                    text: safetyPopup.opened ? "▴" : "▾"
+                                    color: _safetyColor(_safetyMode)
+                                    font.pixelSize: 9
+                                    opacity: 0.85
+                                }
                             }
 
                             MouseArea {
@@ -1256,12 +1378,154 @@ Rectangle {
                                 anchors.fill: parent
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: root._cycleSafetyMode()
+                                onClicked: {
+                                    if (safetyPopup.opened) safetyPopup.close()
+                                    else safetyPopup.open()
+                                }
                             }
 
-                            ToolTip.visible: sfMouse.containsMouse
-                            ToolTip.text: qsTr("点击切换安全策略：只读 / 需确认 / 自动 / 免确认")
-                            ToolTip.delay: 400
+                            ToolTip {
+                                id: safetyTip
+                                visible: sfMouse.containsMouse && !safetyPopup.opened
+                                delay: 450
+                                text: qsTr("点击选择 AI 操作安全策略")
+                                contentItem: Text {
+                                    text: safetyTip.text
+                                    color: "#F1F5F9"
+                                    font.pixelSize: 11
+                                }
+                                background: Rectangle {
+                                    color: "#141D2E"
+                                    border.color: "#2D415E"
+                                    border.width: 1
+                                    radius: 6
+                                }
+                            }
+
+                            Popup {
+                                id: safetyPopup
+                                x: 0
+                                y: -height - 8
+                                width: Math.min(286, Math.max(244, composerRect.width - 16))
+                                padding: 6
+                                closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
+
+                                background: Rectangle {
+                                    radius: 10
+                                    color: "#101724"
+                                    border.color: "#2D415E"
+                                    border.width: 1
+                                }
+
+                                contentItem: ColumnLayout {
+                                    spacing: 4
+
+                                    Text {
+                                        Layout.leftMargin: 8
+                                        Layout.topMargin: 4
+                                        Layout.bottomMargin: 2
+                                        text: qsTr("AI 操作安全策略")
+                                        color: "#8EA1B8"
+                                        font.pixelSize: 10
+                                        font.bold: true
+                                    }
+
+                                    Repeater {
+                                        model: [
+                                            { key: "readonly", title: "只读观测", badge: "最安全", desc: "仅查询状态与参数，禁止改参与控制", color: "#10B981" },
+                                            { key: "confirm_write", title: "安全确认", badge: "推荐", desc: "写操作弹出卡片，飞手同意后执行", color: "#0BB4D3" },
+                                            { key: "auto", title: "自动执行", badge: "带校验", desc: "范围校验通过后直接执行，适合仿真", color: "#F59E0B" },
+                                            { key: "unrestricted", title: "完全免确认", badge: "高风险", desc: "跳过确认与软限制，全权直通下发", color: "#EF4444" }
+                                        ]
+                                        delegate: Rectangle {
+                                            required property var modelData
+                                            readonly property bool isCurrent: root._safetyMode === modelData.key
+                                            readonly property color itemCol: modelData.color
+                                            Layout.fillWidth: true
+                                            implicitHeight: optRow.implicitHeight + 12
+                                            radius: 7
+                                            color: isCurrent
+                                                   ? Qt.rgba(itemCol.r, itemCol.g, itemCol.b, 0.16)
+                                                   : (optMouse.containsMouse ? "#1A263B" : "transparent")
+                                            border.color: isCurrent
+                                                          ? Qt.rgba(itemCol.r, itemCol.g, itemCol.b, 0.65)
+                                                          : "transparent"
+                                            border.width: 1
+
+                                            RowLayout {
+                                                id: optRow
+                                                anchors.left: parent.left
+                                                anchors.right: parent.right
+                                                anchors.verticalCenter: parent.verticalCenter
+                                                anchors.leftMargin: 9
+                                                anchors.rightMargin: 9
+                                                spacing: 8
+
+                                                Rectangle {
+                                                    Layout.preferredWidth: 8
+                                                    Layout.preferredHeight: 8
+                                                    radius: 4
+                                                    color: itemCol
+                                                }
+
+                                                ColumnLayout {
+                                                    Layout.fillWidth: true
+                                                    spacing: 1
+                                                    RowLayout {
+                                                        spacing: 6
+                                                        Text {
+                                                            text: modelData.title
+                                                            color: "#F1F5F9"
+                                                            font.pixelSize: 12
+                                                            font.bold: true
+                                                        }
+                                                        Rectangle {
+                                                            radius: 4
+                                                            color: Qt.rgba(itemCol.r, itemCol.g, itemCol.b, 0.18)
+                                                            implicitWidth: optBadgeLbl.implicitWidth + 8
+                                                            implicitHeight: 15
+                                                            Text {
+                                                                id: optBadgeLbl
+                                                                anchors.centerIn: parent
+                                                                text: modelData.badge
+                                                                color: itemCol
+                                                                font.pixelSize: 9
+                                                                font.bold: true
+                                                            }
+                                                        }
+                                                    }
+                                                    Text {
+                                                        Layout.fillWidth: true
+                                                        wrapMode: Text.WordWrap
+                                                        text: modelData.desc
+                                                        color: "#8EA1B8"
+                                                        font.pixelSize: 10
+                                                    }
+                                                }
+
+                                                Text {
+                                                    visible: isCurrent
+                                                    text: "✓"
+                                                    color: itemCol
+                                                    font.pixelSize: 13
+                                                    font.bold: true
+                                                }
+                                            }
+
+                                            MouseArea {
+                                                id: optMouse
+                                                anchors.fill: parent
+                                                hoverEnabled: true
+                                                cursorShape: Qt.PointingHandCursor
+                                                onClicked: {
+                                                    root._setSafetyMode(modelData.key)
+                                                    safetyPopup.close()
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         }
 
                         Text {
@@ -1272,13 +1536,120 @@ Rectangle {
 
                         Item { Layout.fillWidth: true }
 
+                        // Voice input (STT) button with live recording state
+                        Rectangle {
+                            visible: root._voice !== null
+                            Layout.preferredWidth: root._voiceRec ? (micRow.implicitWidth + 14) : 28
+                            Layout.preferredHeight: 28
+                            radius: 7
+                            color: root._voiceRec
+                                   ? (micMouse.containsMouse ? "#DC2626" : "#EF4444")
+                                   : (root._voiceTrans
+                                      ? "#142E3B"
+                                      : (micMouse.containsMouse ? _bgHover : _bgElevated))
+                            border.color: root._voiceRec
+                                          ? "#FCA5A5"
+                                          : (root._voiceTrans
+                                             ? "#0BB4D3"
+                                             : (micMouse.containsMouse ? "#38BDF8" : _border))
+                            border.width: 1
+
+                            RowLayout {
+                                id: micRow
+                                anchors.centerIn: parent
+                                spacing: 4
+
+                                Rectangle {
+                                    visible: root._voiceRec
+                                    Layout.preferredWidth: 6
+                                    Layout.preferredHeight: 6
+                                    radius: 3
+                                    color: "white"
+                                }
+
+                                Canvas {
+                                    visible: !root._voiceRec && !root._voiceTrans
+                                    Layout.preferredWidth: 14
+                                    Layout.preferredHeight: 14
+                                    onPaint: {
+                                        var ctx = getContext("2d")
+                                        ctx.reset()
+                                        ctx.strokeStyle = "#38BDF8"
+                                        ctx.fillStyle = "#38BDF8"
+                                        ctx.lineWidth = 1.4
+                                        ctx.lineCap = "round"
+                                        // Capsule mic body
+                                        ctx.beginPath()
+                                        ctx.roundedRect(5, 1.5, 4, 6.8, 2, 2)
+                                        ctx.fill()
+                                        // U-shaped cradle
+                                        ctx.beginPath()
+                                        ctx.arc(7, 6.2, 4.1, 0, Math.PI, false)
+                                        ctx.stroke()
+                                        // Stand stem & base
+                                        ctx.beginPath()
+                                        ctx.moveTo(7, 10.3)
+                                        ctx.lineTo(7, 12.6)
+                                        ctx.moveTo(4.8, 12.6)
+                                        ctx.lineTo(9.2, 12.6)
+                                        ctx.stroke()
+                                    }
+                                }
+
+                                Text {
+                                    visible: root._voiceRec || root._voiceTrans
+                                    text: root._voiceRec
+                                          ? (root._voice ? root._voice.elapsedText : "00:00")
+                                          : "…"
+                                    color: "white"
+                                    font.family: root._voiceRec ? "Consolas" : ""
+                                    font.pixelSize: 10
+                                    font.bold: true
+                                }
+                            }
+
+                            MouseArea {
+                                id: micMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    if (root._voice) root._voice.toggleRecording()
+                                }
+                            }
+
+                            ToolTip {
+                                id: micTip
+                                visible: micMouse.containsMouse
+                                delay: 350
+                                text: root._voiceRec
+                                      ? qsTr("点击停止录音并转为文字")
+                                      : (root._voiceTrans
+                                         ? qsTr("正在转写中…")
+                                         : (root._voice && root._voice.configured
+                                            ? qsTr("语音输入（调用已配置的 STT 接口）")
+                                            : qsTr("请先在「设置 → AI 助手 → 语音输入」中配置 STT 接口")))
+                                contentItem: Text {
+                                    text: micTip.text
+                                    color: "#F1F5F9"
+                                    font.pixelSize: 11
+                                }
+                                background: Rectangle {
+                                    color: "#141D2E"
+                                    border.color: "#2D415E"
+                                    border.width: 1
+                                    radius: 6
+                                }
+                            }
+                        }
+
                         // Crisp circular/rounded Send or Stop button
                         Rectangle {
                             Layout.preferredWidth: 28
                             Layout.preferredHeight: 28
                             radius: 7
-                            color: _busy ? _red : (promptInput.text.trim().length > 0 ? (sendMouse.containsMouse ? "#2563EB" : _accent) : _bgElevated)
-                            border.color: _busy ? "#F87171" : (promptInput.text.trim().length > 0 ? "#60A5FA" : _border)
+                            color: _busy ? _red : (promptInput.text.trim().length > 0 ? (sendMouse.containsMouse ? "#0891B2" : _accent) : _bgElevated)
+                            border.color: _busy ? "#F87171" : (promptInput.text.trim().length > 0 ? "#67E8F9" : _border)
 
                             Text {
                                 anchors.centerIn: parent

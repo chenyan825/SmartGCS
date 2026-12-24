@@ -37,6 +37,7 @@ GeoMapItem {
 
     signal clicked()
     signal dragged(var coordinate)  ///< Position on the terrain the marker was dragged to
+    signal dragFinished()
 
     width: ScreenTools.defaultFontPixelHeight * 1.25
     height: width * 1.4
@@ -100,6 +101,7 @@ GeoMapItem {
         draggable: root.draggable
 
         onMarkerClicked: root.clicked()
+        onDragFinished: root.dragFinished()
         onDragged: (target) => {
             const coordinate = GeoMapAltitude.groundCoordinateUnderCursor(root.scene, root.surfaceModel, target)
             if (coordinate.isValid) {

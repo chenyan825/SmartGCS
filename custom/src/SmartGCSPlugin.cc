@@ -15,6 +15,7 @@
 #include "McpSettings.h"
 #include "SmartGCSAiSettings.h"
 #include "AiAssistant/AiChatManager.h"
+#include "AiAssistant/VoiceInputManager.h"
 
 Q_APPLICATION_STATIC(SmartGCSPlugin, _smartGCSPluginInstance);
 
@@ -24,11 +25,15 @@ SmartGCSPlugin::SmartGCSPlugin(QObject *parent)
     _mcpSettings = new McpSettings(this);
     _aiSettings = new SmartGCSAiSettings(this);
     _aiChat = new AiChatManager(_aiSettings, this);
+    _voiceInput = new VoiceInputManager(_aiSettings, this);
     _mcpBridge = new McpBridgeManager(_mcpSettings, this);
 }
 
 SmartGCSPlugin::~SmartGCSPlugin()
 {
+    if (_voiceInput) {
+        _voiceInput->cancelRecording();
+    }
     if (_mcpBridge) {
         _mcpBridge->stop();
     }
@@ -41,16 +46,26 @@ QGCCorePlugin *SmartGCSPlugin::instance()
 
 void SmartGCSPlugin::paletteOverride(const QString& colorName, QGCPalette::PaletteColorInfo_t& colorInfo)
 {
-    const QColor space(QStringLiteral("#0B1120"));
+    // Minimalist cyan-obsidian palette derived from the SmartGCS navigation-arrow icon
+    const QColor space(QStringLiteral("#0B111B"));
+    const QColor panel(QStringLiteral("#101724"));
+    const QColor card(QStringLiteral("#141D2E"));
+    const QColor border(QStringLiteral("#223047"));
     const QColor white(QStringLiteral("#FFFFFF"));
-    const QColor aviation(QStringLiteral("#2563EB"));
-    const QColor intelligence(QStringLiteral("#06B6D4"));
+    const QColor lightBg(QStringLiteral("#F4F8FB"));
+    const QColor lightCard(QStringLiteral("#FFFFFF"));
+    const QColor lightBorder(QStringLiteral("#CBD8E6"));
+    const QColor cyan(QStringLiteral("#0BB4D3"));
+    const QColor cyanBright(QStringLiteral("#22D3EE"));
+    const QColor textLight(QStringLiteral("#F1F5F9"));
+    const QColor textMuted(QStringLiteral("#94A3B8"));
     const auto mix = [](const QColor& background, const QColor& foreground, float amount) {
-        return QColor::fromRgbF(background.redF() + (foreground.redF() - background.redF()) * amount, background.greenF() + (foreground.greenF() - background.greenF()) * amount,
+        return QColor::fromRgbF(background.redF() + (foreground.redF() - background.redF()) * amount,
+                                background.greenF() + (foreground.greenF() - background.greenF()) * amount,
                                 background.blueF() + (foreground.blueF() - background.blueF()) * amount);
     };
-    const auto translucent = [](QColor color) {
-        color.setAlphaF(0.94F);
+    const auto translucent = [](QColor color, float alpha = 0.92F) {
+        color.setAlphaF(alpha);
         return color;
     };
     struct ColorOverride
@@ -60,33 +75,41 @@ void SmartGCSPlugin::paletteOverride(const QString& colorName, QGCPalette::Palet
         QColor dark;
     };
     const ColorOverride colors[] = {
-        {"window", white, space},
-        {"windowTransparent", translucent(white), translucent(space)},
-        {"windowPanel", white, mix(space, white, 0.025F)},
-        {"windowCard", mix(white, space, 0.025F), mix(space, white, 0.045F)},
-        {"windowInset", mix(white, space, 0.04F), space},
-        {"borderSubtle", mix(white, space, 0.17F), mix(space, white, 0.18F)},
-        {"textPrimary", space, white},
-        {"textSecondary", mix(white, space, 0.67F), mix(space, white, 0.67F)},
-        {"accent", aviation, aviation},
-        {"accentSubtle", mix(white, aviation, 0.10F), mix(space, aviation, 0.22F)},
+        {"window", lightBg, space},
+        {"windowTransparent", translucent(lightBg, 0.92F), translucent(space, 0.90F)},
+        {"windowPanel", lightCard, panel},
+        {"windowCard", lightCard, card},
+        {"windowInset", mix(lightBg, space, 0.03F), QColor(QStringLiteral("#080D16"))},
+        {"borderSubtle", lightBorder, border},
+        {"textPrimary", space, textLight},
+        {"textSecondary", QColor(QStringLiteral("#475569")), textMuted},
+        {"accent", cyan, cyan},
+        {"accentSubtle", mix(white, cyan, 0.14F), mix(space, cyan, 0.18F)},
         {"accentText", white, white},
-        {"brandPrimary", aviation, aviation},
-        {"brandAccent", intelligence, intelligence},
-        {"successText", space, white},
-        {"successIndicator", aviation, aviation},
-        {"colorGreen", aviation, aviation},
-        {"colorYellowGreen", aviation, aviation},
-        {"colorBlue", aviation, aviation},
-        {"mapButton", space, space},
-        {"mapButtonHighlight", aviation, aviation},
-        {"mapIndicator", aviation, aviation},
-        {"mapIndicatorChild", mix(space, aviation, 0.5F), mix(space, aviation, 0.5F)},
-        {"mapMissionTrajectory", aviation, aviation},
-        {"surveyPolygonInterior", aviation, aviation},
-        {"missionItemEditor", mix(white, aviation, 0.10F), mix(space, aviation, 0.22F)},
-        {"toolStripHoverColor", mix(white, aviation, 0.10F), mix(space, aviation, 0.22F)},
-        {"modifiedParamValue", aviation, white},
+        {"brandPrimary", cyan, cyan},
+        {"brandAccent", cyanBright, cyanBright},
+        {"successText", QColor(QStringLiteral("#047857")), QColor(QStringLiteral("#34D399"))},
+        {"successIndicator", QColor(QStringLiteral("#059669")), QColor(QStringLiteral("#10B981"))},
+        {"colorGreen", QColor(QStringLiteral("#059669")), QColor(QStringLiteral("#10B981"))},
+        {"colorYellowGreen", QColor(QStringLiteral("#10B981")), QColor(QStringLiteral("#34D399"))},
+        {"colorBlue", QColor(QStringLiteral("#0284C7")), QColor(QStringLiteral("#38BDF8"))},
+        {"mapButton", QColor(QStringLiteral("#0E1522")), QColor(QStringLiteral("#0E1522"))},
+        {"mapButtonHighlight", cyan, cyan},
+        {"mapIndicator", cyan, cyan},
+        {"mapIndicatorChild", cyanBright, cyanBright},
+        {"mapMissionTrajectory", cyan, cyan},
+        {"surveyPolygonInterior", cyan, cyan},
+        {"missionItemEditor", mix(white, cyan, 0.10F), mix(space, cyan, 0.18F)},
+        {"toolStripHoverColor", mix(white, cyan, 0.12F), mix(space, cyan, 0.22F)},
+        {"hoverColor", mix(white, cyan, 0.14F), mix(space, cyan, 0.22F)},
+        {"modifiedParamValue", cyan, cyanBright},
+        {"primaryButton", cyan, cyan},
+        {"primaryButtonText", white, white},
+        {"button", lightCard, card},
+        {"buttonHighlight", cyan, cyan},
+        {"buttonHighlightText", white, white},
+        {"mapWidgetBorderLight", lightBorder, border},
+        {"mapWidgetBorderDark", space, space},
     };
     for (const auto& entry : colors) {
         if (colorName == QLatin1StringView(entry.name)) {
@@ -94,10 +117,11 @@ void SmartGCSPlugin::paletteOverride(const QString& colorName, QGCPalette::Palet
             colorInfo[QGCPalette::Light][QGCPalette::ColorGroupDisabled] = entry.light;
             colorInfo[QGCPalette::Dark][QGCPalette::ColorGroupEnabled] = entry.dark;
             colorInfo[QGCPalette::Dark][QGCPalette::ColorGroupDisabled] = entry.dark;
-            if (colorName == QStringLiteral("textPrimary") || colorName == QStringLiteral("textSecondary") || colorName == QStringLiteral("accent") ||
-                colorName == QStringLiteral("accentText")) {
-                colorInfo[QGCPalette::Light][QGCPalette::ColorGroupDisabled] = mix(white, entry.light, 0.4F);
-                colorInfo[QGCPalette::Dark][QGCPalette::ColorGroupDisabled] = mix(space, entry.dark, 0.4F);
+            if (colorName == QStringLiteral("textPrimary") || colorName == QStringLiteral("textSecondary") ||
+                colorName == QStringLiteral("accent") || colorName == QStringLiteral("accentText") ||
+                colorName == QStringLiteral("primaryButtonText")) {
+                colorInfo[QGCPalette::Light][QGCPalette::ColorGroupDisabled] = mix(lightBg, entry.light, 0.42F);
+                colorInfo[QGCPalette::Dark][QGCPalette::ColorGroupDisabled] = mix(space, entry.dark, 0.42F);
             }
             return;
         }
@@ -130,6 +154,7 @@ QQmlApplicationEngine *SmartGCSPlugin::createQmlApplicationEngine(QObject *paren
             ctx->setContextProperty(QStringLiteral("mcpBridge"), _mcpBridge);
             ctx->setContextProperty(QStringLiteral("smartGCSAiSettings"), _aiSettings);
             ctx->setContextProperty(QStringLiteral("aiChatManager"), _aiChat);
+            ctx->setContextProperty(QStringLiteral("voiceInput"), _voiceInput);
         }
 
         if (_aiChat) {

@@ -10,7 +10,11 @@ Item {
 
     id:     control
     width:  parent.width
-    height: ScreenTools.toolbarHeight
+    height: compactChrome ? ScreenTools.defaultFontPixelHeight * 2.8 : ScreenTools.toolbarHeight
+
+    property bool compactChrome: false
+    readonly property real preferredWidth: leftPanel.width + rightPanel.width +
+        (guidedActionConfirm.visible ? guidedActionConfirm.width : 0) + ScreenTools.defaultFontPixelWidth * 3
 
     property var    _activeVehicle:     QGroundControl.multiVehicleManager.activeVehicle
     property bool   _communicationLost: _activeVehicle ? _activeVehicle.vehicleLinkManager.communicationLost : false
@@ -24,7 +28,19 @@ Item {
 
     QGCPalette { id: qgcPal }
 
+    Rectangle {
+        anchors.fill: parent
+        visible: control.compactChrome
+        color: qgcPal.windowTransparent
+        border.color: qgcPal.borderSubtle
+        radius: ScreenTools.cardBorderRadius
+    }
+
     QGCFlickable {
+        id: toolbarFlickable
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        anchors.margins: control.compactChrome ? ScreenTools.defaultFontPixelWidth * 0.5 : 0
         anchors.fill:       parent
         contentWidth:       toolBarLayout.width
         flickableDirection: Flickable.HorizontalFlick
@@ -44,6 +60,7 @@ Item {
                     id:         gradientBackground
                     height:     parent.height
                     width:      mainStatusLayout.width
+                    visible:    !control.compactChrome
                     opacity:    qgcPal.windowTransparent.a
 
                     gradient: Gradient {
@@ -56,6 +73,7 @@ Item {
 
                 // Standard toolbar background to the right of the gradient
                 Rectangle {
+                    visible:        !control.compactChrome
                     anchors.left:   gradientBackground.right
                     anchors.right:  parent.right
                     height:         parent.height
@@ -65,7 +83,7 @@ Item {
                 RowLayout {
                     id:         leftPanelLayout
                     height:     parent.height
-                    spacing:    ScreenTools.defaultFontPixelWidth * 2
+                    spacing:    ScreenTools.defaultFontPixelWidth * (control.compactChrome ? 1.3 : 2)
 
                     RowLayout {
                         id:         mainStatusLayout
@@ -84,6 +102,7 @@ Item {
                         MainStatusIndicator {
                             id:                 mainStatusIndicator
                             objectName:         "toolbar_mainStatusIndicator"
+                            compactChrome:      control.compactChrome
                             Layout.fillHeight:  true
                         }
                     }
@@ -95,8 +114,16 @@ Item {
                         visible:    _activeVehicle && _communicationLost
                     }
 
+                    QGCLabel {
+                        visible: control.compactChrome && !!control._activeVehicle
+                        text: control._activeVehicle ? qsTranslate("GeoMapVehicleItem", "Vehicle %1").arg(control._activeVehicle.id) : ""
+                        color: qgcPal.textSecondary
+                        font.bold: true
+                    }
+
                     FlightModeIndicator {
                         objectName:         "toolbar_flightModeIndicator"
+                        fontPointSize:      control.compactChrome ? ScreenTools.defaultFontPointSize : ScreenTools.largeFontPointSize
                         Layout.fillHeight:  true
                         visible:            _activeVehicle
                     }
@@ -105,11 +132,12 @@ Item {
             Item {
                 id:     centerPanel
                 // center panel takes up all remaining space in toolbar between left and right panels
-                width:  Math.max(guidedActionConfirm.visible ? guidedActionConfirm.width : 0, control.width - (leftPanel.width + rightPanel.width))
+                width:  Math.max(guidedActionConfirm.visible ? guidedActionConfirm.width : 0, toolbarFlickable.width - (leftPanel.width + rightPanel.width))
                 height: parent.height
 
                 Rectangle {
                     anchors.fill:   parent
+                    visible:        !control.compactChrome
                     color:          qgcPal.windowTransparent
                 }
 
@@ -130,6 +158,7 @@ Item {
 
                 Rectangle {
                     anchors.fill:   parent
+                    visible:        !control.compactChrome
                     color:          qgcPal.windowTransparent
                 }
 
@@ -181,5 +210,8 @@ Item {
 
     ParameterDownloadProgress {
         anchors.fill: parent
+        anchors.leftMargin: control.compactChrome ? ScreenTools.cardBorderRadius : 0
+        anchors.rightMargin: anchors.leftMargin
+        anchors.bottomMargin: control.compactChrome ? 2 : 0
     }
 }

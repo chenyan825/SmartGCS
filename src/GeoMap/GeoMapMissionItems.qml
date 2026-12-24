@@ -48,6 +48,7 @@ Item {
     /// As itemDragged, for a takeoff marker that stands on the launch position (see
     /// GeoMapWaypointItem.atLaunchPosition): the launch position is what the drag moves
     signal launchPositionDragged(var item, var coordinate)
+    signal itemDragFinished()
 
     /// A marker overlapping others was clicked; items are the group's
     /// VisualMissionItems by sequence number, marker the clicked GeoMapWaypointItem
@@ -226,6 +227,7 @@ Item {
                 if (visual.hasOwnProperty("collapsed")) {
                     root._trackMarkerSize()
                     visual.clicked.connect(() => root._markerClicked(visual))
+                    visual.dragFinished.connect(() => root.itemDragFinished())
                     visual.dragged.connect((coordinate) => {
                         if (visual.atLaunchPosition) {
                             root.launchPositionDragged(object, coordinate)

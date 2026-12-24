@@ -6,13 +6,13 @@
         {
             "name": "AI MCP",
             "url": "qrc:/Custom/qml/QGroundControl/AppSettings/McpSettings.qml",
-            "icon": "qrc:/InstrumentValueIcons/conversation.svg",
+            "icon": "qrc:/InstrumentValueIcons/plugin.svg",
             "insertBefore": "Help"
         },
         {
             "name": "AI 助手",
             "url": "qrc:/Custom/qml/QGroundControl/AppSettings/AiSettings.qml",
-            "icon": "qrc:/InstrumentValueIcons/conversation.svg",
+            "icon": "qrc:/InstrumentValueIcons/chat-bubble-dots.svg",
             "insertBefore": "Help"
         }
     ]

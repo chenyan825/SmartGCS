@@ -26,6 +26,8 @@ target_sources(
         GeoFenceController.h
         GeoFenceManager.cc
         GeoFenceManager.h
+        KmlMissionConverter.cc
+        KmlMissionConverter.h
         KMLPlanDomDocument.cc
         KMLPlanDomDocument.h
         LandingComplexItem.cc

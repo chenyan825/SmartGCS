@@ -28,7 +28,7 @@
         {
             "heading": "Tokens",
             "keywords": ["token", "api key", "tianditu", "mapbox", "esri", "vworld", "openaip"],
-            "headingDescription": "qsTr(\"Allows access to additional providers\")",
+            "headingDescription": "qsTr(\"允许访问更多地图服务商\")",
             "controls": [
                 {
                     "setting": "appSettings.tiandituToken"
@@ -62,7 +62,7 @@
         {
             "heading": "Custom Map URL",
             "keywords": ["custom map", "wms", "tile url", "tile server"],
-            "headingDescription": "qsTr(\"URL with {x} {y} {z} or {zoom} substitutions\")",
+            "headingDescription": "qsTr(\"支持 {x} {y} {z} 或 {zoom} 占位符的地图瓦片地址\")",
             "controls": [
                 {
                     "setting": "appSettings.customURL"

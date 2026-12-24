@@ -5,7 +5,11 @@ import QGroundControl
 import QGroundControl.FlyView
 
 RowLayout {
+    property bool showTelemetryBar: true
+    property bool showVehicleInstruments: true
+
     TelemetryValuesBar {
+        visible:                showTelemetryBar
         Layout.alignment:       Qt.AlignBottom
         extraWidth:             instrumentPanel.extraValuesWidth
         settingsGroup:          factValueGrid.telemetryBarSettingsGroup
@@ -15,6 +19,6 @@ RowLayout {
     FlyViewInstrumentPanel {
         id:                 instrumentPanel
         Layout.alignment:   Qt.AlignBottom
-        visible:            QGroundControl.corePlugin.options.flyView.showInstrumentPanel && _showSingleVehicleUI
+        visible:            showVehicleInstruments && QGroundControl.corePlugin.options.flyView.showInstrumentPanel && _showSingleVehicleUI
     }
 }

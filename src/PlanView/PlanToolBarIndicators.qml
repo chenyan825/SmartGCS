@@ -11,6 +11,7 @@ RowLayout {
     id: root
 
     required property var planMasterController
+    property bool compactPlanning: false
     property string statusHint: ""     ///< Guidance for the user, shown as a pill; empty hides it
 
     property var _planMasterController: planMasterController
@@ -23,6 +24,8 @@ RowLayout {
     property var _syncInProgress: _planMasterController.syncInProgress
     property var _visualItems: _missionController.visualItems
     property bool _hasPlanItems: !_planMasterController.empty
+    readonly property bool _canSave: _hasPlanItems || (_missionController.homePositionSet &&
+        (isFinite(_missionController.plannedHomeHeading) || _planMasterController.currentPlanFile !== ""))
 
     readonly property real _margins: ScreenTools.defaultFontPixelWidth
 
@@ -110,6 +113,9 @@ RowLayout {
 
     QGCButton {
         objectName: "planToolbar_openButton"
+        small: root.compactPlanning
+        pointSize: ScreenTools.defaultFontPointSize
+        Layout.preferredHeight: root.compactPlanning ? ScreenTools.defaultFontPixelHeight * 1.9 : implicitHeight
         text: qsTr("Open")
         iconSource: "/qmlimages/Plan.svg"
         enabled: !_planMasterController.syncInProgress
@@ -117,27 +123,31 @@ RowLayout {
     }
 
     QGCButton {
-        objectName: "planToolbar_saveButton"
+        objectName: root.compactPlanning ? "" : "planToolbar_saveButton"
+        visible: !root.compactPlanning
         text: qsTr("Save")
         iconSource: "/res/SaveToDisk.svg"
-        enabled: !_syncInProgress && _hasPlanItems
+        enabled: !_syncInProgress && root._canSave
         primary: _saveDirty
         onClicked: { toolbarButtonClicked(); _saveButtonClicked() }
     }
 
     QGCButton {
         id: uploadButton
-        objectName: "planToolbar_uploadButton"
+        objectName: root.compactPlanning ? "" : "planToolbar_uploadButton"
         text: qsTr("Upload")
         iconSource: "/res/UploadToVehicle.svg"
         enabled: !_syncInProgress && _hasPlanItems && !_controllerOffline
-        visible: !_syncInProgress
+        visible: !root.compactPlanning && !_syncInProgress
         primary: _uploadDirty && !_controllerOffline
         onClicked: { toolbarButtonClicked(); _uploadClicked() }
     }
 
     QGCButton {
         objectName: "planToolbar_clearButton"
+        small: root.compactPlanning
+        pointSize: ScreenTools.defaultFontPointSize
+        Layout.preferredHeight: root.compactPlanning ? ScreenTools.defaultFontPixelHeight * 1.9 : implicitHeight
         text: qsTr("Clear")
         iconSource: "/res/TrashCan.svg"
         enabled: !_syncInProgress
@@ -146,6 +156,8 @@ RowLayout {
 
     QGCButton {
         objectName: "planToolbar_hamburgerButton"
+        small: root.compactPlanning
+        Layout.preferredHeight: root.compactPlanning ? ScreenTools.defaultFontPixelHeight * 1.9 : implicitHeight
         iconSource: "qrc:/qmlimages/Hamburger.svg"
 
         onClicked: {
@@ -180,11 +192,32 @@ RowLayout {
                         objectName: "planToolbar_saveAsButton"
                         Layout.fillWidth: true
                         text: qsTr("Save as...")
-                        enabled: !_syncInProgress && _hasPlanItems
+                        enabled: !_syncInProgress && root._canSave
 
                         onClicked: {
                             dropPanel.close()
                             _planMasterController.saveToSelectedFile()
+                        }
+                    }
+
+                    QGCButton {
+                        objectName: "planToolbar_importKmlButton"
+                        Layout.fillWidth: true
+                        text: qsTr("Import KML Route...")
+                        enabled: !_syncInProgress
+
+                        onClicked: {
+                            dropPanel.close()
+                            if (_planMasterController.dirtyForSave || _planMasterController.dirtyForUpload) {
+                                const msg = _planMasterController.dirtyForSave
+                                    ? qsTr("You have unsaved changes. Loading a new Plan will lose these changes. Are you sure?")
+                                    : qsTr("You have unsent changes. Loading a new Plan will lose these changes. Are you sure?")
+                                QGroundControl.showMessageDialog(root, qsTr("Import KML Route"), msg,
+                                                                 Dialog.Yes | Dialog.Cancel,
+                                                                 function() { _planMasterController.importKmlFromSelectedFile() })
+                            } else {
+                                _planMasterController.importKmlFromSelectedFile()
+                            }
                         }
                     }
 

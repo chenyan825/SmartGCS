@@ -18,7 +18,9 @@ ApplicationWindow {
     id:         mainWindow
     visible:    true
     // The special casing for android prevents white bars from showing up on the edges of the screen with newer android versions
-    flags:      Qt.Window | (ScreenTools.isAndroid ? Qt.ExpandedClientAreaHint | Qt.NoTitleBarBackgroundHint : 0)
+    flags:      ScreenTools.isAndroid
+                ? (Qt.Window | Qt.ExpandedClientAreaHint | Qt.NoTitleBarBackgroundHint)
+                : (Qt.Window | Qt.WindowTitleHint | Qt.WindowSystemMenuHint | Qt.WindowMinMaxButtonsHint | Qt.WindowCloseButtonHint)
 
     // Qt 6.9+ auto-sets ApplicationWindow padding to the display safe-area insets on mobile,
     // which insets our full-bleed content and leaves a blank strip along the screen edge.
@@ -65,6 +67,8 @@ ApplicationWindow {
     }
 
     readonly property real      _topBottomMargins:          ScreenTools.defaultFontPixelHeight * 0.5
+    readonly property real      flyNavigationWidth:         navigationRail.visible ? navigationRail.width : 0
+    readonly property real      flyRightOverlayInset:       aiEdgeToggle.visible ? aiEdgeToggle.width : 0
 
     //-------------------------------------------------------------------------
     //-- Global Scope Variables
@@ -348,6 +352,7 @@ ApplicationWindow {
         anchors.bottom:         parent.bottom
         anchors.left:           parent.left
         anchors.right:          aiSideDock.left
+        clip:                   true
         enabled:                !toolDrawer.visible
     }
 
@@ -358,8 +363,125 @@ ApplicationWindow {
         anchors.bottom: parent.bottom
         anchors.left:   parent.left
         anchors.right:  aiSideDock.left
+        clip:           true
         visible:        false
         enabled:        !toolDrawer.visible
+    }
+
+    // Keep the existing QGC views and their vehicle-operation safeguards behind the navigation rail.
+    Item {
+        id: navigationRail
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        width: visible ? ScreenTools.defaultFontPixelWidth * 10 : 0
+        visible: !ScreenTools.isMobile && !QGroundControl.videoManager.fullScreen
+        z: QGroundControl.zOrderWidgets + 1
+
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            anchors.leftMargin: ScreenTools.defaultFontPixelWidth
+            anchors.rightMargin: ScreenTools.defaultFontPixelWidth * 0.5
+            height: Math.min(parent.height - ScreenTools.defaultFontPixelHeight * 2,
+                             navigationItems.implicitHeight + ScreenTools.defaultFontPixelHeight * 0.7)
+            radius: ScreenTools.cardBorderRadius
+            color: qgcPal.windowTransparent
+            border.color: qgcPal.borderSubtle
+
+            DeadMouseArea { anchors.fill: parent }
+
+            Flickable {
+                anchors.fill: parent
+                anchors.margins: ScreenTools.defaultFontPixelWidth * 0.45
+                contentHeight: navigationItems.implicitHeight
+                contentWidth: width
+                boundsBehavior: Flickable.StopAtBounds
+                flickableDirection: Flickable.VerticalFlick
+                clip: true
+
+                Column {
+                    id: navigationItems
+                    width: parent.width
+                    spacing: ScreenTools.defaultFontPixelHeight * 0.2
+
+                    Repeater {
+                        model: [
+                            { label: qsTranslate("SelectViewDropdown", "Fly"), icon: "/res/FlyingPaperPlane.svg", page: "fly" },
+                            { label: qsTranslate("SelectViewDropdown", "Plan"), icon: "/qmlimages/Plan.svg", page: "plan" },
+                            { label: qsTranslate("SelectViewDropdown", "Analyze"), icon: "/qmlimages/Analyze.svg", page: "analyze" },
+                            { label: qsTranslate("SelectViewDropdown", "Configure"), icon: "/res/GearWithPaperPlane.svg", page: "configure" },
+                            { label: qsTranslate("SelectViewDropdown", "Settings"), icon: "/qmlimages/Gears.svg", page: "settings" }
+                        ]
+
+                        delegate: Button {
+                            id: navigationButton
+                            required property var modelData
+                            readonly property bool selected: modelData.page === "fly" ? flyView.visible && !toolDrawer.visible
+                                : modelData.page === "plan" ? planView.visible && !toolDrawer.visible
+                                : toolDrawer.visible && (modelData.page === "analyze" ? toolDrawer.toolSource.toString().indexOf("AnalyzeView") !== -1
+                                    : modelData.page === "configure" ? toolDrawer.toolSource.toString().indexOf("VehicleConfigView") !== -1
+                                    : toolDrawer.toolSource.toString().indexOf("AppSettings") !== -1)
+                            objectName: "smartNavigation_" + modelData.page
+                            width: parent.width
+                            height: ScreenTools.defaultFontPixelHeight * 3.1
+                            text: modelData.label
+                            hoverEnabled: true
+                            padding: 0
+                            ToolTip.visible: hovered && navigationLabel.truncated
+                            ToolTip.text: text
+                            ToolTip.delay: 600
+
+                            background: Rectangle {
+                                radius: ScreenTools.defaultBorderRadius
+                                color: navigationButton.selected || navigationButton.hovered || navigationButton.down ? qgcPal.accentSubtle : "transparent"
+                                border.color: navigationButton.selected || navigationButton.activeFocus ? qgcPal.accent : "transparent"
+                                Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast } }
+                            }
+
+                            contentItem: Item {
+                                Column {
+                                    anchors.centerIn: parent
+                                    width: parent.width - ScreenTools.defaultFontPixelWidth * 0.5
+                                    spacing: ScreenTools.defaultFontPixelHeight * 0.2
+                                    QGCColoredImage {
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        width: ScreenTools.defaultFontPixelHeight * 1.3
+                                        height: width
+                                        source: modelData.icon
+                                        color: navigationButton.selected ? qgcPal.accent : qgcPal.textPrimary
+                                    }
+                                    QGCLabel {
+                                        id: navigationLabel
+                                        anchors.horizontalCenter: parent.horizontalCenter
+                                        width: parent.width
+                                        text: navigationButton.text
+                                        color: navigationButton.selected ? qgcPal.accent : qgcPal.textPrimary
+                                        font.pointSize: ScreenTools.defaultFontPointSize
+                                        horizontalAlignment: Text.AlignHCenter
+                                        elide: Text.ElideRight
+                                        font.bold: navigationButton.selected
+                                    }
+                                }
+                            }
+
+                            onClicked: {
+                                if (!mainWindow.allowViewSwitch()) return
+                                mainWindow.closeIndicatorDrawer()
+                                switch (modelData.page) {
+                                case "fly": mainWindow.showFlyView(); break
+                                case "plan": mainWindow.showPlanView(); break
+                                case "analyze": mainWindow.showAnalyzeTool(); break
+                                case "configure": mainWindow.showVehicleConfig(); break
+                                case "settings": mainWindow.showSettingsTool(); break
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     // VS Code / Antigravity style docked right AI sidebar with safe resize sash
@@ -370,7 +492,8 @@ ApplicationWindow {
         readonly property int _pending: _ai ? _ai.pendingCount : 0
         readonly property bool _busy: _ai ? _ai.busy : false
         readonly property real _minWidth: Math.min(280, Math.max(0, mainWindow.width - 80))
-        readonly property real _maxWidth: Math.max(_minWidth, Math.round(mainWindow.width * 0.72))
+        readonly property real _maxWidth: Math.max(_minWidth, Math.min(Math.round(mainWindow.width * 0.72),
+            mainWindow.width - Math.max(340, ScreenTools.defaultFontPixelWidth * 48)))
         property real desiredWidth: 400
         property bool resizing: false
         visible: _ai !== null
@@ -412,17 +535,18 @@ ApplicationWindow {
             anchors.bottom: parent.bottom
             width: 2
             visible: aiSideDock._open && (resizeSash.containsMouse || aiSideDock.resizing)
-            color: resizeSash.pressed ? "#06B6D4" : "#3B82F6"
+            color: resizeSash.pressed ? qgcPal.brandAccent : qgcPal.accent
             z: 16
         }
 
         MouseArea {
             id: resizeSash
             anchors.left: parent.left
-            anchors.leftMargin: -4
+            anchors.leftMargin: 0
             anchors.top: parent.top
             anchors.bottom: parent.bottom
-            width: 10
+            objectName: "smartAiResizeSash"
+            width: ScreenTools.defaultFontPixelWidth
             visible: aiSideDock._open
             hoverEnabled: true
             preventStealing: true
@@ -450,14 +574,14 @@ ApplicationWindow {
         y: Math.max(ScreenTools.toolbarHeight + 16,
                     Math.min(parent.height - height - 16,
                              Math.round(parent.height * yRatio - height / 2)))
-        width: 24
-        height: 76
-        radius: 6
+        objectName: "smartAiEdgeToggle"
+        width: ScreenTools.defaultFontPixelHeight * 1.25
+        height: ScreenTools.defaultFontPixelHeight * 3.2
+        radius: ScreenTools.defaultBorderRadius
         z: 125
-        color: edgeMouse.pressed ? "#F21E3A5F"
-               : (edgeMouse.containsMouse ? "#F21E293B" : "#DD141A24")
-        border.color: aiSideDock._pending > 0 ? "#F59E0B"
-                      : (edgeMouse.containsMouse ? "#3B82F6" : "#334155")
+        color: edgeMouse.pressed || edgeMouse.containsMouse ? qgcPal.accentSubtle : qgcPal.windowTransparent
+        border.color: aiSideDock._pending > 0 ? qgcPal.warningText
+                      : (edgeMouse.containsMouse ? qgcPal.accent : qgcPal.borderSubtle)
         border.width: 1
 
         Rectangle {
@@ -478,23 +602,22 @@ ApplicationWindow {
                 width: 6
                 height: 6
                 radius: 3
-                color: aiSideDock._pending > 0 ? "#F59E0B"
-                       : (aiSideDock._busy ? "#22C55E" : "#3B82F6")
+                color: aiSideDock._pending > 0 ? qgcPal.warningText
+                       : qgcPal.accent
             }
 
-            Text {
+            QGCLabel {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: aiSideDock._pending > 0 ? "!" : "AI"
-                color: "#CBD5E1"
-                font.pixelSize: 9
+                color: qgcPal.textPrimary
+                font.pointSize: ScreenTools.smallFontPointSize
                 font.bold: true
             }
 
-            Text {
+            QGCLabel {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: "‹"
-                color: edgeMouse.containsMouse ? "#60A5FA" : "#E5E9F0"
-                font.pixelSize: 15
+                color: edgeMouse.containsMouse ? qgcPal.accent : qgcPal.textSecondary
                 font.bold: true
             }
         }
@@ -604,15 +727,15 @@ ApplicationWindow {
         }
     }
 
-    Rectangle {
+    Item {
         id:             toolDrawer
         objectName:     "mainView_toolDrawer"
         anchors.top:    parent.top
         anchors.bottom: parent.bottom
         anchors.left:   parent.left
         anchors.right:  aiSideDock.left
+        clip:           true
         visible:        false
-        color:          qgcPal.window
 
         property var backIcon
         property string toolTitle
@@ -625,50 +748,87 @@ ApplicationWindow {
             }
         }
 
+        // Soft backdrop behind the floating left navigation rail and rounded drawer card
+        Rectangle {
+            anchors.fill: parent
+            color: Qt.rgba(0.025, 0.04, 0.075, 0.68)
+        }
+
         // This need to block click event leakage to underlying map.
         DeadMouseArea {
             anchors.fill: parent
         }
 
         Rectangle {
-            id:             toolDrawerToolbar
-            anchors.left:   parent.left
-            anchors.right:  parent.right
-            anchors.top:    parent.top
-            height:         ScreenTools.toolbarHeight
-            color:          qgcPal.toolbarBackground
+            id:                 toolDrawerCard
+            anchors.left:       parent.left
+            anchors.leftMargin: navigationRail.width + ScreenTools.defaultFontPixelWidth * 0.5
+            anchors.right:      parent.right
+            anchors.rightMargin: ScreenTools.defaultFontPixelWidth
+            anchors.top:        parent.top
+            anchors.topMargin:  ScreenTools.defaultFontPixelHeight * 0.75
+            anchors.bottom:     parent.bottom
+            anchors.bottomMargin: ScreenTools.defaultFontPixelHeight * 0.75
+            radius:             ScreenTools.panelBorderRadius
+            color:              qgcPal.window
+            border.width:       1
+            border.color:       qgcPal.borderSubtle
 
-            RowLayout {
-                id:                 toolDrawerToolbarLayout
-                anchors.leftMargin: ScreenTools.defaultFontPixelWidth
-                anchors.left:       parent.left
-                anchors.top:        parent.top
-                anchors.bottom:     parent.bottom
-                spacing:            ScreenTools.defaultFontPixelWidth
+            Item {
+                id:             toolDrawerToolbar
+                anchors.left:   parent.left
+                anchors.right:  parent.right
+                anchors.top:    parent.top
+                height:         ScreenTools.toolbarHeight
 
-                QGCToolBarButton {
-                    id: qgcButton
-                    objectName: "toolbar_qgcLogo"
-                    height: parent.height
-                    icon.source: "/res/AppLogo"
-                    logo: true
-                    onClicked: mainWindow.showToolSelectDialog()
+                RowLayout {
+                    id:                 toolDrawerToolbarLayout
+                    anchors.leftMargin: ScreenTools.defaultFontPixelWidth * 1.25
+                    anchors.left:       parent.left
+                    anchors.top:        parent.top
+                    anchors.bottom:     parent.bottom
+                    spacing:            ScreenTools.defaultFontPixelWidth
+
+                    QGCToolBarButton {
+                        id: qgcButton
+                        objectName: "toolbar_qgcLogo"
+                        height: parent.height
+                        icon.source: "/res/AppLogo"
+                        logo: true
+                        onClicked: mainWindow.showToolSelectDialog()
+                    }
+
+                    QGCLabel {
+                        id:             toolbarDrawerText
+                        text:           toolDrawer.toolTitle
+                        font.pointSize: ScreenTools.largeFontPointSize
+                        font.bold:      true
+                    }
                 }
 
-                QGCLabel {
-                    id:             toolbarDrawerText
-                    text:           toolDrawer.toolTitle
-                    font.pointSize: ScreenTools.largeFontPointSize
+                Rectangle {
+                    anchors.left:        parent.left
+                    anchors.right:       parent.right
+                    anchors.bottom:      parent.bottom
+                    anchors.leftMargin:  ScreenTools.defaultFontPixelWidth
+                    anchors.rightMargin: ScreenTools.defaultFontPixelWidth
+                    height:              1
+                    color:               qgcPal.borderSubtle
                 }
             }
-        }
 
-        Loader {
-            id:             toolDrawerLoader
-            anchors.left:   parent.left
-            anchors.right:  parent.right
-            anchors.top:    toolDrawerToolbar.bottom
-            anchors.bottom: parent.bottom
+            Loader {
+                id:                   toolDrawerLoader
+                anchors.left:         parent.left
+                anchors.right:        parent.right
+                anchors.top:          toolDrawerToolbar.bottom
+                anchors.bottom:       parent.bottom
+                anchors.leftMargin:   ScreenTools.defaultFontPixelWidth * 0.6
+                anchors.rightMargin:  ScreenTools.defaultFontPixelWidth * 0.6
+                anchors.topMargin:    ScreenTools.defaultFontPixelHeight * 0.35
+                anchors.bottomMargin: ScreenTools.defaultFontPixelHeight * 0.6
+                clip:                 true
+            }
         }
     }
 

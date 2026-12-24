@@ -25,7 +25,7 @@
   <a href="#features">Features</a> ·
   <a href="#quick-start">Quick Start</a> ·
   <a href="custom/docs/MCP接入说明.md">MCP Guide (中文)</a> ·
-  <a href="https://github.com/gz82570636/SmartGCS/releases">Downloads &amp; Releases</a> ·
+  <a href="https://github.com/chenyan825/SmartGCS/releases">Downloads &amp; Releases</a> ·
   <a href="#acknowledgments">Thanks to QGC</a>
 </p>
 
@@ -42,6 +42,16 @@ Built on [QGroundControl (QGC)](https://github.com/mavlink/qgroundcontrol), Smar
 AI interaction is provided by the external AI client you connect. SmartGCS supplies ground station data and tools; available parameters and capabilities depend on the connected flight controller, firmware, and parameter metadata.
 
 > Thank you to the QGroundControl team and every contributor. SmartGCS builds its core ground station capabilities on QGC's open-source work. Custom branding and AI extensions are primarily located in [`custom/`](custom/).
+
+## Screenshots
+
+| Fly View & Built-in AI Assistant (with Voice Input) | Plan View (KML Import / Draggable Panel / Map Switcher) |
+| :---: | :---: |
+| ![SmartGCS Fly View & AI Assistant](custom/docs/images/flyview-ai.png) | ![SmartGCS Plan View](custom/docs/images/planview.png) |
+
+| Analyze Tools (Cohesive Rounded UI) | Application Settings (Chinese Localization) |
+| :---: | :---: |
+| ![SmartGCS Analyze Tools](custom/docs/images/analyze.png) | ![SmartGCS Settings](custom/docs/images/settings.png) |
 
 ## Features
 
@@ -89,7 +99,7 @@ A troubleshooting session can follow this workflow:
 
 ### 1. Start the ground station
 
-Check [Releases](https://github.com/gz82570636/SmartGCS/releases) for published packages. To build from source, see [Windows Build](#windows-build).
+Check [Releases](https://github.com/chenyan825/SmartGCS/releases) for the Windows 11 installer (`SmartGCS-Setup-v1.0.0-win64.exe`). To build from source, see [Windows Build](#windows-build).
 
 Run `SmartGCS.exe`, connect a flight controller or simulator, and open **Settings → AI MCP** to check the service status, listening address, and operating policy.
 
@@ -157,7 +167,7 @@ SmartGCS has been built on Windows using **MSVC 2022 + Qt 6.10.3** with the cust
 ### Clone and build
 
 ```powershell
-git clone https://github.com/gz82570636/SmartGCS.git
+git clone https://github.com/chenyan825/SmartGCS.git
 cd SmartGCS
 
 # Install the locked code-generation dependencies
@@ -196,7 +206,7 @@ The build script also creates a **`build/SmartGCS.lnk` launcher** and checks eve
 
 ## Contributing
 
-Report problems and suggest improvements through [Issues](https://github.com/gz82570636/SmartGCS/issues), or submit a Pull Request. Include your operating system, application version, steps to reproduce, and relevant logs. Screenshots help with UI issues.
+Report problems and suggest improvements through [Issues](https://github.com/chenyan825/SmartGCS/issues), or submit a Pull Request. Include your operating system, application version, steps to reproduce, and relevant logs. Screenshots help with UI issues.
 
 Before contributing, read [AGENTS.md](AGENTS.md), the [coding style guide](CODING_STYLE.md), and the [contributing guide](.github/CONTRIBUTING.md). Build, test, and lint commands are documented in [tools/README.md](tools/README.md).
 
@@ -221,4 +231,4 @@ SmartGCS additions use the repository's [Apache 2.0 license](LICENSE). Upstream 
 
 ## Star History
 
-[![Star History Chart](https://star-history.dera.page/svg?repos=gz82570636/SmartGCS&type=date&legend=top-left)](https://star-history.dera.page/#gz82570636/SmartGCS&type=date&legend=top-left)
+[![Star History Chart](https://star-history.dera.page/svg?repos=chenyan825/SmartGCS&type=date&legend=top-left)](https://star-history.dera.page/#chenyan825/SmartGCS&type=date&legend=top-left)

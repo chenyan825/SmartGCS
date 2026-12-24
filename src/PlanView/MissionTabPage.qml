@@ -71,6 +71,18 @@ ColumnLayout {
         }
     }
 
+    RowLayout {
+        visible: root.width >= ScreenTools.defaultFontPixelWidth * 31 && !ScreenTools.isMobile && listInspector.listVisible
+        Layout.fillWidth: true
+        Layout.leftMargin: ScreenTools.defaultFontPixelWidth * 0.65
+        Layout.rightMargin: ScreenTools.defaultFontPixelWidth * 0.65
+        spacing: ScreenTools.defaultFontPixelWidth * 0.5
+        QGCLabel { Layout.fillWidth: true; text: qsTr("Waypoint"); color: qgcPal.textSecondary; font.pointSize: ScreenTools.smallFontPointSize; elide: Text.ElideRight }
+        QGCLabel { Layout.preferredWidth: ScreenTools.defaultFontPixelWidth * 4.2; text: qsTr("Bearing"); color: qgcPal.textSecondary; horizontalAlignment: Text.AlignRight; font.pointSize: ScreenTools.smallFontPointSize; elide: Text.ElideRight }
+        QGCLabel { Layout.preferredWidth: ScreenTools.defaultFontPixelWidth * 5.8; text: qsTr("Distance"); color: qgcPal.textSecondary; horizontalAlignment: Text.AlignRight; font.pointSize: ScreenTools.smallFontPointSize; elide: Text.ElideRight }
+        QGCLabel { Layout.preferredWidth: ScreenTools.defaultFontPixelWidth * 5.8; text: qsTr("Altitude"); color: qgcPal.textSecondary; horizontalAlignment: Text.AlignRight; font.pointSize: ScreenTools.smallFontPointSize; elide: Text.ElideRight }
+    }
+
     PlanListInspector {
         id: listInspector
 
@@ -78,6 +90,8 @@ ColumnLayout {
         Layout.fillWidth:   true
         Layout.fillHeight:  true
         hasSelection:       root._hasSelection
+        layoutModeOverride: !ScreenTools.isMobile && root.width >= ScreenTools.defaultFontPixelWidth * 31 && height >= ScreenTools.defaultFontPixelHeight * 24 ? "split" : ""
+        preferredListFraction: !ScreenTools.isMobile ? 0.5 : 0.4
         listComponent:      missionListComponent
         inspectorComponent: missionInspectorComponent
     }

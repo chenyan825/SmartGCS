@@ -27,9 +27,10 @@ Rectangle {
     readonly property color _bgHover: qgcPal.accentSubtle
     readonly property color _border: qgcPal.borderSubtle
     readonly property color _accent: qgcPal.accent
-    readonly property color _aiAccent: qgcPal.brandAccent
-    readonly property color _amber: qgcPal.warningText
-    readonly property color _red: qgcPal.errorText
+    readonly property color _aiAccent: "#8B5CF6"
+    readonly property color _green: "#10B981"
+    readonly property color _amber: "#F59E0B"
+    readonly property color _red: "#EF4444"
     readonly property color _textPrimary: qgcPal.textPrimary
     readonly property color _textMuted: qgcPal.textSecondary
 
@@ -92,8 +93,8 @@ Rectangle {
             width: sw.width
             height: sw.height
             radius: height / 2
-            color: sw.checked ? root._accent : qgcPal.borderSubtle
-            border.color: sw.activeFocus ? root._accent : color
+            color: sw.checked ? root._green : qgcPal.borderSubtle
+            border.color: sw.activeFocus ? root._green : color
             border.width: 1
             Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast } }
 
@@ -131,8 +132,8 @@ Rectangle {
         Keys.onSpacePressed: root._commit(undefined, pc.modeKey, undefined)
         Keys.onReturnPressed: root._commit(undefined, pc.modeKey, undefined)
         Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast } }
-        color: selected ? qgcPal.accentSubtle : (pcMouse.containsMouse ? root._bgHover : root._bgInset)
-        border.color: selected ? root._accent : root._border
+        color: selected ? Qt.rgba(pc.badgeColor.r, pc.badgeColor.g, pc.badgeColor.b, 0.14) : (pcMouse.containsMouse ? root._bgHover : root._bgInset)
+        border.color: selected ? pc.badgeColor : root._border
         border.width: selected ? 2 : 1
 
         RowLayout {
@@ -148,7 +149,7 @@ Rectangle {
                 Layout.preferredHeight: ScreenTools.defaultFontPixelHeight
                 radius: height / 2
                 color: "transparent"
-                border.color: pc.selected ? root._accent : root._textMuted
+                border.color: pc.selected ? pc.badgeColor : root._textMuted
                 border.width: 2
                 Rectangle {
                     anchors.centerIn: parent
@@ -156,7 +157,7 @@ Rectangle {
                     height: 8
                     radius: height / 2
                     visible: pc.selected
-                    color: root._accent
+                    color: pc.badgeColor
                 }
             }
 
@@ -184,7 +185,7 @@ Rectangle {
                             id: pcBadgeLbl
                             anchors.centerIn: parent
                             text: pc.badge
-                            color: root._textPrimary
+                            color: pc.badgeColor
                             font.pixelSize: 10
                             font.bold: true
                         }
@@ -253,8 +254,8 @@ Rectangle {
                             Layout.preferredWidth: ScreenTools.defaultFontPixelHeight * 2.25
                             Layout.preferredHeight: ScreenTools.defaultFontPixelHeight * 2.25
                             radius: ScreenTools.cardBorderRadius
-                            color: root._running ? root._aiAccent : root._bgInset
-                            border.color: root._running ? root._aiAccent : root._border
+                            color: root._running ? root._green : root._bgInset
+                            border.color: root._running ? root._green : root._border
                             border.width: 1
                             Text {
                                 anchors.centerIn: parent
@@ -301,7 +302,7 @@ Rectangle {
                             Rectangle {
                                 radius: ScreenTools.panelBorderRadius
                                 color: root._bgInset
-                                border.color: root._running ? root._aiAccent : root._border
+                                border.color: root._running ? root._green : root._border
                                 border.width: 1
                                 implicitWidth: stRow.implicitWidth + 18
                                 implicitHeight: 26
@@ -313,7 +314,7 @@ Rectangle {
                                         Layout.preferredWidth: ScreenTools.defaultFontPixelWidth
                                         Layout.preferredHeight: ScreenTools.defaultFontPixelWidth
                                         radius: height / 2
-                                        color: root._running ? root._aiAccent : root._textMuted
+                                        color: root._running ? root._green : root._textMuted
                                     }
                                     Text {
                                         text: root._running ? qsTr("运行中") : qsTr("已停止")
@@ -590,7 +591,7 @@ Rectangle {
                             modeKey: "readonly"
                             title: qsTr("只读观测模式")
                             badge: qsTr("最安全")
-                            badgeColor: root._border
+                            badgeColor: root._green
                             desc: qsTr("仅允许 AI 读取实时遥测、告警、任务与全部参数，并在界面弹出诊断建议，禁止一切改参与飞行控制。")
                         }
 
@@ -598,7 +599,7 @@ Rectangle {
                             modeKey: "confirm_write"
                             title: qsTr("安全确认模式")
                             badge: qsTr("推荐")
-                            badgeColor: root._accent
+                            badgeColor: root._aiAccent
                             desc: qsTr("AI 发起改参、切换模式、解锁或飞行指令时，需飞手在主界面点击「同意执行」，结果将实时回传给 AI。")
                         }
 
@@ -606,7 +607,7 @@ Rectangle {
                             modeKey: "auto"
                             title: qsTr("自动执行模式")
                             badge: qsTr("带范围校验")
-                            badgeColor: root._border
+                            badgeColor: root._amber
                             desc: qsTr("通过范围与枚举校验后直接执行 AI 的改参与控制指令，无需弹窗确认，适用于仿真与台架调试。")
                         }
 
@@ -614,7 +615,7 @@ Rectangle {
                             modeKey: "unrestricted"
                             title: qsTr("完全免确认模式")
                             badge: qsTr("高风险 · 全权直通")
-                            badgeColor: root._border
+                            badgeColor: root._red
                             desc: qsTr("完全不需要人工确认，AI 可直接修改任意参数（含跳过范围软限制）及执行解锁、起飞、切模式等所有风险操作。")
                         }
                     }

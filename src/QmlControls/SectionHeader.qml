@@ -43,7 +43,7 @@ CheckBox {
                 width:                  parent.height / 2
                 height:                 width
                 source:                 "/qmlimages/arrow-down.png"
-                color:                  qgcPal.textPrimary
+                color:                  qgcPal.textSecondary
                 visible:                !control.checked
             }
         }
@@ -51,7 +51,7 @@ CheckBox {
         Rectangle {
             Layout.fillWidth:   true
             height:             1
-            color:              qgcPal.textPrimary
+            color:              qgcPal.borderSubtle
         }
     }
 

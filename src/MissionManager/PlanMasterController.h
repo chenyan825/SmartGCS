@@ -176,6 +176,7 @@ private:
     void _clearElementDirtyStates();
     void _clearCurrentPlanFile();
     bool _loadPlanJson(const QByteArray& bytes, QString& errorString);
+    bool _loadPlanJsonObject(QJsonObject& json, QString& errorString);
 
 #ifdef QGC_UNITTEST_BUILD
     // Used by unit tests to set dirty flags for initial state

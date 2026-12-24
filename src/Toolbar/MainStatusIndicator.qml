@@ -8,6 +8,7 @@ RowLayout {
     id:         control
     spacing:    ScreenTools.defaultFontPixelWidth
 
+    property bool   compactChrome: false
     property var    _activeVehicle:     QGroundControl.multiVehicleManager.activeVehicle
     property var    _guidedController:  globals.guidedControllerFlyView
     property bool   _armed:             _activeVehicle ? _activeVehicle.armed : false
@@ -111,6 +112,15 @@ RowLayout {
 
     on_ActiveVehicleChanged: _flownSinceArming = false
 
+    Rectangle {
+        visible:                control.compactChrome
+        Layout.preferredWidth:  ScreenTools.defaultFontPixelHeight * 0.28
+        Layout.preferredHeight: width
+        Layout.alignment:       Qt.AlignVCenter
+        radius: width / 2
+        color: _activeVehicle ? _mainStatusBGColor : qgcPal.textSecondary
+    }
+
     QGCLabel {
         id:                     mainStatusLabel
         objectName:             "mainStatusText"
@@ -119,10 +129,12 @@ RowLayout {
         leftPadding:            ScreenTools.defaultFontPixelWidth / 2
         rightPadding:           ScreenTools.defaultFontPixelWidth / 2
         horizontalAlignment:    Text.AlignRight
-        verticalAlignment:      Text.AlignVCenter
+        verticalAlignment:      control.compactChrome && badgeRow.width > 0 ? Text.AlignBottom : Text.AlignVCenter
+        bottomPadding:          control.compactChrome && badgeRow.width > 0 ? 2 : 0
         text:                   mainStatusText()
         color:                  qgcPal.textPrimary
-        font.pointSize:         ScreenTools.largeFontPointSize
+        font.pointSize:         control.compactChrome ? ScreenTools.defaultFontPointSize : ScreenTools.largeFontPointSize
+        font.bold:              control.compactChrome
 
         property string _commLostText:      qsTr("Comms Lost")
         property string _readyToFlyText:    qsTr("Ready")

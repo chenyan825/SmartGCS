@@ -8,6 +8,7 @@
 #include "AppSettings.h"
 #include "GeoFenceManager.h"
 #include "JsonParsing.h"
+#include "KmlMissionConverter.h"
 #include "KMLPlanDomDocument.h"
 #include "MissionManager.h"
 #include "MultiVehicleManager.h"
@@ -69,6 +70,12 @@ void PlanMasterController::_commonInit(void)
         if (_userSetHomePosition && initialPlanLoadPending()) {
             _loadSequence = SyncSequence::Idle;
         }
+        if (isEmpty() && !_currentPlanFile.isEmpty()) {
+            _setDirtyForSave(true);
+        }
+    });
+    connect(&_missionController, &MissionController::plannedHomeHeadingEdited, this, [this]() {
+        _setDirtyForSave(true);
     });
     connect(&_missionController, &MissionController::plannedHomePositionChanged, this, [this]() {
         if (!_flyView && _loadSequence > SyncSequence::Mission && _loadSequence <= SyncSequence::RallyPoints) {
@@ -409,13 +416,39 @@ void PlanMasterController::loadFromFile(const QString& filename)
         return;
     }
 
+    const QString suffix = fileInfo.suffix().toLower();
+    const bool isWaypointsText = (suffix == QString::fromLatin1(AppSettings::waypointsFileExtension) || suffix == QStringLiteral("txt"));
+    bool isKml = (suffix == kmlFileExtension().toLower());
+    const QByteArray fileBytes = file.readAll();
+    if (isWaypointsText && !isKml) {
+        // Also support KML content saved with a .txt extension
+        const QByteArray head = fileBytes.left(512).toLower();
+        if (head.contains("<kml")) {
+            isKml = true;
+        } else {
+            file.seek(0);
+        }
+    }
+
     bool success = false;
     {
         const QScopedValueRollback<bool> loadingFromFile(_loadingFromFile, true);
-        if (fileInfo.suffix() == AppSettings::waypointsFileExtension || fileInfo.suffix() == QStringLiteral("txt")) {
+        if (isKml) {
+            const double defaultAltitude = SettingsManager::instance()->appSettings()->defaultMissionItemAltitude()->rawValue().toDouble();
+            QJsonDocument kmlPlanDoc;
+            if (KmlMissionConverter::readPlanFromBytes(fileBytes,
+                                                       _controllerVehicle->firmwareType(),
+                                                       _controllerVehicle->vehicleType(),
+                                                       defaultAltitude,
+                                                       kmlPlanDoc,
+                                                       errorString)) {
+                QJsonObject jsonObj = kmlPlanDoc.object();
+                success = _loadPlanJsonObject(jsonObj, errorString);
+            }
+        } else if (isWaypointsText) {
             success = _missionController.loadTextFile(file, errorString);
         } else {
-            success = _loadPlanJson(file.readAll(), errorString);
+            success = _loadPlanJson(fileBytes, errorString);
         }
     }
     _updateFirmwareVehicleTypeTracking();
@@ -428,9 +461,15 @@ void PlanMasterController::loadFromFile(const QString& filename)
         if (initialPlanLoadPending()) {
             _loadSequence = SyncSequence::Idle;
         }
-        _currentPlanFile = QString::asprintf("%s/%s.%s", fileInfo.path().toLocal8Bit().data(), fileInfo.completeBaseName().toLocal8Bit().data(), AppSettings::planFileExtension);
-        emit currentPlanFileChanged();
-        _setDirtyStates(_missionController.homePositionChangedOnFileLoad() && !isEmpty(), true /* dirtyForUpload */);
+        if (isKml) {
+            // Do not associate an imported .kml with _currentPlanFile so Save never overwrites it with JSON.
+            _clearCurrentPlanFile();
+            _setDirtyStates(true /* dirtyForSave */, true /* dirtyForUpload */);
+        } else {
+            _currentPlanFile = QString::asprintf("%s/%s.%s", fileInfo.path().toLocal8Bit().data(), fileInfo.completeBaseName().toLocal8Bit().data(), AppSettings::planFileExtension);
+            emit currentPlanFileChanged();
+            _setDirtyStates(_missionController.homePositionChangedOnFileLoad() && !isEmpty(), true /* dirtyForUpload */);
+        }
     } else {
         _clearCurrentPlanFile();
     }
@@ -444,6 +483,11 @@ bool PlanMasterController::_loadPlanJson(const QByteArray& bytes, QString& error
     }
 
     QJsonObject json = jsonDoc.object();
+    return _loadPlanJsonObject(json, errorString);
+}
+
+bool PlanMasterController::_loadPlanJsonObject(QJsonObject& json, QString& errorString)
+{
     //-- Allow plugins to pre process the load
     QGCCorePlugin::instance()->preLoadFromJson(this, json);
 
@@ -550,21 +594,16 @@ void PlanMasterController::saveToKml(const QString& filename)
         return;
     }
 
-    QString kmlFilename = filename;
-    if (!QFileInfo(filename).fileName().contains(".")) {
-        kmlFilename += QString(".%1").arg(kmlFileExtension());
-    }
+    const QString extension = QLatin1Char('.') + kmlFileExtension();
+    const QString kmlFilename = filename.endsWith(extension, Qt::CaseInsensitive) ? filename : filename + extension;
 
-    QFile file(kmlFilename);
+    QObject owner;
+    QList<MissionItem*> items;
+    _missionController.exportMissionItems(items, &owner);
 
-    if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
-        QGC::showAppMessage(tr("KML save error %1 : %2").arg(filename).arg(file.errorString()));
-    } else {
-        KMLPlanDomDocument planKML;
-        _missionController.addMissionToKML(planKML);
-        QTextStream stream(&file);
-        stream << planKML.toString();
-        file.close();
+    QString errorString;
+    if (!KmlMissionConverter::writePlanToFile(kmlFilename, saveToJson(), _controllerVehicle, items, errorString)) {
+        QGC::showAppMessage(tr("KML save error %1 : %2").arg(kmlFilename, errorString));
     }
 }
 
@@ -652,7 +691,8 @@ QStringList PlanMasterController::loadNameFilters(void) const
 {
     QStringList filters;
 
-    filters << tr("Supported types") + QStringLiteral(" (*.%1 *.%2 *.%3)").arg(AppSettings::planFileExtension).arg(AppSettings::waypointsFileExtension).arg("txt")
+    filters << tr("Supported types") + QStringLiteral(" (*.%1 *.%2 *.%3 *.%4)").arg(QString::fromLatin1(AppSettings::planFileExtension), QString::fromLatin1(AppSettings::waypointsFileExtension), QStringLiteral("txt"), kmlFileExtension())
+            << tr("KML Files") + QStringLiteral(" (*.%1)").arg(kmlFileExtension())
             << tr("All Files") + QStringLiteral(" (*)");
     return filters;
 }

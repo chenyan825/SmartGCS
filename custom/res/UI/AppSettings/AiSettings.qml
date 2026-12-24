@@ -8,31 +8,57 @@ import QGroundControl.Controls
 Rectangle {
     id: root
     anchors.fill: parent
-    color: "#12161E"
+    color: "#0B111B"
 
     readonly property var _settings: typeof smartGCSAiSettings !== "undefined" ? smartGCSAiSettings : null
     readonly property var _ai: typeof aiChatManager !== "undefined" ? aiChatManager : null
     readonly property bool _configured: _ai !== null && _ai.configured
     readonly property string _safetyMode: _settings ? _settings.aiSafetyMode : "confirm_write"
 
-    readonly property color _bgCard: "#1B212C"
-    readonly property color _bgInset: "#10141C"
-    readonly property color _bgHover: "#232B3A"
-    readonly property color _border: "#2B3445"
-    readonly property color _accent: "#3B82F6"
-    readonly property color _green: "#22C55E"
+    readonly property color _bgCard: "#141D2E"
+    readonly property color _bgInset: "#090E18"
+    readonly property color _bgHover: "#1A263B"
+    readonly property color _border: "#223047"
+    readonly property color _accent: "#8B5CF6"
+    readonly property color _sky: "#38BDF8"
+    readonly property color _green: "#10B981"
     readonly property color _amber: "#F59E0B"
     readonly property color _red: "#EF4444"
-    readonly property color _textPrimary: "#E6EDF3"
-    readonly property color _textMuted: "#8B949E"
+    readonly property color _textPrimary: "#F1F5F9"
+    readonly property color _textMuted: "#8EA1B8"
 
     property bool _replacingKey: false
+    property bool _replacingSttKey: false
     property bool _savedHint: false
+    property bool _sttSavedHint: false
+    readonly property bool _sttConfigured: _settings !== null && _settings.sttConfigured
 
     Timer {
         id: savedTimer
         interval: 1600
         onTriggered: root._savedHint = false
+    }
+
+    Timer {
+        id: sttSavedTimer
+        interval: 1600
+        onTriggered: root._sttSavedHint = false
+    }
+
+    function _commitStt() {
+        if (!_settings) return
+        _settings.applySttSettings(
+            sttReuseSwitch.checked,
+            sttUrlField.text,
+            sttKeyField.text.trim(),
+            sttModelField.text,
+            sttLangCombo.currentText,
+            sttAutoSendSwitch.checked
+        )
+        sttKeyField.text = ""
+        root._replacingSttKey = false
+        root._sttSavedHint = true
+        sttSavedTimer.restart()
     }
 
     function _commit(overrideSafety) {
@@ -98,10 +124,10 @@ Rectangle {
         radius: 7
         color: {
             if (success) return "#166534"
-            if (primary) return btnMouse.pressed ? "#1D4ED8" : (btnMouse.containsMouse ? "#2563EB" : root._accent)
+            if (primary) return btnMouse.pressed ? "#1D4ED8" : (btnMouse.containsMouse ? "#099EB9" : root._accent)
             return btnMouse.pressed ? "#2C3649" : (btnMouse.containsMouse ? root._bgHover : "#212836")
         }
-        border.color: success ? root._green : (primary ? "#60A5FA" : root._border)
+        border.color: success ? root._green : (primary ? "#22D3EE" : root._border)
         border.width: 1
 
         Text {
@@ -573,6 +599,314 @@ Rectangle {
                 }
             }
 
+            // ===== 2.5 Voice Input (STT) Configuration =====
+            Rectangle {
+                Layout.fillWidth: true
+                implicitHeight: sttCol.implicitHeight + 32
+                radius: 12
+                color: root._bgCard
+                border.color: root._border
+                border.width: 1
+
+                ColumnLayout {
+                    id: sttCol
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.margins: 16
+                    spacing: 12
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 10
+
+                        Rectangle {
+                            Layout.preferredWidth: 32
+                            Layout.preferredHeight: 32
+                            radius: 8
+                            color: "#0E2A3D"
+                            border.color: root._sky
+                            border.width: 1
+                            Canvas {
+                                anchors.centerIn: parent
+                                width: 16
+                                height: 16
+                                onPaint: {
+                                    var ctx = getContext("2d")
+                                    ctx.reset()
+                                    ctx.strokeStyle = "#38BDF8"
+                                    ctx.fillStyle = "#38BDF8"
+                                    ctx.lineWidth = 1.6
+                                    ctx.lineCap = "round"
+                                    ctx.beginPath()
+                                    ctx.roundedRect(5.6, 1.5, 4.8, 7.8, 2.4, 2.4)
+                                    ctx.fill()
+                                    ctx.beginPath()
+                                    ctx.arc(8, 7.0, 4.7, 0, Math.PI, false)
+                                    ctx.stroke()
+                                    ctx.beginPath()
+                                    ctx.moveTo(8, 11.7)
+                                    ctx.lineTo(8, 14.3)
+                                    ctx.moveTo(5.3, 14.3)
+                                    ctx.lineTo(10.7, 14.3)
+                                    ctx.stroke()
+                                }
+                            }
+                        }
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 1
+                            RowLayout {
+                                spacing: 8
+                                Text {
+                                    text: qsTr("语音输入（STT 语音转文字）")
+                                    color: root._textPrimary
+                                    font.pixelSize: 15
+                                    font.bold: true
+                                }
+                                Rectangle {
+                                    radius: 4
+                                    color: root._sttConfigured ? "#102E24" : "#3B2610"
+                                    border.color: root._sttConfigured ? root._green : root._amber
+                                    border.width: 1
+                                    implicitWidth: sttBadgeLbl.implicitWidth + 12
+                                    implicitHeight: 18
+                                    Text {
+                                        id: sttBadgeLbl
+                                        anchors.centerIn: parent
+                                        text: root._sttConfigured ? qsTr("已配置") : qsTr("未配置")
+                                        color: root._sttConfigured ? root._green : root._amber
+                                        font.pixelSize: 10
+                                        font.bold: true
+                                    }
+                                }
+                            }
+                            Text {
+                                Layout.fillWidth: true
+                                wrapMode: Text.WordWrap
+                                text: qsTr("兼容所有 OpenAI /audio/transcriptions 标准接口（硅基流动 SenseVoice、OpenAI Whisper、Groq 或本地部署 Whisper）。")
+                                color: root._textMuted
+                                font.pixelSize: 11
+                            }
+                        }
+
+                        // Sky-blue STT save button (distinct from AI violet & MCP emerald)
+                        Rectangle {
+                            implicitHeight: 34
+                            implicitWidth: Math.max(96, sttSaveLbl.implicitWidth + 24)
+                            radius: 7
+                            color: root._sttSavedHint
+                                   ? root._green
+                                   : (sttSaveMouse.containsMouse ? "#0284C7" : "#0EA5E9")
+                            border.color: root._sttSavedHint ? "#34D399" : "#38BDF8"
+                            border.width: 1
+                            Text {
+                                id: sttSaveLbl
+                                anchors.centerIn: parent
+                                text: root._sttSavedHint ? qsTr("已保存") : qsTr("保存语音配置")
+                                color: "white"
+                                font.pixelSize: 12
+                                font.bold: true
+                            }
+                            MouseArea {
+                                id: sttSaveMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root._commitStt()
+                            }
+                        }
+                    }
+
+                    // Quick STT Presets
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 6
+                        Text { text: qsTr("快速预设："); color: root._textMuted; font.pixelSize: 12 }
+                        Repeater {
+                            model: [
+                                { label: "硅基流动 SenseVoice", url: "https://api.siliconflow.cn/v1", model: "FunAudioLLM/SenseVoiceSmall", lang: "zh" },
+                                { label: "OpenAI Whisper", url: "https://api.openai.com/v1", model: "whisper-1", lang: "zh" },
+                                { label: "Groq Whisper", url: "https://api.groq.com/openai/v1", model: "whisper-large-v3-turbo", lang: "zh" },
+                                { label: "本地 Whisper", url: "http://127.0.0.1:8000/v1", model: "whisper-1", lang: "zh" }
+                            ]
+                            delegate: PillButton {
+                                required property var modelData
+                                text: modelData.label
+                                implicitHeight: 28
+                                onClicked: {
+                                    sttReuseSwitch.checked = false
+                                    sttUrlField.text = modelData.url
+                                    sttModelField.text = modelData.model
+                                    const idx = sttLangCombo.find(modelData.lang)
+                                    if (idx >= 0) sttLangCombo.currentIndex = idx
+                                }
+                            }
+                        }
+                        Item { Layout.fillWidth: true }
+                    }
+
+                    // Reuse LLM API & Auto-send sleek dark checkboxes
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 16
+                        CheckBox {
+                            id: sttReuseSwitch
+                            checked: _settings ? _settings.sttUseAiConfig : false
+                            text: qsTr("复用上方 AI 助手的 API 地址与密钥")
+                            indicator: Rectangle {
+                                implicitWidth: 16
+                                implicitHeight: 16
+                                y: parent.height / 2 - height / 2
+                                radius: 4
+                                color: sttReuseSwitch.checked ? "#0EA5E9" : root._bgInset
+                                border.color: sttReuseSwitch.checked ? "#38BDF8" : root._border
+                                border.width: 1
+                                Text {
+                                    anchors.centerIn: parent
+                                    visible: sttReuseSwitch.checked
+                                    text: "✓"
+                                    color: "white"
+                                    font.pixelSize: 11
+                                    font.bold: true
+                                }
+                            }
+                            contentItem: Text {
+                                text: sttReuseSwitch.text
+                                color: root._textPrimary
+                                font.pixelSize: 12
+                                leftPadding: sttReuseSwitch.indicator.width + 8
+                                verticalAlignment: Text.AlignVCenter
+                            }
+                        }
+                        Item { Layout.fillWidth: true }
+                        CheckBox {
+                            id: sttAutoSendSwitch
+                            checked: _settings ? _settings.sttAutoSend : false
+                            text: qsTr("转写后自动发送（建议关闭以便飞手复核）")
+                            indicator: Rectangle {
+                                implicitWidth: 16
+                                implicitHeight: 16
+                                y: parent.height / 2 - height / 2
+                                radius: 4
+                                color: sttAutoSendSwitch.checked ? root._amber : root._bgInset
+                                border.color: sttAutoSendSwitch.checked ? "#FBBF24" : root._border
+                                border.width: 1
+                                Text {
+                                    anchors.centerIn: parent
+                                    visible: sttAutoSendSwitch.checked
+                                    text: "✓"
+                                    color: "#111827"
+                                    font.pixelSize: 11
+                                    font.bold: true
+                                }
+                            }
+                            contentItem: Text {
+                                text: sttAutoSendSwitch.text
+                                color: root._textMuted
+                                font.pixelSize: 12
+                                leftPadding: sttAutoSendSwitch.indicator.width + 8
+                                verticalAlignment: Text.AlignVCenter
+                            }
+                        }
+                    }
+
+                    GridLayout {
+                        Layout.fillWidth: true
+                        columns: mainColumn.width >= 680 ? 2 : 1
+                        columnSpacing: 14
+                        rowSpacing: 10
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 4
+                            Text { text: qsTr("STT API Base URL"); color: root._textMuted; font.pixelSize: 12 }
+                            DarkInput {
+                                id: sttUrlField
+                                Layout.fillWidth: true
+                                enabled: !sttReuseSwitch.checked
+                                opacity: enabled ? 1.0 : 0.5
+                                text: _settings ? _settings.sttBaseUrl : "https://api.siliconflow.cn/v1"
+                                placeholderText: "https://api.siliconflow.cn/v1"
+                            }
+                        }
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 4
+                            Text { text: qsTr("STT API Key（DPAPI 加密保存，不可查看）"); color: root._textMuted; font.pixelSize: 12 }
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: 6
+                                DarkInput {
+                                    id: sttKeyField
+                                    Layout.fillWidth: true
+                                    enabled: !sttReuseSwitch.checked
+                                    opacity: enabled ? 1.0 : 0.5
+                                    echoMode: TextInput.Password
+                                    placeholderText: (_settings && _settings.sttHasApiKey && !root._replacingSttKey)
+                                                     ? qsTr("已加密保存（留空保留原密钥）")
+                                                     : qsTr("输入 STT API Key（本地服务可留空）")
+                                }
+                                PillButton {
+                                    visible: _settings && _settings.sttHasApiKey && !sttReuseSwitch.checked
+                                    text: qsTr("清除")
+                                    implicitHeight: 36
+                                    onClicked: {
+                                        if (_settings) _settings.clearSttApiKey()
+                                        sttKeyField.text = ""
+                                        root._replacingSttKey = true
+                                    }
+                                }
+                            }
+                        }
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 4
+                            Text { text: qsTr("语音识别模型名称"); color: root._textMuted; font.pixelSize: 12 }
+                            DarkInput {
+                                id: sttModelField
+                                Layout.fillWidth: true
+                                text: _settings ? _settings.sttModel : "FunAudioLLM/SenseVoiceSmall"
+                                placeholderText: "FunAudioLLM/SenseVoiceSmall"
+                            }
+                        }
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 4
+                            Text { text: qsTr("识别语言（auto 为自动检测）"); color: root._textMuted; font.pixelSize: 12 }
+                            ComboBox {
+                                id: sttLangCombo
+                                Layout.fillWidth: true
+                                implicitHeight: 36
+                                model: ["zh", "en", "auto"]
+                                Component.onCompleted: {
+                                    const cur = _settings ? _settings.sttLanguage : "zh"
+                                    const idx = find(cur)
+                                    currentIndex = idx >= 0 ? idx : 0
+                                }
+                                contentItem: Text {
+                                    leftPadding: 12
+                                    text: sttLangCombo.displayText
+                                    color: root._textPrimary
+                                    font.pixelSize: 13
+                                    verticalAlignment: Text.AlignVCenter
+                                }
+                                background: Rectangle {
+                                    radius: 7
+                                    color: root._bgInset
+                                    border.color: root._border
+                                    border.width: 1
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             // ===== 3. Built-in Tools Catalog =====
             Rectangle {
                 Layout.fillWidth: true
@@ -624,22 +958,33 @@ Rectangle {
                                         spacing: 6
                                         Text {
                                             text: modelData.name
-                                            color: "#93C5FD"
+                                            color: "#C4B5FD"
                                             font.family: "Consolas"
                                             font.pixelSize: 12
                                             font.bold: true
                                         }
                                         Rectangle {
                                             radius: 4
-                                            color: modelData.mutating ? "#3B2610" : "#132D1E"
+                                            color: {
+                                                if (modelData.category === "飞行控制") return "#3B2610"
+                                                if (modelData.category === "参数管理") return "#0E2A3D"
+                                                if (modelData.category === "交互通知") return "#261A42"
+                                                return "#102E24"
+                                            }
                                             implicitWidth: tagLbl.implicitWidth + 8
                                             implicitHeight: 16
                                             Text {
                                                 id: tagLbl
                                                 anchors.centerIn: parent
                                                 text: modelData.category
-                                                color: modelData.mutating ? root._amber : root._green
+                                                color: {
+                                                    if (modelData.category === "飞行控制") return root._amber
+                                                    if (modelData.category === "参数管理") return root._sky
+                                                    if (modelData.category === "交互通知") return "#A78BFA"
+                                                    return root._green
+                                                }
                                                 font.pixelSize: 9
+                                                font.bold: true
                                             }
                                         }
                                     }

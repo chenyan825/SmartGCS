@@ -96,6 +96,29 @@ build.ninja
 *.apk
 *.aab
 *.ipa
+*.msi
+*.msix
+*.zip
+*.7z
+!test/Utilities/Compression/*.zip
+!test/Utilities/Compression/*.7z
+*.tar.gz
+*.tar.xz
+dist/
+installer/
+SmartGCS-Setup-*.exe
+*.sha256
+
+# Local secrets & environment overrides
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.jks
+*.keystore
+secrets.json
+*.local.json
 
 # ------------------------------------------------------------------------------
 # Platform-Specific
@@ -106,7 +129,12 @@ build.ninja
 .AppleDouble
 .LSOverride
 
-# Windows - Visual Studio
+# Windows
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+*.dmp
+*.stackdump
 *.vcproj
 *.vcxproj*
 *.sln
@@ -173,7 +201,15 @@ Qt*-linux*.tar.*
 .zcode/
 
 # Machine-specific Windows launch shortcuts
-/*.lnk
+*.lnk
+
+# Local scratch & UI capture artifacts
+scratch/
+ui_dump/
+ui_audit/
+ui_final/
+screenshots_tmp/
+AGENTS.local.md
 
 # Python tooling caches
 .ruff_cache/

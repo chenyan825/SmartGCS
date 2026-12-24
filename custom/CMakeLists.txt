@@ -92,11 +92,15 @@ set(CUSTOM_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/src/AiAssistant/AiToolRegistry.h
     ${CMAKE_CURRENT_SOURCE_DIR}/src/AiAssistant/AiUiNotifier.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/src/AiAssistant/AiUiNotifier.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/AiAssistant/VoiceInputManager.cc
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/AiAssistant/VoiceInputManager.h
     PARENT_SCOPE
 )
 
 set(CUSTOM_LIBRARIES
     Qt6::HttpServer
+    Qt6::Multimedia
+    $<$<PLATFORM_ID:Windows>:crypt32>
     PARENT_SCOPE
 )
 
@@ -115,6 +119,7 @@ set(CUSTOM_DEFINITIONS
 set(CUSTOM_QT_COMPONENTS
     Core
     HttpServer
+    Multimedia
     Network
     Positioning
     Quick

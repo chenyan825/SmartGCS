@@ -1,5 +1,7 @@
 #include "MissionController.h"
 
+#include <cmath>
+
 #include <QtCore/QJsonArray>
 #include <QtCore/QJsonDocument>
 #include <QtMath>
@@ -228,6 +230,11 @@ void MissionController::addMissionToKML(KMLPlanDomDocument& planKML)
     _convertToMissionItems(_visualItems, rgMissionItems, deleteParent);
     planKML.addMission(_controllerVehicle, _visualItems, rgMissionItems);
     deleteParent->deleteLater();
+}
+
+void MissionController::exportMissionItems(QList<MissionItem*>& rgMissionItems, QObject* missionItemParent) const
+{
+    _convertToMissionItems(_visualItems, rgMissionItems, missionItemParent);
 }
 
 void MissionController::sendItemsToVehicle(Vehicle* vehicle, QmlObjectListModel* visualMissionItems)
@@ -572,6 +579,7 @@ void MissionController::_setupNewVisualItems(QmlObjectListModel* newItems)
 
     _settingsItem = nullptr;
     _takeoffMissionItem = nullptr;
+    _plannedHomeHeading = qQNaN();
 
     if (newItems) {
         _visualItems = newItems;
@@ -857,6 +865,11 @@ bool MissionController::load(const QJsonObject& json, QString& errorString)
         return false;
     }
     _initLoadedVisualItems(loadedVisualItems);
+    const double heading = json.value(_jsonPlannedHomeHeadingKey).toDouble(qQNaN());
+    if (heading >= 0 && heading < 360) {
+        _plannedHomeHeading = heading;
+        emit plannedHomeHeadingChanged();
+    }
 
     return true;
 }
@@ -908,6 +921,9 @@ void MissionController::save(QJsonObject& json)
     QJsonValue coordinateValue;
     JsonParsing::saveGeoCoordinate(settingsItem->coordinate(), true /* writeAltitude */, coordinateValue);
     json[_jsonPlannedHomePositionKey] = coordinateValue;
+    if (std::isfinite(_plannedHomeHeading)) {
+        json[_jsonPlannedHomeHeadingKey] = _plannedHomeHeading;
+    }
     json[_jsonFirmwareTypeKey] = _controllerVehicle->firmwareType();
     json[_jsonVehicleTypeKey] = _controllerVehicle->vehicleType();
     json[_jsonCruiseSpeedKey] = _controllerVehicle->defaultCruiseSpeed();
@@ -1559,6 +1575,7 @@ void MissionController::_initAllVisualItems(void)
     connect(_visualItems, &QmlObjectListModel::countChanged, this, &MissionController::containsItemsChanged);
 
     emit visualItemsReset();
+    emit plannedHomeHeadingChanged();
     emit containsItemsChanged();
     emit plannedHomePositionChanged(plannedHomePosition());
     emit homePositionSetChanged();
@@ -1909,6 +1926,18 @@ void MissionController::setHomePosition(QGeoCoordinate coordinate)
             setDirty(true);
         }
     }
+}
+
+void MissionController::setPlannedHomeHeading(double heading)
+{
+    if (_flyView || !homePositionSet() || (!std::isnan(heading) && (heading < 0 || heading >= 360)) ||
+        QGC::fuzzyCompare(_plannedHomeHeading, heading)) {
+        return;
+    }
+
+    _plannedHomeHeading = heading;
+    emit plannedHomeHeadingChanged();
+    emit plannedHomeHeadingEdited();
 }
 
 void MissionController::applyDefaultMissionAltitude(void)

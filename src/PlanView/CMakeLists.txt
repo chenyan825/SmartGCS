@@ -46,6 +46,7 @@ qt_add_qml_module(
         PlanPanelTabBar.qml
         PlanTabPage.qml
         PlanToolBarIndicators.qml
+        PlanRouteQuickEditor.qml
         PlanView.qml
         PlanViewRightPanel.qml
         PlanViewGeoMap.qml

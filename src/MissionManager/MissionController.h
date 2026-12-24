@@ -1,5 +1,7 @@
 #pragma once
 
+#include <limits>
+
 #include <QtCore/QFile>
 #include <QtCore/QHash>
 #include <QtCore/QPointer>
@@ -54,6 +56,7 @@ public:
 
     Q_PROPERTY(QmlObjectListModel*                    visualItems                          READ   visualItems                                                       NOTIFY visualItemsReset)
     Q_PROPERTY(QVariantList                           complexMissionItems                  READ   complexMissionItems                                               NOTIFY complexMissionItemsChanged)  ///< Each entry is a QVariantMap with keys "canonicalName" (insertion key) and "translatedName" (display string)
+    Q_PROPERTY(double                                 plannedHomeHeading                   READ   plannedHomeHeading                                                    NOTIFY plannedHomeHeadingChanged) ///< Map reference in degrees true north
     Q_PROPERTY(QGeoCoordinate                         plannedHomePosition                  READ   plannedHomePosition                                               NOTIFY plannedHomePositionChanged)  ///< Includes AMSL altitude
     Q_PROPERTY(bool                                   homePositionSet                      READ   homePositionSet                                                   NOTIFY homePositionSetChanged)  ///< true: Home position has been set by the user
     Q_PROPERTY(bool                                   homePositionFromVehicle              READ   homePositionFromVehicle                                           NOTIFY homePositionFromVehicleChanged)  ///< true: Home position follows the underway vehicle and cannot be moved
@@ -99,6 +102,7 @@ public:
 
     /// The user moved the planned home position on the map. Marks a plan that has items as changed.
     Q_INVOKABLE void setHomePosition(QGeoCoordinate coordinate);
+    Q_INVOKABLE void setPlannedHomeHeading(double heading);
 
     /// Add a new simple mission item to the list
     ///     @param coordinate: Coordinate for item
@@ -246,6 +250,7 @@ public:
 
     // Create KML file
     void addMissionToKML(KMLPlanDomDocument& planKML);
+    void exportMissionItems(QList<MissionItem*>& rgMissionItems, QObject* missionItemParent) const;
 
     // Property accessors
 
@@ -254,6 +259,7 @@ public:
     QmlObjectListModel* directionArrows(void) { return &_directionArrows; }
     QVariantList complexMissionItems(void) const;
     QGeoCoordinate plannedHomePosition(void) const;
+    double plannedHomeHeading() const { return _plannedHomeHeading; }
     bool homePositionSet(void) const;
     bool homePositionFromVehicle(void) const;
     VisualMissionItem* currentPlanViewItem(void) const { return _currentPlanViewItem; }
@@ -310,6 +316,8 @@ signals:
     void batteriesRequiredChanged(int batteriesRequired);
     void plannedHomePositionChanged(QGeoCoordinate plannedHomePosition);
     void homePositionEdited(void);
+    void plannedHomeHeadingChanged();
+    void plannedHomeHeadingEdited();
     void homePositionSetChanged(void);
     void homePositionFromVehicleChanged(void);
     void progressPctChanged(double progressPct);
@@ -401,6 +409,7 @@ private:
     bool _firstItemsFromVehicle = false;
     bool _itemsRequested = false;
     bool _homePositionChangedOnFileLoad = false;
+    double _plannedHomeHeading = std::numeric_limits<double>::quiet_NaN();
     bool _inRecalcSequence = false;
     MissionFlightStatusCalculator _flightStatusCalc;
     MissionFlightStatus_t _missionFlightStatus;
@@ -431,6 +440,7 @@ private:
     static constexpr const char* _settingsGroup = "MissionController";
     static constexpr const char* _jsonItemsKey = "items";
     static constexpr const char* _jsonPlannedHomePositionKey = "plannedHomePosition";
+    static constexpr const char* _jsonPlannedHomeHeadingKey = "plannedHomeHeading";
     static constexpr const char* _jsonFirmwareTypeKey = "firmwareType";
     static constexpr const char* _jsonVehicleTypeKey = "vehicleType";
     static constexpr const char* _jsonCruiseSpeedKey = "cruiseSpeed";

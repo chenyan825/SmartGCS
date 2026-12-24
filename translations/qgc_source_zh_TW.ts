@@ -9646,7 +9646,7 @@ VTOL</translation>
     <message>
       <location filename="../src/GeoMap/GeoMapVehicleItem.qml" line="153"/>
       <source>Vehicle %1</source>
-      <translation type="unfinished">Vehicle %1</translation>
+      <translation>飛行器 %1</translation>
     </message>
   </context>
   <context>
@@ -13641,7 +13641,7 @@ Switch to raw joystick mode and calibrate again?</translation>
     <message>
       <location filename="../src/Toolbar/MainStatusIndicator.qml" line="233"/>
       <source>Vehicle Sync</source>
-      <translation type="unfinished">Vehicle Sync</translation>
+      <translation>同步中</translation>
     </message>
     <message>
       <location filename="../src/Toolbar/MainStatusIndicator.qml" line="249"/>
@@ -14214,17 +14214,17 @@ Switch to raw joystick mode and calibrate again?</translation>
     <message>
       <location filename="../src/PlanView/MissionDefaultsEditor.qml" line="88"/>
       <source>Altitude</source>
-      <translation type="unfinished">Altitude</translation>
+      <translation>高度</translation>
     </message>
     <message>
       <location filename="../src/PlanView/MissionDefaultsEditor.qml" line="101"/>
       <source>Apply new altitude to all mission items?</source>
-      <translation type="unfinished">Apply new altitude to all mission items?</translation>
+      <translation>將新高度套用到所有任務項？</translation>
     </message>
     <message>
       <location filename="../src/PlanView/MissionDefaultsEditor.qml" line="106"/>
       <source>Apply</source>
-      <translation type="unfinished">Apply</translation>
+      <translation>套用</translation>
     </message>
     <message>
       <location filename="../src/PlanView/MissionDefaultsEditor.qml" line="113"/>
@@ -14321,17 +14321,17 @@ Switch to raw joystick mode and calibrate again?</translation>
     <message>
       <location filename="../src/PlanView/MissionItemInspector.qml" line="124"/>
       <source>Menu</source>
-      <translation type="unfinished">Menu</translation>
+      <translation>選單</translation>
     </message>
     <message>
       <location filename="../src/PlanView/MissionItemInspector.qml" line="136"/>
       <source>Delete</source>
-      <translation type="unfinished">Delete</translation>
+      <translation>刪除</translation>
     </message>
     <message>
       <location filename="../src/PlanView/MissionItemInspector.qml" line="161"/>
       <source>Change...</source>
-      <translation type="unfinished">Change...</translation>
+      <translation>變更…</translation>
     </message>
     <message>
       <location filename="../src/PlanView/MissionItemInspector.qml" line="175"/>
@@ -14343,7 +14343,11 @@ Switch to raw joystick mode and calibrate again?</translation>
       <source>Incomplete: Item not fully specified.</source>
       <translation type="unfinished">Incomplete: Item not fully specified.</translation>
     </message>
-  </context>
+      <message>
+        <source>Edit coordinates</source>
+        <translation>編輯經緯度</translation>
+    </message>
+</context>
   <context>
     <name>MissionItemMenu</name>
     <message>
@@ -14504,12 +14508,28 @@ Switch to raw joystick mode and calibrate again?</translation>
     <message>
       <location filename="../src/PlanView/MissionTabPage.qml" line="40"/>
       <source>%1 incomplete</source>
-      <translation type="unfinished">%1 incomplete</translation>
+      <translation>%1 項未完成</translation>
     </message>
     <message>
       <location filename="../src/PlanView/MissionTabPage.qml" line="69"/>
       <source>Alt %1 %2</source>
-      <translation type="unfinished">Alt %1 %2</translation>
+      <translation>高度 %1 %2</translation>
+    </message>
+    <message>
+      <source>Waypoint</source>
+      <translation>航點</translation>
+    </message>
+    <message>
+      <source>Bearing</source>
+      <translation>航向</translation>
+    </message>
+    <message>
+      <source>Distance</source>
+      <translation>距離</translation>
+    </message>
+    <message>
+      <source>Altitude</source>
+      <translation>高度</translation>
     </message>
   </context>
   <context>
@@ -21657,22 +21677,22 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
       <location filename="../src/PlanView/PlanPanelTabBar.qml" line="26"/>
       <source>Plan</source>
-      <translation type="unfinished">Plan</translation>
+      <translation>計畫</translation>
     </message>
     <message>
       <location filename="../src/PlanView/PlanPanelTabBar.qml" line="27"/>
       <source>Mission</source>
-      <translation type="unfinished">Mission</translation>
+      <translation>航線</translation>
     </message>
     <message>
       <location filename="../src/PlanView/PlanPanelTabBar.qml" line="28"/>
       <source>Fence</source>
-      <translation type="unfinished">Fence</translation>
+      <translation>圍籬</translation>
     </message>
     <message>
       <location filename="../src/PlanView/PlanPanelTabBar.qml" line="29"/>
       <source>Rally</source>
-      <translation type="unfinished">Rally</translation>
+      <translation>集合點</translation>
     </message>
   </context>
   <context>
@@ -21680,27 +21700,27 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
       <location filename="../src/PlanView/PlanTabPage.qml" line="47"/>
       <source>Transform Mission</source>
-      <translation type="unfinished">Transform Mission</translation>
+      <translation>航線變換</translation>
     </message>
     <message>
       <location filename="../src/PlanView/PlanTabPage.qml" line="66"/>
       <source>Plan</source>
-      <translation type="unfinished">Plan</translation>
+      <translation>計畫</translation>
     </message>
     <message>
       <location filename="../src/PlanView/PlanTabPage.qml" line="75"/>
       <source>File</source>
-      <translation type="unfinished">File</translation>
+      <translation>檔案</translation>
     </message>
     <message>
       <location filename="../src/PlanView/PlanTabPage.qml" line="82"/>
       <source>&lt;Untitled&gt;</source>
-      <translation type="unfinished">&lt;Untitled&gt;</translation>
+      <translation>未命名</translation>
     </message>
     <message>
       <location filename="../src/PlanView/PlanTabPage.qml" line="95"/>
       <source>Firmware</source>
-      <translation type="unfinished">Firmware</translation>
+      <translation>韌體</translation>
     </message>
     <message>
       <location filename="../src/PlanView/PlanTabPage.qml" line="122"/>
@@ -21710,12 +21730,12 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
       <location filename="../src/PlanView/PlanTabPage.qml" line="148"/>
       <source>Home</source>
-      <translation type="unfinished">Home</translation>
+      <translation>返航點</translation>
     </message>
     <message>
       <location filename="../src/PlanView/PlanTabPage.qml" line="166"/>
       <source>Not set. Click in the map to set it.</source>
-      <translation type="unfinished">Not set. Click in the map to set it.</translation>
+      <translation>未設定，點擊地圖設定。</translation>
     </message>
     <message>
       <location filename="../src/PlanView/PlanTabPage.qml" line="170"/>
@@ -21735,29 +21755,57 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
       <location filename="../src/PlanView/PlanTabPage.qml" line="190"/>
       <source>Start from a template</source>
-      <translation type="unfinished">Start from a template</translation>
+      <translation>任務範本</translation>
     </message>
     <message>
       <location filename="../src/PlanView/PlanTabPage.qml" line="191"/>
       <source>optional</source>
-      <translation type="unfinished">optional</translation>
+      <translation>選用</translation>
     </message>
     <message>
       <location filename="../src/PlanView/PlanTabPage.qml" line="229"/>
       <source>Defaults</source>
-      <translation type="unfinished">Defaults</translation>
+      <translation>預設參數</translation>
     </message>
     <message>
       <location filename="../src/PlanView/PlanTabPage.qml" line="252"/>
       <source>Tools</source>
-      <translation type="unfinished">Tools</translation>
+      <translation>規劃工具</translation>
     </message>
     <message>
       <location filename="../src/PlanView/PlanTabPage.qml" line="258"/>
       <source>Transform mission...</source>
-      <translation type="unfinished">Transform mission...</translation>
+      <translation>航線變換…</translation>
     </message>
-  </context>
+      <message>
+        <source>Edit coordinates</source>
+        <translation>編輯經緯度</translation>
+    </message>
+    <message>
+        <source>Planned home heading</source>
+        <translation>規劃返航點朝向</translation>
+    </message>
+    <message>
+        <source>Map reference, clockwise from true north. Leave blank to clear. Vehicle RTL heading is controlled by the autopilot.</source>
+        <translation>從真北順時針量取地圖參考朝向，留空可清除。實際返航朝向由飛控控制。</translation>
+    </message>
+    <message>
+        <source>Not set</source>
+        <translation>未設定</translation>
+    </message>
+    <message>
+        <source>Enter a heading from 0° to 360°.</source>
+        <translation>請輸入 0° 至 360° 之間的角度。</translation>
+    </message>
+    <message>
+        <source>Heading %1°</source>
+        <translation>朝向 %1°</translation>
+    </message>
+    <message>
+        <source>Set heading</source>
+        <translation>設定朝向</translation>
+    </message>
+</context>
   <context>
     <name>PlanToolBarIndicators</name>
     <message>
@@ -21864,7 +21912,7 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
       <location filename="../src/PlanView/PlanView.qml" line="417"/>
       <source>Waypoint</source>
-      <translation type="unfinished">Waypoint</translation>
+      <translation>航點</translation>
     </message>
     <message>
       <location filename="../src/PlanView/PlanView.qml" line="435"/>
@@ -21879,17 +21927,17 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
       <location filename="../src/PlanView/PlanView.qml" line="315"/>
       <source>Click in map to move Home</source>
-      <translation type="unfinished">Click in map to move Home</translation>
+      <translation>點擊地圖移動返航點</translation>
     </message>
     <message>
       <location filename="../src/PlanView/PlanView.qml" line="315"/>
       <source>Click in map to set Home</source>
-      <translation type="unfinished">Click in map to set Home</translation>
+      <translation>點擊地圖設定返航點</translation>
     </message>
     <message>
       <location filename="../src/PlanView/PlanView.qml" line="318"/>
       <source>Click in map to add rally points</source>
-      <translation type="unfinished">Click in map to add rally points</translation>
+      <translation>點擊地圖新增集合點</translation>
     </message>
     <message>
       <location filename="../src/PlanView/PlanView.qml" line="435"/>
@@ -21899,7 +21947,7 @@ Note that this will also completely reset everything, including UAVCAN nodes, al
     <message>
       <location filename="../src/PlanView/PlanView.qml" line="459"/>
       <source>Stats</source>
-      <translation type="unfinished">Stats</translation>
+      <translation>統計</translation>
     </message>
     <message>
       <location filename="../src/PlanView/PlanView.qml" line="639"/>
@@ -22019,7 +22067,7 @@ Click &apos;Ok&apos; to upload the Plan anyway.</translation>
       <location filename="../src/PlanView/PlanView.qml" line="146"/>
       <location filename="../src/PlanView/PlanView.qml" line="151"/>
       <source>Save</source>
-      <translation type="unfinished">Save</translation>
+      <translation>儲存</translation>
     </message>
     <message>
       <location filename="../src/PlanView/PlanView.qml" line="147"/>
@@ -22036,9 +22084,73 @@ Click &apos;Ok&apos; to upload the Plan anyway.</translation>
       <location filename="../src/PlanView/PlanView.qml" line="146"/>
       <location filename="../src/PlanView/PlanView.qml" line="151"/>
       <source>Upload</source>
-      <translation type="unfinished">Upload</translation>
+      <translation>上傳</translation>
     </message>
-  </context>
+    <message>
+      <source>Home</source>
+      <translation>返航點</translation>
+    </message>
+    <message>
+      <source>Quick point</source>
+      <translation>快捷錄點</translation>
+    </message>
+    <message>
+      <source>Triangle</source>
+      <translation>三角形</translation>
+    </message>
+    <message>
+      <source>Rectangle</source>
+      <translation>矩形</translation>
+    </message>
+    <message>
+      <source>Hexagon</source>
+      <translation>六邊形</translation>
+    </message>
+    <message>
+      <source>Transform</source>
+      <translation>旋轉/平移</translation>
+    </message>
+    <message>
+      <source>Transform Mission</source>
+      <translation>航線變換</translation>
+    </message>
+    <message>
+      <source>Mission items</source>
+      <translation>任務點</translation>
+    </message>
+    <message>
+      <source>Total distance</source>
+      <translation>總航程</translation>
+    </message>
+    <message>
+      <source>Estimated time</source>
+      <translation>預計耗時</translation>
+    </message>
+    <message>
+      <source>Default altitude</source>
+      <translation>預設高度</translation>
+    </message>
+    <message>
+      <source>Validate</source>
+      <translation>驗證</translation>
+    </message>
+    <message>
+      <source>All mission items have the required planning data.</source>
+      <translation>各任務項的規劃資料已填寫完整。</translation>
+    </message>
+    <message>
+      <source>Home is set from the vehicle and can't be moved</source>
+      <translation>返航點由飛行器提供，無法移動</translation>
+    </message>
+      <message>
+        <source>Undo</source>
+        <translation>復原</translation>
+    </message>
+    <message>
+        <source>Undo (Ctrl+Z)</source>
+        <translation>復原 (Ctrl+Z)</translation>
+    </message>
+</context>
   <context>
     <name>PlanViewGeoMap</name>
     <message>
@@ -28677,6 +28789,127 @@ If a vehicle still has this key configured, you will no longer be able to commun
       <location filename="../src/Utilities/QGCCommandLineParser.cc" line="342"/>
       <source>Invalid stress test count (must be &gt; 0): %1</source>
       <translation type="unfinished">Invalid stress test count (must be &gt; 0): %1</translation>
+    </message>
+  </context>
+  <context>
+    <name>FlyView</name>
+    <message>
+      <source>Mission Overview</source>
+      <translation>任務概覽</translation>
+    </message>
+    <message>
+      <source>No mission loaded</source>
+      <translation>未載入任務</translation>
+    </message>
+    <message>
+      <source>Altitude</source>
+      <translation>相對高度</translation>
+    </message>
+    <message>
+      <source>Ground Speed</source>
+      <translation>地速</translation>
+    </message>
+    <message>
+      <source>Distance to Home</source>
+      <translation>距起飛點</translation>
+    </message>
+    <message>
+      <source>Heading</source>
+      <translation>航向</translation>
+    </message>
+    <message>
+      <source>Pitch</source>
+      <translation>俯仰</translation>
+    </message>
+    <message>
+      <source>Roll</source>
+      <translation>橫滾</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlanViewRightPanel</name>
+    <message>
+      <source>Route Editor</source>
+      <translation>航線編輯</translation>
+    </message>
+  </context>
+  <context>
+    <name>PlanRouteQuickEditor</name>
+    <message>
+      <source>Route pattern</source>
+      <translation>規則航線</translation>
+    </message>
+    <message>
+      <source>Quick point</source>
+      <translation>快捷錄點</translation>
+    </message>
+    <message>
+      <source>Bearing / distance</source>
+      <translation>極座標</translation>
+    </message>
+    <message>
+      <source>Coordinates</source>
+      <translation>經緯度</translation>
+    </message>
+    <message>
+      <source>Centered on the map · %1 vertices</source>
+      <translation>地圖中心 · %1 個頂點</translation>
+    </message>
+    <message>
+      <source>WGS84 latitude and longitude</source>
+      <translation>WGS84 經緯度</translation>
+    </message>
+    <message>
+      <source>Reference: %1</source>
+      <translation>基準點：%1</translation>
+    </message>
+    <message>
+      <source>Home</source>
+      <translation>返航點</translation>
+    </message>
+    <message>
+      <source>Bearing (°)</source>
+      <translation>航向 (°)</translation>
+    </message>
+    <message>
+      <source>Side length (m)</source>
+      <translation>邊長 (m)</translation>
+    </message>
+    <message>
+      <source>Distance (m)</source>
+      <translation>距離 (m)</translation>
+    </message>
+    <message>
+      <source>Latitude</source>
+      <translation>緯度</translation>
+    </message>
+    <message>
+      <source>Longitude</source>
+      <translation>經度</translation>
+    </message>
+    <message>
+      <source>Altitude</source>
+      <translation>高度</translation>
+    </message>
+    <message>
+      <source>Clockwise</source>
+      <translation>順時針</translation>
+    </message>
+    <message>
+      <source>Close loop</source>
+      <translation>閉合</translation>
+    </message>
+    <message>
+      <source>Add route</source>
+      <translation>新增航線</translation>
+    </message>
+    <message>
+      <source>Add waypoint</source>
+      <translation>新增航點</translation>
+    </message>
+    <message>
+      <source>Center: %1 · %2 vertices</source>
+      <translation>中心：%1 · %2 個頂點</translation>
     </message>
   </context>
 </TS>

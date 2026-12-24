@@ -41,7 +41,7 @@ Item {
 
     property real _margins: ScreenTools.defaultFontPixelHeight / 2
     property real _contentInset: showBorder ? _margins : 0
-    property real _headerInset: showBorder ? _margins : 0
+    property real _headerInset: showBorder ? Math.max(_margins, ScreenTools.cardBorderRadius + ScreenTools.defaultFontPixelWidth * 0.4) : 0
     property real _headerButtonSpacing: ScreenTools.defaultFontPixelWidth / 2
     property real _headerButtonHeight: Math.round(_headerButtonFontMetrics.height + ScreenTools.defaultFontPixelHeight * 0.4)
     property var _tabs: []

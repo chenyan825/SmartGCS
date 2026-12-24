@@ -272,6 +272,7 @@ AnalyzePage {
                         // Left panel: stats + fields list
                         LogViewerFieldsPanel {
                             id: fieldsPanel
+                            visible: isFirmwareLog
                             Layout.fillHeight: true
                             logParser: logParser
                             logViewerController: logViewerController

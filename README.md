@@ -60,7 +60,25 @@ AI 交互既可以通过**内置 AI 对话侧边栏**（按 `Ctrl+L` 打开，�
 
 SmartGCS 还在持续迭代中，希望它能真正降低开源无人机的上手门槛，让更多人把精力放在创造和飞行本身，而不是被参数表劝退。
 
+## 界面预览
+
+| 飞行视图 & 内置 AI 助手（含语音输入） | 规划视图（KML 导入 / 可拖拽钉住面板 / 一键切图） |
+| :---: | :---: |
+| ![SmartGCS 飞行视图与 AI 助手](custom/docs/images/flyview-ai.png) | ![SmartGCS 规划视图](custom/docs/images/planview.png) |
+
+| 分析工具（统一圆角布局） | 应用程序设置（深度中文化） |
+| :---: | :---: |
+| ![SmartGCS 分析工具](custom/docs/images/analyze.png) | ![SmartGCS 应用程序设置](custom/docs/images/settings.png) |
+
 ## 功能亮点
+
+### 地面站体验与航线工作流增强
+
+- **内置 AI 对话侧边栏 + 语音输入（STT）**：按 `Ctrl+L` 或点击右边缘 `AI ‹` 把手展开；支持流式 Markdown、4 档安全策略直选弹窗（`只读 / 需确认 / 自动 / 免确认`）、Windows DPAPI API Key 写入即加密，以及兼容 OpenAI `/audio/transcriptions` 的语音转文字输入。
+- **一键切换底图图层**：在飞行 / 规划 / 日志地图左上角直接点击 **`道路 | 卫星 | 混合`** 胶囊切换，无需进入设置页（当前地图源不支持时自动平滑回退到 Bing 对应图层）。
+- **可自由拖拽、缩放与钉住的航线编辑面板**：支持拖动标题栏自由浮动、双击复位并重新钉住右侧、多边/角自由调整宽高；内置可折叠圆角 **`航线变换`** 卡片（`偏移 | 重定位 | 旋转` 三段式切换）。
+- **`.kml` 航线文件解析转换与无损导出**：在规划视图「打开」或 `≡ → 导入 KML 航线...` 直接导入 `<Point>` / `<LineString>` KML（兼容 `command/cmd/mav_cmd`、`hover_time`、`param2/speed`、`param4`、`altitudeMode` 及 `.txt` 后缀 KML），并支持嵌入 `qgc_plan` 的无损原子导出。
+- **全局圆角视觉重构 & 深度中文化**：统一悬浮圆角卡片、柔和暗色遮罩与细边线，消除黑边与刺眼白线，放大舒适小字比例（`0.88`），`qgc_json_zh_CN.qm` 已达成 **100% 完成**。
 
 ### 以飞控参数调试为核心
 
@@ -104,11 +122,13 @@ SmartGCS 还在持续迭代中，希望它能真正降低开源无人机的上�
 
 ## 快速开始
 
-### 1. 启动地面站
+### 1. 下载 Windows 11 安装包并启动
 
-已发布的软件包请查看 [Releases](https://github.com/gz82570636/SmartGCS/releases)。如需从源码构建，参见下方的 [Windows 构建](#windows-构建)。
+直接前往 [GitHub Releases](https://github.com/chenyan825/SmartGCS/releases) 下载最新 **`SmartGCS-Setup-v1.0.0-win64.exe`** 安装包（支持 Windows 10/11 64 位，内置 VC++ 运行库自动安装、中英文安装向导、桌面/开始菜单快捷方式及完整卸载）。
 
-运行 `SmartGCS.exe`，连接飞控或仿真环境，然后进入 **设置 → AI MCP**，查看服务状态、监听地址和操作策略。
+如需从源码构建或自行打包安装包，参见下方的 [Windows 构建](#windows-构建)。
+
+运行 `SmartGCS.exe`，连接飞控或仿真环境，按 **`Ctrl+L`** 打开内置 **AI 助手**（在设置 → AI 助手中配置 API Key 与语音输入），或进入 **设置 → AI MCP** 查看 MCP 服务状态、监听地址和操作策略。
 
 ### 2. 接入 AI 客户端
 
@@ -174,7 +194,7 @@ SmartGCS 已有 Windows 构建产物，当前自定义脚本使用 **MSVC 2022 +
 ### 获取源码并编译
 
 ```powershell
-git clone https://github.com/gz82570636/SmartGCS.git
+git clone https://github.com/chenyan825/SmartGCS.git
 cd SmartGCS
 
 # 安装代码生成脚本所需的锁定依赖
@@ -198,6 +218,16 @@ build/staging/
 
 构建脚本还会生成 **`build/SmartGCS.lnk` 启动快捷方式**，并检查构建目录与部署目录中程序的所有 Windows 图标帧是否与 SmartGCS 图标一致。旧构建残留的 `build/Release/QGroundControl.exe` 会归档到 `build/previous-release/`，避免混淆启动入口。
 
+### 打包 Windows 11 安装包（NSIS）
+
+安装 NSIS 3.x 后，在构建完成的基础上执行：
+
+```powershell
+.\custom\tools\build_windows_installer.cmd 1.0.0
+```
+
+生成的安装包与校验文件位于 `build/installer/SmartGCS-Setup-v1.0.0-win64.exe` 与 `.sha256`（已被 `.gitignore` 忽略，发布时上传至 GitHub Releases）。
+
 ## 项目结构
 
 | 路径 | 内容 |
@@ -213,7 +243,7 @@ build/staging/
 
 ## 参与贡献
 
-欢迎通过 [Issues](https://github.com/gz82570636/SmartGCS/issues) 反馈问题、提出建议，或提交 Pull Request。反馈时请附上系统环境、版本、复现步骤及相关日志；界面问题也可以附截图。
+欢迎通过 [Issues](https://github.com/chenyan825/SmartGCS/issues) 反馈问题、提出建议，或提交 Pull Request。反馈时请附上系统环境、版本、复现步骤及相关日志；界面问题也可以附截图。
 
 开发前请阅读 [AGENTS.md](AGENTS.md)、[代码风格](CODING_STYLE.md) 和 [贡献指南](.github/CONTRIBUTING.md)。构建、测试和检查命令见 [tools/README.md](tools/README.md)。
 
@@ -238,4 +268,4 @@ SmartGCS 新增代码使用仓库中的 [Apache 2.0 许可证](LICENSE)。上游
 
 ## Star History
 
-[![Star History Chart](https://star-history.dera.page/svg?repos=gz82570636/SmartGCS&type=date&legend=top-left)](https://star-history.dera.page/#gz82570636/SmartGCS&type=date&legend=top-left)
+[![Star History Chart](https://star-history.dera.page/svg?repos=chenyan825/SmartGCS&type=date&legend=top-left)](https://star-history.dera.page/#chenyan825/SmartGCS&type=date&legend=top-left)

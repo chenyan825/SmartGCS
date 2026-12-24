@@ -24,8 +24,58 @@ Row {
 
     spacing: ScreenTools.defaultFontPixelWidth / 2
 
+    property bool showMapTypeSwitch: true
+
     readonly property var _camera: root.geoMap ? root.geoMap.camera : null
     readonly property real _diameter: ScreenTools.defaultFontPixelHeight * 2.25
+    readonly property var _flightMapSettings: QGroundControl.settingsManager.flightMapSettings
+    readonly property var _mapEngine: QGroundControl.mapEngineManager
+    readonly property string _currentProvider: _flightMapSettings ? String(_flightMapSettings.mapProvider.rawValue) : ""
+    readonly property string _currentMapType: _flightMapSettings ? String(_flightMapSettings.mapType.rawValue) : ""
+    readonly property string _activeKind: {
+        const t = _currentMapType.toLowerCase()
+        if (t.indexOf("hybrid") !== -1) {
+            return "hybrid"
+        }
+        if (t.indexOf("satellite") !== -1 || t.indexOf("imagery") !== -1) {
+            return "satellite"
+        }
+        if (t.indexOf("road") !== -1 || t.indexOf("street") !== -1) {
+            return "road"
+        }
+        return ""
+    }
+
+    function _selectMapKind(kind) {
+        if (!_flightMapSettings || !_mapEngine) {
+            return
+        }
+        const types = _mapEngine.mapTypeList(_currentProvider)
+        let match = ""
+        for (let i = 0; i < types.length; i++) {
+            const candidate = String(types[i])
+            const lower = candidate.toLowerCase()
+            if (kind === "road" && (lower.indexOf("road") !== -1 || lower.indexOf("street") !== -1)) {
+                match = candidate
+                break
+            }
+            if (kind === "satellite" && (lower.indexOf("satellite") !== -1 || lower.indexOf("imagery") !== -1)) {
+                match = candidate
+                break
+            }
+            if (kind === "hybrid" && lower.indexOf("hybrid") !== -1) {
+                match = candidate
+                break
+            }
+        }
+        if (match !== "") {
+            _flightMapSettings.mapType.rawValue = match
+            return
+        }
+        // Fallback cleanly to Bing when current provider lacks this style (e.g., OSM has no Satellite, Esri has no Hybrid)
+        _flightMapSettings.mapProvider.rawValue = "Bing"
+        _flightMapSettings.mapType.rawValue = kind === "road" ? "Road" : (kind === "satellite" ? "Satellite" : "Hybrid")
+    }
 
     QGCPalette { id: qgcPal; colorGroupEnabled: true }
 
@@ -127,6 +177,84 @@ Row {
             onClicked: {
                 if (root.geoMap) {
                     root.geoMap.animateHeadingToNorth()
+                }
+            }
+        }
+    }
+
+    Rectangle {
+        id: mapTypeSwitch
+        objectName: "geoMapTypeSwitch"
+        visible: root.showMapTypeSwitch
+        width: mapTypeRow.implicitWidth + 6
+        height: root._diameter
+        radius: root._diameter / 2
+        color: qgcPal.windowTransparent
+        border.width: 1
+        border.color: qgcPal.borderSubtle
+
+        Row {
+            id: mapTypeRow
+            anchors.centerIn: parent
+            spacing: 2
+
+            Repeater {
+                model: [
+                    { kind: "road",      label: qsTr("Road") },
+                    { kind: "satellite", label: qsTr("Satellite") },
+                    { kind: "hybrid",    label: qsTr("Hybrid") }
+                ]
+
+                delegate: Rectangle {
+                    id: segItem
+                    required property var modelData
+                    readonly property bool _active: root._activeKind === modelData.kind
+
+                    objectName: "geoMapType_" + modelData.kind
+                    width: Math.max(ScreenTools.defaultFontPixelWidth * 5.2, segLabel.implicitWidth + ScreenTools.defaultFontPixelWidth * 1.4)
+                    height: root._diameter - 6
+                    radius: height / 2
+                    color: segItem._active ? qgcPal.accentSubtle : (segMouse.containsMouse ? qgcPal.windowCard : "transparent")
+                    border.width: segItem._active ? 1 : 0
+                    border.color: qgcPal.accent
+                    Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast } }
+
+                    QGCLabel {
+                        id: segLabel
+                        anchors.centerIn: parent
+                        text: segItem.modelData.label
+                        color: segItem._active ? qgcPal.accent : (segMouse.containsMouse ? qgcPal.textPrimary : qgcPal.textSecondary)
+                        font.bold: segItem._active
+                        font.pointSize: ScreenTools.smallFontPointSize
+                    }
+
+                    MouseArea {
+                        id: segMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: root._selectMapKind(segItem.modelData.kind)
+                    }
+
+                    ToolTip {
+                        id: segTip
+                        visible: segMouse.containsMouse
+                        delay: 400
+                        text: root._currentProvider !== ""
+                              ? qsTr("%1 · %2").arg(root._currentProvider).arg(segItem.modelData.label)
+                              : segItem.modelData.label
+                        background: Rectangle {
+                            color: qgcPal.windowCard
+                            border.color: qgcPal.borderSubtle
+                            border.width: 1
+                            radius: 6
+                        }
+                        contentItem: QGCLabel {
+                            text: segTip.text
+                            color: qgcPal.textPrimary
+                            font.pointSize: ScreenTools.smallFontPointSize
+                        }
+                    }
                 }
             }
         }

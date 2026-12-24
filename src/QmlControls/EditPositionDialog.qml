@@ -15,6 +15,8 @@ QGCPopupDialog {
     property var    altitudeFact:   null
     property int    altitudeFrame:  QGroundControl.AltitudeFrameNone
 
+    signal positionApplied(var position, real previousAltitude)
+
     property real _margin:          ScreenTools.defaultFontPixelWidth / 2
     property real _textFieldWidth:  ScreenTools.defaultFontPixelWidth * 20
     property bool _showGeographic:  coordinateSystemCombo.comboBox.currentIndex === 0
@@ -52,6 +54,7 @@ QGCPopupDialog {
         LabelledFactTextField {
             label:              qsTr("Latitude")
             fact:               controller.latitude
+            textField.objectName: "editPosition_latitude"
             textFieldPreferredWidth: _textFieldWidth
             Layout.fillWidth:   true
             visible:            _showGeographic
@@ -60,6 +63,7 @@ QGCPopupDialog {
         LabelledFactTextField {
             label:              qsTr("Longitude")
             fact:               controller.longitude
+            textField.objectName: "editPosition_longitude"
             textFieldPreferredWidth: _textFieldWidth
             Layout.fillWidth:   true
             visible:            _showGeographic
@@ -173,7 +177,9 @@ QGCPopupDialog {
         LabelledButton {
             label:               qsTr("Set position")
             buttonText:          qsTr("Move")
+            buttonObjectName:    "editPosition_apply"
             onClicked: {
+                const previousAltitude = _supportsAltitude ? Number(altitudeFact.rawValue) : NaN
                 let positionValid = true
                 if (_showGeographic)
                     controller.setFromGeo()
@@ -200,10 +206,11 @@ QGCPopupDialog {
                             altitudeFact.rawValue = sourceAltitude
                     }
                 }
-                if (!positionValid) {
+                if (!positionValid || !controller.coordinate.isValid) {
                     QGroundControl.showMessageDialog(root, qsTr("Edit Position"), qsTr("Invalid coordinate. Check the entered values and try again."))
                     return
                 }
+                root.positionApplied(controller.coordinate, previousAltitude)
                 root.close()
             }
         }

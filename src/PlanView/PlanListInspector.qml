@@ -16,6 +16,7 @@ Item {
     property Component inspectorComponent
     property bool       hasSelection:       false
     property string     layoutModeOverride: ""      ///< "split" or "drillIn" to bypass the height check
+    property real       preferredListFraction: 0.4
     property real       userListHeight:     -1      ///< Set by dragging the divider, negative uses the height of the list content
 
     readonly property string layoutMode:        layoutModeOverride !== "" ? layoutModeOverride : Logic.layoutMode(height, ScreenTools.defaultFontPixelHeight)
@@ -25,14 +26,15 @@ Item {
     property bool _inspectorOpen: false
 
     readonly property real _dividerHeight:      Math.max(ScreenTools.defaultFontPixelHeight * 0.8, ScreenTools.isMobile ? ScreenTools.minTouchPixels * 0.5 : 0)
-    readonly property real _minListHeight:      ScreenTools.defaultFontPixelHeight * 4
-    readonly property real _minInspectorHeight: ScreenTools.defaultFontPixelHeight * 8
+    readonly property real _minListHeight:      ScreenTools.defaultFontPixelHeight * 4.5
+    readonly property real _minInspectorHeight: ScreenTools.defaultFontPixelHeight * 11
     readonly property real _splitListHeight: {
         if (userListHeight >= 0) {
             return Logic.clampedListHeight(userListHeight, height, _dividerHeight, _minListHeight, _minInspectorHeight)
         }
         const contentHeight = listLoader.item ? listLoader.item.contentHeight : 0
-        return Math.min(Math.max(contentHeight, ScreenTools.defaultFontPixelHeight * 6), height * 0.4)
+        const preferredHeight = Math.min(Math.max(contentHeight, ScreenTools.defaultFontPixelHeight * 6), height * preferredListFraction)
+        return Logic.clampedListHeight(preferredHeight, height, _dividerHeight, _minListHeight, _minInspectorHeight)
     }
 
     function openInspector() {

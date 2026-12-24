@@ -53,7 +53,7 @@ Item {
             width: ScreenTools.defaultFontPixelWidth
             height: width
             radius: height / 2
-            color: qgcPal.brandAccent
+            color: "#10B981"
         }
     }
 
@@ -83,7 +83,7 @@ Item {
                 Layout.preferredWidth: ScreenTools.defaultFontPixelWidth
                 Layout.preferredHeight: ScreenTools.defaultFontPixelWidth
                 radius: height / 2
-                color: qgcPal.brandAccent
+                color: "#10B981"
             }
             QGCLabel {
                 Layout.fillWidth: true
@@ -132,7 +132,7 @@ Item {
                         implicitHeight: approvalColumn.implicitHeight + root._margin * 2
                         radius: ScreenTools.cardBorderRadius
                         color: qgcPal.windowCard
-                        border.color: qgcPal.brandAccent
+                        border.color: "#10B981"
                         border.width: 1
 
                         ColumnLayout {
@@ -181,7 +181,7 @@ Item {
                         required property var modelData
                         readonly property bool hasAlert: messageCard.modelData.level === "critical" || messageCard.modelData.level === "warning"
                         readonly property color indicatorColor: messageCard.modelData.level === "critical" ? qgcPal.errorIndicator
-                                                               : (messageCard.modelData.level === "warning" ? qgcPal.warningIndicator : qgcPal.brandAccent)
+                                                               : (messageCard.modelData.level === "warning" ? qgcPal.warningIndicator : "#10B981")
 
                         Layout.fillWidth: true
                         implicitHeight: messageColumn.implicitHeight + root._margin * 2

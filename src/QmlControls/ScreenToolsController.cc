@@ -1,5 +1,6 @@
 #include "ScreenToolsController.h"
 
+#include <QtCore/QLocale>
 #include <QtGui/QCursor>
 #include <QtGui/QFontDatabase>
 #include <QtGui/QFontMetrics>
@@ -67,6 +68,12 @@ QString ScreenToolsController::normalFontFamily()
 {
     //-- See App.SettinsGroup.json for index
     const int langID = SettingsManager::instance()->appSettings()->qLocaleLanguage()->rawValue().toInt();
+#ifdef Q_OS_WIN
+    const auto language = langID == 0 ? QLocale::system().language() : static_cast<QLocale::Language>(langID);
+    if (language == QLocale::Chinese && QFontDatabase::families().contains(QStringLiteral("Microsoft YaHei UI"))) {
+        return QStringLiteral("Microsoft YaHei UI");
+    }
+#endif
     if (langID == QLocale::Korean) {
         return QStringLiteral("NanumGothic");
     }

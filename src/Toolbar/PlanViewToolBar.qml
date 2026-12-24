@@ -9,6 +9,18 @@ Rectangle {
 
     property var planMasterController
     property string statusHint: ""
+    property bool floatingChrome: false
+    readonly property real preferredWidth: qgcButton.width + toolIndicators.implicitWidth + ScreenTools.defaultFontPixelWidth * 2
+
+    function savePlan() {
+        toolbarButtonClicked()
+        toolIndicators._saveButtonClicked()
+    }
+
+    function uploadPlan() {
+        toolbarButtonClicked()
+        toolIndicators._uploadClicked()
+    }
 
     property var _activeVehicle: QGroundControl.multiVehicleManager.activeVehicle
     property real _controllerProgressPct: planMasterController.missionController.progressPct
@@ -16,10 +28,18 @@ Rectangle {
     signal toolbarButtonClicked()
 
     width: parent.width
-    height: ScreenTools.toolbarHeight
-    color: qgcPal.toolbarBackground
+    height: floatingChrome ? ScreenTools.defaultFontPixelHeight * 2.8 : ScreenTools.toolbarHeight
+    color: floatingChrome ? qgcPal.windowTransparent : qgcPal.toolbarBackground
+    radius: floatingChrome ? ScreenTools.cardBorderRadius : 0
+    border.width: floatingChrome ? 1 : 0
+    border.color: qgcPal.borderSubtle
 
     QGCPalette { id: qgcPal }
+
+    DeadMouseArea {
+        anchors.fill: parent
+        visible: _root.floatingChrome
+    }
 
     /// Bottom single pixel divider
     Rectangle {
@@ -28,7 +48,7 @@ Rectangle {
         anchors.bottom: parent.bottom
         height: 1
         color: "black"
-        visible: qgcPal.globalTheme === QGCPalette.Light
+        visible: !floatingChrome && qgcPal.globalTheme === QGCPalette.Light
     }
 
     QGCToolBarButton {
@@ -43,6 +63,7 @@ Rectangle {
     QGCFlickable {
         id: toolsFlickable
         anchors.bottomMargin: 1
+        anchors.rightMargin: _root.floatingChrome ? ScreenTools.defaultFontPixelWidth : 0
         anchors.left: qgcButton.right
         anchors.top: parent.top
         anchors.bottom: parent.bottom
@@ -56,6 +77,7 @@ Rectangle {
             anchors.bottom: parent.bottom
             planMasterController: _root.planMasterController
             statusHint: _root.statusHint
+            compactPlanning: _root.floatingChrome
             onToolbarButtonClicked: _root.toolbarButtonClicked()
         }
     }
@@ -64,9 +86,11 @@ Rectangle {
     Rectangle {
         id: progressBar
         anchors.left: parent.left
+        anchors.leftMargin: _root.floatingChrome ? _root.radius : 0
         anchors.bottom: parent.bottom
-        height: 4
-        width: _controllerProgressPct * parent.width
+        anchors.bottomMargin: _root.floatingChrome ? 2 : 0
+        height: 3
+        width: _controllerProgressPct * Math.max(0, parent.width - anchors.leftMargin * 2)
         color: qgcPal.colorGreen
         visible: false
 

@@ -8,7 +8,7 @@ import QGroundControl.Controls
 Rectangle {
     id:             vehicleConfigView
     objectName:     "vehicleConfig_root"
-    color:          qgcPal.window
+    color:          "transparent"
     z:      QGroundControl.zOrderTopMost
 
     // This need to block click event leakage to underlying map.
