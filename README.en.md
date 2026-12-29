@@ -64,9 +64,9 @@ Instant **`ZH | EN | Bilingual`** toggling and bilingual search across 1,836 PX4
 
 <br>
 
-### ③ One-Click Map Switch & Real-Time `10x` PX4 Simulation
+### ③ **3D Route & Waypoint View**, Map Switch & `10x` PX4 Simulation
 
-Switch **`Road / Satellite / Hybrid`** layers in one click, then test climb (`40 m`), turn legs, and RTL in `10x` real-time PX4 simulation with zero hardware connected.
+Switch **`2D ↔ 3D`** in one click (native `QtQuick3D` `GeoMap 3D` engine): inspect imported `.kml` routes and waypoints with **vertical altitude stems, ground projection shadows, and multi-altitude relief**, toggle **`Road / Satellite / Hybrid`** layers instantly, fine-tune waypoint altitude/heading, and fly climb (`40 m`), turn legs, and RTL in `10x` simulation.
 
 <p align="center">
   <img src="custom/docs/media/demo-sim-flight.webp" alt="Map layer switcher and 10x PX4 simulation" width="100%">
@@ -112,7 +112,7 @@ Switch **`Road / Satellite / Hybrid`** layers in one click, then test climb (`40
 | **Voice Input (STT)** | In-memory 16 kHz PCM → WAV recording with live waveform level; OpenAI `/audio/transcriptions` compatible (SiliconFlow SenseVoice, Whisper, Groq). |
 | **Encrypted Secrets** | API, STT, and dedicated explain keys are encrypted at rest via Windows **DPAPI (`crypt32`)**, never exposed in plaintext in the UI. |
 | **Embedded MCP Gateway** | Streamable HTTP (`/mcp`), Legacy SSE (`/sse`), and stdio proxy with the bundled `smartgcs` Skill for Antigravity, Cursor, and Claude Desktop. |
-| **`.kml` & Map Workflow** | Lossless `.kml` / `.txt` mission import/export (`qgc_plan` round-trip); one-click **`Road | Satellite | Hybrid`** switcher; TianDiTu key fields appear only when selected. |
+| **3D Routes & `.kml` Workflow** | Native `GeoMap 3D` (`QtQuick3D`) with one-click **`2D ↔ 3D`** perspective, altitude stems, ground shadows, and 3D fence walls; lossless `.kml` / `.txt` mission import/export (`qgc_plan` round-trip); one-click **`Road | Satellite | Hybrid`** switcher; contextual TianDiTu key settings. |
 | **Modern UX & Performance** | Cohesive rounded-card UI and unified reduced-motion-aware animations; guided setup order with enlarged `3×2` sensor calibration cards; `O(1)` cached localization lookup, 2,000-point bounded flight trail, streaming buffer squeezing, idle GC, and visibility-gated animations (~75 MB lower sim working set, zero leak over 6-cycle soak). |
 
 ---
