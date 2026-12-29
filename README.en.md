@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="custom/docs/media/hero-ai-demo.webp" alt="SmartGCS — Next-Gen AI Ground Control Station Demo" width="840">
+  <img src="custom/docs/media/hero-ai-demo.webp" alt="SmartGCS — Next-Gen AI Ground Control Station Demo" width="100%">
 </p>
 
 <h1 align="center">SmartGCS</h1>
@@ -41,28 +41,43 @@
 
 ## Live Feature Demos
 
-<table>
-  <tr>
-    <td width="33.3%" align="center" valign="top">
-      <img src="custom/docs/media/demo-ai-navigate.webp" alt="AI natural-language navigation and spotlight"><br>
-      <sub><b>① AI Guided Navigation</b><br>Ask where geofence action lives; <code>navigate_gcs_ui (99ms)</code> jumps straight to and spotlights <code>GF_ACTION</code></sub>
-    </td>
-    <td width="33.3%" align="center" valign="top">
-      <img src="custom/docs/media/demo-param-ai-explain.webp" alt="Offline localized parameters and AI explainer"><br>
-      <sub><b>② Offline Localization + AI Explain</b><br>Instant <code>ZH | EN | Bilingual</code> toggle across 1,836 params plus fast single-shot AI breakdown using your own API</sub>
-    </td>
-    <td width="33.3%" align="center" valign="top">
-      <img src="custom/docs/media/demo-sim-flight.webp" alt="Map layer switcher and 10x PX4 simulation"><br>
-      <sub><b>③ Map Switch & 10x PX4 Sim</b><br>Instant <code>Road / Satellite / Hybrid</code> switching plus real simulated climb (40 m), turn leg, and RTL</sub>
-    </td>
-  </tr>
-</table>
+### ① AI Guided Navigation · Jump & Spotlight Any Setting
+
+Ask *"Where is the geofence breach action?"* in plain language — `navigate_gcs_ui (99ms)` automatically switches to **Configure → Parameters**, filters, and spotlights **`GF_ACTION`**.
+
+<p align="center">
+  <img src="custom/docs/media/demo-ai-navigate.webp" alt="AI natural-language navigation and spotlight" width="100%">
+</p>
+
+<br>
+
+### ② 1,836 Offline-Localized Parameters + AI Explain
+
+Instant **`ZH | EN | Bilingual`** toggling and bilingual search across 1,836 PX4 parameters — click **`AI Explain`** inside any dialog for a fast single-shot breakdown (purpose, current value, advice, risks) powered by your own API.
+
+<p align="center">
+  <img src="custom/docs/media/demo-param-ai-explain.webp" alt="Offline localized parameters and AI explainer" width="100%">
+</p>
+
+<br>
+
+### ③ One-Click Map Switch & Real-Time `10x` PX4 Simulation
+
+Switch **`Road / Satellite / Hybrid`** layers in one click, then test climb (`40 m`), turn legs, and RTL in `10x` real-time PX4 simulation with zero hardware connected.
+
+<p align="center">
+  <img src="custom/docs/media/demo-sim-flight.webp" alt="Map layer switcher and 10x PX4 simulation" width="100%">
+</p>
+
+<br>
+
+### 🎬 Full 1080p Showcase (Brand Logo Intro & Soundtrack)
 
 <p align="center">
   <a href="custom/docs/media/smartgcs-showcase-1080p.mp4">
-    <img src="custom/docs/media/showcase-poster.jpg" alt="SmartGCS 1080p Showcase Video with Logo and Soundtrack" width="760">
+    <img src="custom/docs/media/showcase-poster.jpg" alt="SmartGCS 1080p Showcase Video with Logo and Soundtrack" width="100%">
   </a><br>
-  <sub>🎬 Click poster to view/download <b><a href="custom/docs/media/smartgcs-showcase-1080p.mp4">smartgcs-showcase-1080p.mp4</a></b> (1920×1080 · 30fps · Brand logo intro & royalty-free synthesized soundtrack · reproducible via <a href="custom/tools/record_demo_video.py"><code>record_demo_video.py</code></a>)</sub>
+  <sub>Click poster to view/download <b><a href="custom/docs/media/smartgcs-showcase-1080p.mp4">smartgcs-showcase-1080p.mp4</a></b> (1920×1080 · 30fps · 30s · 7.94 MB · Stereo synthesized music & UI SFX · reproducible via <a href="custom/tools/record_demo_video.py"><code>record_demo_video.py</code></a>)</sub>
 </p>
 
 ---
@@ -72,21 +87,21 @@
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="custom/docs/images/flyview-ai.png" alt="Fly View & AI Assistant"><br>
+      <img src="custom/docs/images/flyview-ai.png" alt="Fly View & AI Assistant" width="100%"><br>
       <sub><b>Fly View & Built-in AI Sidebar</b> · <code>Ctrl+L</code> · Floating Quick Bar · 4-Tier Safety Policy</sub>
     </td>
     <td width="50%" align="center">
-      <img src="custom/docs/images/planview.png" alt="Plan View"><br>
+      <img src="custom/docs/images/planview.png" alt="Plan View" width="100%"><br>
       <sub><b>Plan View</b> · One-Click Road/Satellite/Hybrid Switch · Draggable & Pinnable Route Editor</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
-      <img src="custom/docs/images/analyze.png" alt="Analyze Tools"><br>
+      <img src="custom/docs/images/analyze.png" alt="Analyze Tools" width="100%"><br>
       <sub><b>Analyze Tools</b> · Cohesive Floating Rounded Frame · Log Viewer · Video Recordings</sub>
     </td>
     <td width="50%" align="center">
-      <img src="custom/docs/images/settings.png" alt="Application Settings"><br>
+      <img src="custom/docs/images/settings.png" alt="Application Settings" width="100%"><br>
       <sub><b>Deep Localization</b> · Guided Setup Order · Contextual TianDiTu Settings</sub>
     </td>
   </tr>

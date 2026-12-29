@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="custom/docs/media/hero-ai-demo.webp" alt="SmartGCS — 新一代 AI 智能地面站动态演示" width="840">
+  <img src="custom/docs/media/hero-ai-demo.webp" alt="SmartGCS — 新一代 AI 智能地面站动态演示" width="100%">
 </p>
 
 <h1 align="center">SmartGCS</h1>
@@ -43,28 +43,43 @@
 
 ## 功能动态演示
 
-<table>
-  <tr>
-    <td width="33.3%" align="center" valign="top">
-      <img src="custom/docs/media/demo-ai-navigate.webp" alt="AI 自然语言自动跳页并高亮参数"><br>
-      <sub><b>① AI 自然语言导航</b><br>提问「电子围栏越界动作在哪」，<code>navigate_gcs_ui (99ms)</code> 自动切页并聚光高亮 <code>GF_ACTION</code></sub>
-    </td>
-    <td width="33.3%" align="center" valign="top">
-      <img src="custom/docs/media/demo-param-ai-explain.webp" alt="离线中文参数与 AI 参谋解析"><br>
-      <sub><b>② 离线汉化 + AI 参谋解析</b><br>1,836 项参数支持 <code>中文 | EN | 双语</code> 秒切，弹窗内用你的 API 快速讲解作用与风险</sub>
-    </td>
-    <td width="33.3%" align="center" valign="top">
-      <img src="custom/docs/media/demo-sim-flight.webp" alt="底图瞬切与 PX4 10x 实时仿真飞行"><br>
-      <sub><b>③ 底图瞬切 & PX4 10x 仿真</b><br><code>道路 / 卫星 / 混合</code> 一键切换，真实执行爬升至 40m、转弯巡航与自动返航</sub>
-    </td>
-  </tr>
-</table>
+### ① AI 自然语言导航 · 自动跳页并聚光高亮
+
+直接提问「*电子围栏越界后动作在哪里设置，只带我跳过去*」，内置 `navigate_gcs_ui (99ms)` 自动从飞行视图切入「配置 → 参数」，筛选并高亮 **`GF_ACTION`**，无需死记任何缩写。
+
+<p align="center">
+  <img src="custom/docs/media/demo-ai-navigate.webp" alt="AI 自然语言自动跳页并高亮参数" width="100%">
+</p>
+
+<br>
+
+### ② 1,836 项参数离线汉化 + AI 参谋解析
+
+支持 **`中文 | EN | 双语`** 毫秒秒切与双语搜索；点击任意参数弹窗内的 **`AI 解析`**，即用你自己的 API 快速流式讲解「作用 · 当前值 · 建议 · 风险」。
+
+<p align="center">
+  <img src="custom/docs/media/demo-param-ai-explain.webp" alt="离线中文参数与 AI 参谋解析" width="100%">
+</p>
+
+<br>
+
+### ③ 地图底图瞬切 & PX4 `10x` 实时仿真
+
+规划视图左上角一键切换 **`道路 / 卫星 / 混合`** 底图；无需真实飞机也能在 `10x` 倍速仿真中实时验证爬升（`40 m`）、转弯轨迹与自动返航。
+
+<p align="center">
+  <img src="custom/docs/media/demo-sim-flight.webp" alt="底图瞬切与 PX4 10x 实时仿真飞行" width="100%">
+</p>
+
+<br>
+
+### 🎬 完整 1080p 演示片（含品牌 Logo 片头与合成配乐）
 
 <p align="center">
   <a href="custom/docs/media/smartgcs-showcase-1080p.mp4">
-    <img src="custom/docs/media/showcase-poster.jpg" alt="SmartGCS 1080p 完整演示片（含品牌片头与配乐）" width="760">
+    <img src="custom/docs/media/showcase-poster.jpg" alt="SmartGCS 1080p 完整演示片（含品牌片头与配乐）" width="100%">
   </a><br>
-  <sub>🎬 点击封面查看 / 下载 <b><a href="custom/docs/media/smartgcs-showcase-1080p.mp4">smartgcs-showcase-1080p.mp4</a></b>（1920×1080 · 30fps · 含品牌 Logo 片头与合成配乐音效 · 可通过 <a href="custom/tools/record_demo_video.py"><code>record_demo_video.py</code></a> 一键重渲）</sub>
+  <sub>点击封面查看 / 下载 <b><a href="custom/docs/media/smartgcs-showcase-1080p.mp4">smartgcs-showcase-1080p.mp4</a></b>（1920×1080 · 30fps · 30s · 7.94 MB · 含立体声配乐音效 · 可由 <a href="custom/tools/record_demo_video.py"><code>record_demo_video.py</code></a> 一键重渲）</sub>
 </p>
 
 ---
@@ -74,21 +89,21 @@
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="custom/docs/images/flyview-ai.png" alt="飞行视图与内置 AI 助手"><br>
+      <img src="custom/docs/images/flyview-ai.png" alt="飞行视图与内置 AI 助手" width="100%"><br>
       <sub><b>飞行视图 & 内置 AI 助手</b> · <code>Ctrl+L</code> 侧边栏 · 悬浮快捷指令条 · 4 档安全策略</sub>
     </td>
     <td width="50%" align="center">
-      <img src="custom/docs/images/planview.png" alt="规划视图与航线编辑"><br>
+      <img src="custom/docs/images/planview.png" alt="规划视图与航线编辑" width="100%"><br>
       <sub><b>规划视图</b> · 一键切换道路/卫星/混合 · 可拖拽/缩放/钉住航线编辑面板</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
-      <img src="custom/docs/images/analyze.png" alt="分析工具"><br>
+      <img src="custom/docs/images/analyze.png" alt="分析工具" width="100%"><br>
       <sub><b>分析工具</b> · 统一圆角悬浮框架 · 日志查看器 · 视频录制</sub>
     </td>
     <td width="50%" align="center">
-      <img src="custom/docs/images/settings.png" alt="应用程序设置"><br>
+      <img src="custom/docs/images/settings.png" alt="应用程序设置" width="100%"><br>
       <sub><b>深度中文化设置</b> · 引导式配置顺序 · 天地图按需显示与申请入口</sub>
     </td>
   </tr>
