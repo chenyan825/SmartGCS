@@ -16,7 +16,9 @@ class AiMessageModel;
 class AiParameterService;
 class AiTelemetryReader;
 class AiToolRegistry;
+class AiUiChoreographer;
 class AiUiNotifier;
+class SimulationManager;
 class SmartGCSAiSettings;
 class QNetworkReply;
 
@@ -38,6 +40,14 @@ class AiChatManager : public QObject
     Q_PROPERTY(QVariantList pendingApprovals READ pendingApprovals NOTIFY pendingApprovalsChanged)
     Q_PROPERTY(int pendingCount READ pendingCount NOTIFY pendingApprovalsChanged)
     Q_PROPERTY(QVariantList toolCatalog READ toolCatalog CONSTANT)
+    Q_PROPERTY(QObject *uiChoreographer READ uiChoreographer CONSTANT)
+    Q_PROPERTY(bool explainBusy READ explainBusy NOTIFY explainStateChanged)
+    Q_PROPERTY(QString explainParamName READ explainParamName NOTIFY explainStateChanged)
+    Q_PROPERTY(QString explainText READ explainText NOTIFY explainStateChanged)
+    Q_PROPERTY(QString explainError READ explainError NOTIFY explainStateChanged)
+    Q_PROPERTY(QString explainDurationText READ explainDurationText NOTIFY explainStateChanged)
+    Q_PROPERTY(bool explainCached READ explainCached NOTIFY explainStateChanged)
+    Q_PROPERTY(QString explainModelName READ explainModelName NOTIFY explainStateChanged)
 
 public:
     explicit AiChatManager(SmartGCSAiSettings *settings, QObject *parent = nullptr);
@@ -45,6 +55,7 @@ public:
 
     void startDeferred();
     void stop();
+    void setSimulationManager(SimulationManager *simManager);
 
     bool busy() const { return _busy; }
     bool configured() const;
@@ -58,6 +69,7 @@ public:
     bool testOk() const { return _testOk; }
 
     QObject *messagesModel() const;
+    QObject *uiChoreographer() const;
     QVariantList pendingApprovals() const;
     int pendingCount() const;
     QVariantList toolCatalog() const;
@@ -70,6 +82,17 @@ public:
     Q_INVOKABLE void toggleSidebar();
     Q_INVOKABLE void testConnection();
     Q_INVOKABLE void copyText(const QString &text) const;
+    Q_INVOKABLE void explainParameter(const QString &paramName, bool forceRefresh = false, const QString &enHash = QString());
+    Q_INVOKABLE void cancelExplain();
+    Q_INVOKABLE void askFollowUpAboutParameter(const QString &paramName);
+
+    bool explainBusy() const { return _explainBusy; }
+    QString explainParamName() const { return _explainParamName; }
+    QString explainText() const { return _explainText; }
+    QString explainError() const { return _explainError; }
+    QString explainDurationText() const { return _explainDurationText; }
+    bool explainCached() const { return _explainCached; }
+    QString explainModelName() const { return _explainModelName; }
 
     // Used only by SilentUiTestHook when ZCQGC_UI_HEADLESS=1 to verify Markdown/streaming smoothness.
     void seedDemoMarkdownForUiTest();
@@ -80,6 +103,7 @@ signals:
     void elapsedChanged();
     void sidebarOpenChanged();
     void pendingApprovalsChanged();
+    void explainStateChanged();
 
 private:
     struct PendingToolCall {
@@ -128,6 +152,10 @@ private:
     void _flushStreamToModel();
     void _setBusy(bool busy, const QString &status = QString());
     void _setError(const QString &error);
+    void _loadExplainCache();
+    void _saveExplainCache() const;
+    void _onExplainReadyRead(QNetworkReply *reply, quint64 explainRunId);
+    void _handleExplainFinished(QNetworkReply *reply, quint64 explainRunId, const QString &cacheKey);
     static QString _nowTimeText();
     static QString _formatDurationMs(qint64 ms);
     static QString _truncateForUi(const QString &text, int maxChars = 4000);
@@ -137,10 +165,12 @@ private:
     AiParameterService *_params = nullptr;
     AiControlService *_control = nullptr;
     AiUiNotifier *_uiNotifier = nullptr;
+    AiUiChoreographer *_uiChoreographer = nullptr;
     AiToolRegistry *_toolRegistry = nullptr;
     QNetworkAccessManager *_nam = nullptr;
     QPointer<QNetworkReply> _activeReply;
     QPointer<QNetworkReply> _testReply;
+    QPointer<QNetworkReply> _explainReply;
 
     QTimer *_elapsedTimer = nullptr;
     QTimer *_streamFlushTimer = nullptr;
@@ -174,6 +204,22 @@ private:
 
     AiMessageModel *_messageModel = nullptr;
     QJsonArray _apiMessages;
+
+    // Lightweight, direct, cached parameter explanation (uses customer's own configured API)
+    bool _explainBusy = false;
+    bool _explainCached = false;
+    bool _explainSawSse = false;
+    bool _explainCacheLoaded = false;
+    quint64 _explainRunId = 0;
+    QElapsedTimer _explainTimer;
+    QByteArray _explainSseBuffer;
+    QByteArray _explainRawBuffer;
+    QString _explainParamName;
+    QString _explainText;
+    QString _explainError;
+    QString _explainDurationText;
+    QString _explainModelName;
+    QJsonObject _explainCache;
 };
 
 

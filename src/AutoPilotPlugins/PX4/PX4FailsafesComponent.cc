@@ -3,6 +3,7 @@
 #include <optional>
 
 #include "Fact.h"
+#include "PX4DisplayTr.h"
 #include "Vehicle.h"
 
 PX4FailsafesComponent::PX4FailsafesComponent(Vehicle* vehicle, AutoPilotPlugin* autopilot, QObject* parent)
@@ -49,7 +50,7 @@ QList<VehicleSummaryItem> PX4FailsafesComponent::summaryItems() const
         if (!fact) {
             return;
         }
-        items.append({caption, fact->enumStringValue(), fact->rawValue().toInt() == offValue ? VehicleSummaryItem::Muted : VehicleSummaryItem::Normal});
+        items.append({caption, PX4DisplayTr::text(fact->enumStringValue()), fact->rawValue().toInt() == offValue ? VehicleSummaryItem::Muted : VehicleSummaryItem::Normal});
     };
 
     addAction("COM_LOW_BAT_ACT", tr("Low Battery"), std::nullopt);

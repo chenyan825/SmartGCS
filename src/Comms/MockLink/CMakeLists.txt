@@ -1,6 +1,4 @@
-if(NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
-    return()
-endif()
+# Builds MockLink in Release as well so SmartGCS Simulation Mode can reuse it cleanly.
 
 target_sources(
     ${CMAKE_PROJECT_NAME}

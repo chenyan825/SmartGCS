@@ -17,9 +17,15 @@ Menu {
     }
 
     enter: Transition {
-        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: ScreenTools.motionDuration; easing.type: Easing.OutCubic }
+        ParallelAnimation {
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: ScreenTools.motionDuration; easing.type: ScreenTools.motionEasingEnter }
+            NumberAnimation { property: "scale"; from: 0.97; to: 1; duration: ScreenTools.motionDuration; easing.type: ScreenTools.motionEasingEnter }
+        }
     }
     exit: Transition {
-        NumberAnimation { property: "opacity"; from: 1; to: 0; duration: ScreenTools.motionDurationFast; easing.type: Easing.OutCubic }
+        ParallelAnimation {
+            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: ScreenTools.motionDurationExit; easing.type: ScreenTools.motionEasingExit }
+            NumberAnimation { property: "scale"; from: 1; to: 0.98; duration: ScreenTools.motionDurationExit; easing.type: ScreenTools.motionEasingExit }
+        }
     }
 }

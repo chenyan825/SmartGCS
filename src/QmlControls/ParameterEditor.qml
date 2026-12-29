@@ -19,6 +19,28 @@ Item {
     property var    _controller:        controller
     property var    _favorites:         controller.favoriteParameterNames
     property real   _margins:           ScreenTools.defaultFontPixelHeight / 2
+    property string highlightedParamName: ""
+
+    readonly property real _fixedColsWidth: ScreenTools.defaultFontPixelWidth * (5.8 + 24 + 20)
+
+    function _colWidth(col) {
+        if (col === 0) return ScreenTools.defaultFontPixelWidth * 5.8
+        if (col === 1) return ScreenTools.defaultFontPixelWidth * 24
+        if (col === 2) return ScreenTools.defaultFontPixelWidth * 20
+        return Math.max(ScreenTools.defaultFontPixelWidth * 26, tableView.width - _fixedColsWidth - 2)
+    }
+
+    function _displayGroupName(rawName) {
+        return controller.localizedGroupName(rawName)
+    }
+
+    function focusParameter(paramName) {
+        const clean = String(paramName || "").trim()
+        highlightedParamName = clean
+        searchText.text = clean
+        controller.searchText = clean
+        forceLayoutTimer.restart()
+    }
 
     ParameterEditorController {
         id: controller
@@ -152,7 +174,8 @@ Item {
 
             QGCTextField {
                 id:                     searchText
-                placeholderText:        qsTr("Search")
+                implicitWidth:          ScreenTools.defaultFontPixelWidth * 26
+                placeholderText:        qsTr("搜索参数名 / 中英文描述…")
                 onDisplayTextChanged:   controller.searchText = displayText
             }
 
@@ -173,11 +196,68 @@ Item {
             }
         }
 
-        QGCButton {
+        RowLayout {
             Layout.alignment:   Qt.AlignRight
-            objectName:         "parameterEditor_toolsButton"
-            text:               qsTr("Tools")
-            onClicked:          toolsMenu.popup()
+            spacing:            ScreenTools.defaultFontPixelWidth * 0.8
+
+            // Instant 3-state language toggle (0 ms offline overlay switch)
+            Rectangle {
+                id: descModePill
+                objectName: "parameterEditor_descModePill"
+                implicitWidth: modeRow.implicitWidth + 4
+                implicitHeight: modeRow.implicitHeight + 4
+                radius: height / 2
+                color: qgcPal.windowCard
+                border.width: 1
+                border.color: qgcPal.borderSubtle
+
+                Row {
+                    id: modeRow
+                    anchors.centerIn: parent
+                    spacing: 2
+
+                    Repeater {
+                        model: [
+                            { key: "zh", label: "中文" },
+                            { key: "en", label: "EN" },
+                            { key: "bi", label: "双语" }
+                        ]
+
+                        Rectangle {
+                            required property var modelData
+                            readonly property bool selected: controller.descriptionMode === modelData.key
+                            objectName: "parameterEditor_mode_" + modelData.key
+                            width: modeLbl.implicitWidth + ScreenTools.defaultFontPixelWidth * 1.4
+                            height: ScreenTools.defaultFontPixelHeight * 1.55
+                            radius: height / 2
+                            color: selected ? qgcPal.accentSubtle : "transparent"
+                            border.width: selected ? 1 : 0
+                            border.color: selected ? qgcPal.brandAccent : "transparent"
+
+                            QGCLabel {
+                                id: modeLbl
+                                anchors.centerIn: parent
+                                text: modelData.label
+                                font.pointSize: ScreenTools.smallFontPointSize
+                                font.bold: selected
+                                color: selected ? qgcPal.textPrimary : qgcPal.textSecondary
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: controller.descriptionMode = modelData.key
+                            }
+                        }
+                    }
+                }
+            }
+
+            QGCButton {
+                objectName:         "parameterEditor_toolsButton"
+                text:               qsTr("Tools")
+                onClicked:          toolsMenu.popup()
+            }
         }
     }
 
@@ -206,7 +286,7 @@ Item {
             /// Group buttons
             QGCFlickable {
                 id :                groupScroll
-                width:              ScreenTools.defaultFontPixelWidth * 25
+                width:              ScreenTools.defaultFontPixelWidth * 29
                 anchors.top:        parent.top
                 anchors.bottom:     parent.bottom
                 clip:               true
@@ -233,7 +313,7 @@ Item {
                                 id:             categoryHeader
                                 anchors.left:   parent.left
                                 anchors.right:  parent.right
-                                text:           object.name
+                                text:           { void controller.descriptionMode; return _root._displayGroupName(object.name) }
                                 checked:        object == controller.currentCategory
 
                                 onCheckedChanged: {
@@ -247,8 +327,8 @@ Item {
                                 model: categoryHeader.checked ? object.groups : 0
 
                                 QGCButton {
-                                    width:          ScreenTools.defaultFontPixelWidth * 25
-                                    text:           object.name
+                                    width:          groupScroll.width - ScreenTools.defaultFontPixelWidth * 0.4
+                                    text:           { void controller.descriptionMode; return _root._displayGroupName(object.name) }
                                     height:         _rowHeight
                                     checked:        object == controller.currentGroup
                                     autoExclusive:  true
@@ -274,8 +354,7 @@ Item {
                 clip:               true
 
                 delegate: Rectangle {
-                    implicitWidth:  column === 0 ? ScreenTools.implicitCheckBoxHeight + ScreenTools.defaultFontPixelWidth
-                                                 : headerLabel.contentWidth + ScreenTools.defaultFontPixelWidth
+                    implicitWidth:  _root._colWidth(column)
                     implicitHeight: headerLabel.contentHeight + ScreenTools.defaultFontPixelHeight * 0.5
                     color:          qgcPal.windowCard
 
@@ -346,18 +425,21 @@ Item {
                 }
 
                 onTopRowChanged: forceLayoutTimer.start()
+                onWidthChanged:  forceLayoutTimer.start()
                 onModelChanged: {
                     positionViewAtRow(0, TableView.AlignLeft | TableView.AlignTop)
                     forceLayoutTimer.start()
                 }
 
                 delegate: Rectangle {
-                    implicitWidth:  column === 0 ? ScreenTools.implicitCheckBoxHeight + ScreenTools.defaultFontPixelWidth
-                                                 : column === 1 ? nameRow.implicitWidth + ScreenTools.defaultFontPixelWidth
-                                                 : column === 2 ? ScreenTools.defaultFontPixelWidth * 16
-                                                                : label.contentWidth + ScreenTools.defaultFontPixelWidth
-                    implicitHeight: label.contentHeight + ScreenTools.defaultFontPixelHeight * 0.5
-                    color:          row % 2 === 0 ? "transparent" : qgcPal.windowCard
+                    objectName:     column === 1 && fact ? ("parameterRow_" + fact.name) : ""
+                    readonly property bool _isAiHighlighted: fact && _root.highlightedParamName !== ""
+                        && fact.name.toUpperCase() === _root.highlightedParamName.toUpperCase()
+                    implicitWidth:  _root._colWidth(column)
+                    implicitHeight: Math.max(ScreenTools.defaultFontPixelHeight * 1.9, label.contentHeight + ScreenTools.defaultFontPixelHeight * 0.5)
+                    color:          _isAiHighlighted ? Qt.rgba(qgcPal.brandAccent.r, qgcPal.brandAccent.g, qgcPal.brandAccent.b, 0.22)
+                                                     : (row % 2 === 0 ? "transparent" : qgcPal.windowCard)
+                    Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
                     clip:           true
 
                     // Bottom grid line
@@ -422,34 +504,42 @@ Item {
                         id:                 label
                         visible:            column !== 0 && column !== 1
                         anchors.left:       parent.left
+                        anchors.right:      parent.right
                         anchors.leftMargin: ScreenTools.defaultFontPixelWidth / 2
+                        anchors.rightMargin: ScreenTools.defaultFontPixelWidth / 2
                         anchors.verticalCenter: parent.verticalCenter
-                        width:              column == 2 ? ScreenTools.defaultFontPixelWidth * 15 : implicitWidth
                         text:               column == 2 ? col1String() : display
                         color:              column == 2 && fact.defaultValueAvailable && !fact.valueEqualsDefault ? qgcPal.modifiedParamValue : qgcPal.textPrimary
                         font.bold:          column == 2 && fact.defaultValueAvailable && !fact.valueEqualsDefault
                         maximumLineCount:   1
-                        elide:              column == 2 ? Text.ElideRight : Text.ElideNone
+                        elide:              Text.ElideRight
 
                         function col1String() {
+                            void controller.descriptionMode
                             if (fact.enumStrings.length === 0) {
                                 return fact.valueString + " " + fact.units
                             }
                             if (fact.bitmaskStrings.length != 0) {
-                                return fact.selectedBitmaskStrings.join(',')
+                                return controller.localizedSelectedBitmaskStrings(fact).join(',')
                             }
-                            return fact.enumStringValue
+                            return controller.localizedEnumStringValue(fact)
                         }
                     }
 
                     QGCMouseArea {
+                        id:           cellMouse
                         anchors.fill: parent
                         visible:      column !== 0
+                        hoverEnabled: column === 3
                         onClicked: mouse => {
                             _editorDialogFact = fact
                             editorDialogFactory.open()
                         }
                     }
+
+                    ToolTip.visible: column === 3 && cellMouse.containsMouse && label.truncated
+                    ToolTip.delay:   400
+                    ToolTip.text:    column === 3 ? String(display) : ""
                 }
             }
         }

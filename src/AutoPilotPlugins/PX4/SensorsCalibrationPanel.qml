@@ -49,6 +49,7 @@ ConfigRowsPanel {
     signal largeVehicleRequested(real heading)
 
     readonly property bool      _orientationKind:   kind === "accel" || kind === "compass"
+    readonly property bool      _orientationGrid:   width >= ScreenTools.defaultFontPixelWidth * 56
     readonly property string    _kindName:          kind === "accel" ? qsTr("Accelerometer") : kind === "compass" ? qsTr("Compass") : title
     readonly property string    _phase: {
         if (ready) {
@@ -380,68 +381,26 @@ ConfigRowsPanel {
         }
     }
 
-    RowLayout {
-        Layout.fillWidth:   true
-        spacing:            ScreenTools.defaultFontPixelWidth
-        visible:            control._orientationKind
+    GridLayout {
+        Layout.fillWidth:       true
+        Layout.alignment:       Qt.AlignTop
+        columns:                control._orientationGrid ? 3 : 2
+        uniformCellWidths:      true
+        columnSpacing:          ScreenTools.defaultFontPixelWidth * 1.2
+        rowSpacing:             ScreenTools.defaultFontPixelHeight * 0.85
+        visible:                control._orientationKind
 
-        SensorsCalibrationStage {
-            vehicleKind:            control.vehicleKind
-            Layout.fillWidth:       true
-            Layout.fillHeight:      true
-            Layout.preferredWidth:  ScreenTools.defaultFontPixelWidth * 40
-            side: {
-                if (control._phase === "done" || control._phase === "failed") {
-                    return "level"
-                }
-                return control._detected !== "" ? control._detected : (control._suggested !== "" ? control._suggested : "level")
-            }
-            rotating:   control.kind === "compass" && control._detected !== "" && control._phase === "running"
-            instruction: {
-                if (control._phase !== "running" || control._detected === "") {
-                    return ""
-                }
-                return control.kind === "compass" ? qsTr("Rotate") : qsTr("Hold still")
-            }
-            active:     control._detected !== ""
-            mark:       control._phase === "done" ? "ok" : control._phase === "failed" ? "error" : ""
-            tag: {
-                if (control._phase === "ready") {
-                    return qsTr("Start here")
-                }
-                if (control._phase !== "running") {
-                    return ""
-                }
-                return control._detected !== "" ? qsTr("Detected") : qsTr("Suggested")
-            }
-            caption: {
-                if (control._phase === "done") {
-                    return qsTr("All sides done")
-                }
-                if (control._phase === "failed") {
-                    return qsTr("Calibration incomplete")
-                }
-                return Orientation.sideName(control._detected !== "" ? control._detected : control._suggested)
-            }
-        }
+        Repeater {
+            model: control._sideIds
 
-        ColumnLayout {
-            Layout.fillWidth:       true
-            Layout.preferredWidth:  ScreenTools.defaultFontPixelWidth * 34
-            Layout.alignment:       Qt.AlignTop
-            spacing:                ScreenTools.defaultFontPixelHeight * 0.3
+            SensorsSideRow {
+                required property string modelData
 
-            Repeater {
-                model: control._sideIds
-
-                SensorsSideRow {
-                    required property string modelData
-
-                    objectName:         control._sideObjectName(modelData)
-                    side:               modelData
-                    calState:           control._sideState(modelData)
-                    suggested:          control._phase !== "done" && control._phase !== "failed" && control._detected === "" && modelData === control._suggested
-                }
+                objectName:         control._sideObjectName(modelData)
+                side:               modelData
+                card:               true
+                calState:           control._sideState(modelData)
+                suggested:          control._phase !== "done" && control._phase !== "failed" && control._detected === "" && modelData === control._suggested
             }
         }
     }

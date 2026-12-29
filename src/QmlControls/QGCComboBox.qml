@@ -25,7 +25,8 @@ T.ComboBox {
     leftPadding: padding + (!control.mirrored || !indicator || !indicator.visible ? 0 : indicator.width + spacing)
     rightPadding: padding + (control.mirrored || !indicator || !indicator.visible ? 0 : indicator.width)
 
-    property real _popupWidth: width
+    property real _contentPopupWidth: 0
+    property real _popupWidth: Math.max(width, _contentPopupWidth)
     property real _largestTextWidth: 0
     property bool _onCompleted: false
     property bool _showHighlight: enabled && (pressed || hovered || popup.visible)
@@ -52,7 +53,7 @@ T.ComboBox {
                 textMetrics.text = control.textAt(i)
                 _largestTextWidth = Math.max(textMetrics.width, _largestTextWidth)
             }
-            _popupWidth = _largestTextWidth + itemDelegateMetrics.leftPadding + itemDelegateMetrics.rightPadding
+            _contentPopupWidth = _largestTextWidth + itemDelegateMetrics.leftPadding + itemDelegateMetrics.rightPadding
         }
     }
 
@@ -89,8 +90,10 @@ T.ComboBox {
         background: Rectangle {
             radius: ScreenTools.defaultBorderRadius
             color: control.currentIndex === index ? qgcPal.accentSubtle : (highlighted ? qgcPal.windowCard : qgcPal.windowPanel)
-            border.width: control.currentIndex === index ? 1 : 0
-            border.color: qgcPal.accent
+            border.width: 1
+            border.color: control.currentIndex === index ? qgcPal.accent : "transparent"
+            Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
+            Behavior on border.color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
         }
 
         highlighted: control.highlightedIndex === index
@@ -104,6 +107,8 @@ T.ComboBox {
         width: height
         source: "/qmlimages/arrow-down.png"
         color: qgcPal.textPrimary
+        rotation: control.popup.visible ? 180 : 0
+        Behavior on rotation { NumberAnimation { duration: ScreenTools.motionDuration; easing.type: ScreenTools.motionEasing } }
     }
 
     // The label of the button
@@ -120,7 +125,7 @@ T.ComboBox {
         border.color: _showHighlight ? qgcPal.accent : qgcPal.borderSubtle
         border.width: 1
         radius: ScreenTools.defaultBorderRadius
-        Behavior on border.color { ColorAnimation { duration: ScreenTools.motionDurationFast } }
+        Behavior on border.color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
     }
 
     popup: T.Popup {
@@ -155,10 +160,16 @@ T.ComboBox {
         }
 
         enter: Transition {
-            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: ScreenTools.motionDuration; easing.type: Easing.OutCubic }
+            ParallelAnimation {
+                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: ScreenTools.motionDuration; easing.type: ScreenTools.motionEasingEnter }
+                NumberAnimation { property: "scale"; from: 0.97; to: 1; duration: ScreenTools.motionDuration; easing.type: ScreenTools.motionEasingEnter }
+            }
         }
         exit: Transition {
-            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: ScreenTools.motionDurationFast; easing.type: Easing.OutCubic }
+            ParallelAnimation {
+                NumberAnimation { property: "opacity"; from: 1; to: 0; duration: ScreenTools.motionDurationExit; easing.type: ScreenTools.motionEasingExit }
+                NumberAnimation { property: "scale"; from: 1; to: 0.98; duration: ScreenTools.motionDurationExit; easing.type: ScreenTools.motionEasingExit }
+            }
         }
     }
 }

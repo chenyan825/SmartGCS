@@ -247,6 +247,10 @@ Item {
     }
 
     function _beginQuickRoute(sides) {
+        if (_quickEditorOpen && _shapeSides === sides) {
+            _quickEditorOpen = false
+            return
+        }
         if (!_canInsert || !_activateMissionTool()) {
             return
         }
@@ -256,6 +260,16 @@ Item {
         _quickEditorOpen = true
         if (width < ScreenTools.defaultFontPixelWidth * 100) {
             rightPanel._closePanel()
+        }
+    }
+
+    Shortcut {
+        sequence: "Escape"
+        enabled: _root.visible && (_addWaypointOnClick || _addROIOnClick || _quickEditorOpen)
+        onActivated: {
+            _addWaypointOnClick = false
+            _addROIOnClick = false
+            _quickEditorOpen = false
         }
     }
 
@@ -568,10 +582,12 @@ Item {
         anchors.top: parent.top
         anchors.topMargin: _floatingChrome ? _toolsMargin * 2 : 0
         anchors.horizontalCenter: parent.horizontalCenter
-        width: _floatingChrome ? Math.min(Math.max(0, _root.width - _toolsMargin * 4), preferredWidth) : parent.width
+        anchors.horizontalCenterOffset: _floatingChrome ? (_navInset - _edgeInset) / 2 : 0
+        width: _floatingChrome ? Math.min(Math.max(0, _root.width - _navInset - _edgeInset - _toolsMargin * 4), preferredWidth) : parent.width
         z: QGroundControl.zOrderWidgets + 2
         floatingChrome: _floatingChrome
         planMasterController: _planMasterController
+        simSpawnCenter: function() { return (geoMap && geoMap.center) ? geoMap.center : null }
         statusHint: {
             if (_editingLayer === _layerPlan) {
                 if (_missionController.homePositionFromVehicle) {
@@ -747,9 +763,10 @@ Item {
             anchors.top: parent.top
             anchors.topMargin: planToolBar.y + planToolBar.height + _toolsMargin
             anchors.horizontalCenter: parent.horizontalCenter
+            anchors.horizontalCenterOffset: _floatingChrome ? (_navInset - _edgeInset) / 2 : 0
             visible: _floatingChrome
             z: QGroundControl.zOrderWidgets + 1
-            width: Math.max(0, Math.min(routeActions.implicitWidth + _unit * 0.75, parent.width - _toolsMargin * 4))
+            width: Math.max(0, Math.min(routeActions.implicitWidth + _unit * 0.75, parent.width - _navInset - _edgeInset - _toolsMargin * 4))
             height: _unit * 3.15
             radius: ScreenTools.cardBorderRadius
             color: qgcPal.windowTransparent
@@ -907,6 +924,26 @@ Item {
             canInsert: _root._canInsert
             onCloseRequested: _quickEditorOpen = false
             onAddRequested: (coordinates, altitude) => _root._insertQuickRoute(coordinates, altitude)
+        }
+
+        Loader {
+            id: planSimControlLoader
+            active: _floatingChrome && typeof simulationManager !== "undefined" && simulationManager !== null
+            source: "qrc:/Custom/qml/QGroundControl/Controls/SimControlPill.qml"
+            anchors.top: routeToolbar.bottom
+            anchors.topMargin: _toolsMargin
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.horizontalCenterOffset: (_navInset - _edgeInset) / 2
+            z: QGroundControl.zOrderWidgets + 2
+            onLoaded: {
+                if (item) {
+                    item.inPlanView = true
+                    item.planController = Qt.binding(() => _root._planMasterController)
+                    item.switchToFlyRequested.connect(function() {
+                        mainWindow.showFlyView()
+                    })
+                }
+            }
         }
 
         PlanViewRightPanel {
@@ -1072,7 +1109,11 @@ Item {
             }
 
             function _toggleMissionStatusVisibility() {
-                _planViewSettings.showMissionItemStatus.rawValue = _planViewSettings.showMissionItemStatus.rawValue ? false : true
+                const nextVisible = !_planViewSettings.showMissionItemStatus.rawValue
+                _planViewSettings.showMissionItemStatus.rawValue = nextVisible
+                if (!nextVisible) {
+                    _showDetailedStats = false
+                }
             }
 
             ColumnLayout {

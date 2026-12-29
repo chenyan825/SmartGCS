@@ -41,10 +41,10 @@ Popup {
     margins:            0
 
     enter: Transition {
-        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: ScreenTools.motionDuration; easing.type: Easing.OutCubic }
+        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: ScreenTools.motionDuration; easing.type: ScreenTools.motionEasingEnter }
     }
     exit: Transition {
-        NumberAnimation { property: "opacity"; from: 1; to: 0; duration: ScreenTools.motionDurationFast; easing.type: Easing.OutCubic }
+        NumberAnimation { property: "opacity"; from: 1; to: 0; duration: ScreenTools.motionDurationExit; easing.type: ScreenTools.motionEasingExit }
     }
 
     default property alias dialogContent: dialogContentParent.data
@@ -213,6 +213,8 @@ Popup {
         radius:         ScreenTools.panelBorderRadius
         border.width:   1
         border.color:   _qgcPal.borderSubtle
+        scale:          root.visible ? 1.0 : 0.97
+        Behavior on scale { NumberAnimation { duration: root.visible ? ScreenTools.motionDuration : ScreenTools.motionDurationExit; easing.type: root.visible ? ScreenTools.motionEasingEnter : ScreenTools.motionEasingExit } }
     }
 
     ColumnLayout {
@@ -221,6 +223,8 @@ Popup {
         x:                  _contentMargin
         y:                  _contentMargin
         spacing:            _contentMargin
+        scale:              root.visible ? 1.0 : 0.97
+        Behavior on scale { NumberAnimation { duration: root.visible ? ScreenTools.motionDuration : ScreenTools.motionDurationExit; easing.type: root.visible ? ScreenTools.motionEasingEnter : ScreenTools.motionEasingExit } }
 
         RowLayout {
             id:                     titleRowLayout

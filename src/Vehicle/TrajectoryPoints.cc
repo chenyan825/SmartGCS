@@ -43,7 +43,12 @@ void TrajectoryPoints::_vehicleCoordinateChanged(QGeoCoordinate coordinate)
                 _lastDirection = newDirection;
                 _lastPoint = coordinate;
                 _points.append(QVariant::fromValue(coordinate));
-                emit pointAdded(coordinate);
+                if (_points.size() > _maxPoints) {
+                    _points.remove(0, qMin(_trimBatch, _points.size() - 1));
+                    emit pathReplaced();
+                } else {
+                    emit pointAdded(coordinate);
+                }
             } else {
                 // The new position IS colinear with the last segment. Don't add a new point, just update
                 // the last point to be the new position.
@@ -74,6 +79,7 @@ void TrajectoryPoints::stop(void)
 void TrajectoryPoints::clear(void)
 {
     _points.clear();
+    _points.squeeze();
     _lastPoint = QGeoCoordinate();
     _lastDirection = QVector3D();
     emit pointsCleared();

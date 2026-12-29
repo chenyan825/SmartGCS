@@ -2882,6 +2882,11 @@ void Vehicle::_initializeCsv()
     if (!SettingsManager::instance()->mavlinkSettings()->saveCsvTelemetry()->rawValue().toBool()) {
         return;
     }
+    if (const SharedLinkInterfacePtr primaryLink = _vehicleLinkManager ? _vehicleLinkManager->primaryLink().lock() : nullptr) {
+        if (primaryLink->linkConfiguration() && primaryLink->linkConfiguration()->type() == LinkConfiguration::TypeMock) {
+            return;
+        }
+    }
     QString now = QDateTime::currentDateTime().toString("yyyy-MM-dd hh-mm-ss");
     QString fileName = QString("%1 vehicle%2.csv").arg(now).arg(_systemID);
     QDir saveDir(SettingsManager::instance()->appSettings()->telemetrySavePath());

@@ -35,6 +35,15 @@ Item {
     property string mapType: QGroundControl.settingsManager.flightMapSettings.mapProvider.rawValue
                              + " " + QGroundControl.settingsManager.flightMapSettings.mapType.rawValue
 
+    Connections {
+        target: QGroundControl.settingsManager.appSettings.tiandituToken
+        function onRawValueChanged() {
+            if (root.mapType.startsWith("TianDiTu ")) {
+                Qt.callLater(patchModel.reloadImagery)
+            }
+        }
+    }
+
     /// false: flat ground with no elevation fetches, for a plain 2D map
     property bool terrain: true
 

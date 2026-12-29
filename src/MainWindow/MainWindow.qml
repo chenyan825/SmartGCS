@@ -38,6 +38,7 @@ ApplicationWindow {
     /// Saves main window position and size and re-opens it in the same position and size next time
     MainWindowSavedState {
         window: mainWindow
+        suspendSaving: mainWindow._configurationPreviousVisibility !== -1
     }
 
     QtObject {
@@ -68,7 +69,7 @@ ApplicationWindow {
 
     readonly property real      _topBottomMargins:          ScreenTools.defaultFontPixelHeight * 0.5
     readonly property real      flyNavigationWidth:         navigationRail.visible ? navigationRail.width : 0
-    readonly property real      flyRightOverlayInset:       aiEdgeToggle.visible ? aiEdgeToggle.width : 0
+    readonly property real      flyRightOverlayInset:       Math.max(aiSideDock.width, aiEdgeToggle.visible ? aiEdgeToggle.width : 0)
 
     //-------------------------------------------------------------------------
     //-- Global Scope Variables
@@ -139,12 +140,14 @@ ApplicationWindow {
         flyView.visible = false
         planView.visible = true
         toolDrawer.visible = false
+        if (aiSideDock._choreo) aiSideDock._choreo.recordCurrentView("plan")
     }
 
     function showFlyView() {
         flyView.visible = true
         planView.visible = false
         toolDrawer.visible = false
+        if (aiSideDock._choreo) aiSideDock._choreo.recordCurrentView("fly")
     }
 
     function showTool(toolTitle, toolSource, toolIcon) {
@@ -157,10 +160,46 @@ ApplicationWindow {
 
     function showAnalyzeTool() {
         showTool(qsTr("Analyze Tools"), "qrc:/qml/QGroundControl/AnalyzeView/AnalyzeView.qml", "/qmlimages/Analyze.svg")
+        if (aiSideDock._choreo) aiSideDock._choreo.recordCurrentView("analyze")
     }
 
     function showVehicleConfig() {
         showTool(qsTr("Vehicle Configuration"), "qrc:/qml/QGroundControl/VehicleSetup/VehicleConfigView.qml", "/qmlimages/Gears.svg")
+        if (aiSideDock._choreo) aiSideDock._choreo.recordCurrentView("configure")
+    }
+
+    readonly property bool configurationActive: toolDrawer.visible && toolDrawer.vehicleSetup
+    readonly property bool configurationFullScreen: configurationActive && visibility === Window.FullScreen
+    property int _configurationPreviousVisibility: -1
+
+    onConfigurationActiveChanged: {
+        if (!configurationActive && _configurationPreviousVisibility !== -1) {
+            restoreConfigurationWindow()
+        }
+    }
+
+    function restoreConfigurationWindow() {
+        if (_configurationPreviousVisibility === Window.Maximized) {
+            showMaximized()
+        } else {
+            showNormal()
+        }
+        _configurationPreviousVisibility = -1
+    }
+
+    function toggleConfigurationFullScreen() {
+        if (configurationFullScreen) {
+            restoreConfigurationWindow()
+        } else if (configurationActive) {
+            _configurationPreviousVisibility = visibility
+            showFullScreen()
+        }
+    }
+
+    Shortcut {
+        sequence: "F11"
+        enabled: mainWindow.configurationActive && !ScreenTools.isMobile
+        onActivated: mainWindow.toggleConfigurationFullScreen()
     }
 
     function showVehicleConfigParametersPage() {
@@ -178,7 +217,8 @@ ApplicationWindow {
 
     function showSettingsTool(settingsPage = "") {
         showTool(qsTr("Application Settings"), "qrc:/qml/QGroundControl/Controls/AppSettings.qml", "/qmlimages/Gears.svg")
-        if (settingsPage !== "") {
+        if (aiSideDock._choreo) aiSideDock._choreo.recordCurrentView("settings")
+        if (settingsPage !== "" && toolDrawerLoader.item && typeof toolDrawerLoader.item.showSettingsPage === "function") {
             toolDrawerLoader.item.showSettingsPage(settingsPage)
         }
     }
@@ -351,7 +391,7 @@ ApplicationWindow {
         anchors.top:            parent.top
         anchors.bottom:         parent.bottom
         anchors.left:           parent.left
-        anchors.right:          aiSideDock.left
+        anchors.right:          parent.right
         clip:                   true
         enabled:                !toolDrawer.visible
     }
@@ -362,7 +402,7 @@ ApplicationWindow {
         anchors.top:    parent.top
         anchors.bottom: parent.bottom
         anchors.left:   parent.left
-        anchors.right:  aiSideDock.left
+        anchors.right:  parent.right
         clip:           true
         visible:        false
         enabled:        !toolDrawer.visible
@@ -436,8 +476,10 @@ ApplicationWindow {
                             background: Rectangle {
                                 radius: ScreenTools.defaultBorderRadius
                                 color: navigationButton.selected || navigationButton.hovered || navigationButton.down ? qgcPal.accentSubtle : "transparent"
+                                border.width: 1
                                 border.color: navigationButton.selected || navigationButton.activeFocus ? qgcPal.accent : "transparent"
-                                Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast } }
+                                Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
+                                Behavior on border.color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
                             }
 
                             contentItem: Item {
@@ -451,6 +493,7 @@ ApplicationWindow {
                                         height: width
                                         source: modelData.icon
                                         color: navigationButton.selected ? qgcPal.accent : qgcPal.textPrimary
+                                        Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
                                     }
                                     QGCLabel {
                                         id: navigationLabel
@@ -458,6 +501,7 @@ ApplicationWindow {
                                         width: parent.width
                                         text: navigationButton.text
                                         color: navigationButton.selected ? qgcPal.accent : qgcPal.textPrimary
+                                        Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
                                         font.pointSize: ScreenTools.defaultFontPointSize
                                         horizontalAlignment: Text.AlignHCenter
                                         elide: Text.ElideRight
@@ -469,6 +513,10 @@ ApplicationWindow {
                             onClicked: {
                                 if (!mainWindow.allowViewSwitch()) return
                                 mainWindow.closeIndicatorDrawer()
+                                if (navigationButton.selected && toolDrawer.visible && modelData.page !== "fly" && modelData.page !== "plan") {
+                                    toolDrawer.visible = false
+                                    return
+                                }
                                 switch (modelData.page) {
                                 case "fly": mainWindow.showFlyView(); break
                                 case "plan": mainWindow.showPlanView(); break
@@ -484,56 +532,94 @@ ApplicationWindow {
         }
     }
 
-    // VS Code / Antigravity style docked right AI sidebar with safe resize sash
+    // Floating rounded glass AI sidebar (matches navigation rail, plan editor & toolbar chrome)
     Item {
         id: aiSideDock
         readonly property var _ai: typeof aiChatManager !== "undefined" ? aiChatManager : null
+        readonly property var _choreo: _ai ? _ai.uiChoreographer : null
         readonly property bool _open: _ai ? _ai.sidebarOpen : false
+        property bool _hasOpened: false
+        on_OpenChanged: if (_open) _hasOpened = true
         readonly property int _pending: _ai ? _ai.pendingCount : 0
         readonly property bool _busy: _ai ? _ai.busy : false
-        readonly property real _minWidth: Math.min(280, Math.max(0, mainWindow.width - 80))
+        readonly property real _outerGap: ScreenTools.defaultFontPixelWidth * 1.5
+        readonly property real _minWidth: Math.min(296, Math.max(0, mainWindow.width - 80))
         readonly property real _maxWidth: Math.max(_minWidth, Math.min(Math.round(mainWindow.width * 0.72),
             mainWindow.width - Math.max(340, ScreenTools.defaultFontPixelWidth * 48)))
         property real desiredWidth: 400
+        readonly property real _targetWidth: Math.max(_minWidth, Math.min(desiredWidth, _maxWidth))
         property bool resizing: false
         visible: _ai !== null
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         anchors.right: parent.right
-        width: _open ? Math.max(_minWidth, Math.min(desiredWidth, _maxWidth)) : 0
+        width: _open ? (_targetWidth + _outerGap) : 0
         clip: true
         z: 120
 
         Behavior on width {
             enabled: !aiSideDock.resizing
-            NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+            NumberAnimation {
+                duration: aiSideDock._open ? ScreenTools.motionDuration : ScreenTools.motionDurationExit
+                easing.type: aiSideDock._open ? ScreenTools.motionEasingEnter : ScreenTools.motionEasingExit
+            }
         }
 
-        Loader {
-            id: aiSidebarLoader
-            anchors.fill: parent
-            active: aiSideDock._ai !== null
+        // Floating rounded card container (eliminates sharp black square borders)
+        Rectangle {
+            id: aiDockCard
+            x: 0
+            y: aiSideDock._outerGap
+            width: Math.max(0, aiSideDock._targetWidth)
+            height: Math.max(0, aiSideDock.height - aiSideDock._outerGap * 2)
+            radius: ScreenTools.cardBorderRadius
+            color: qgcPal.windowTransparent
+            border.width: 1
+            border.color: aiSideDock.resizing || resizeSash.containsMouse ? qgcPal.brandAccent : qgcPal.borderSubtle
+            clip: true
+            opacity: aiSideDock._open ? 1.0 : 0.0
             visible: aiSideDock.width > 1
-            source: "qrc:/Custom/qml/QGroundControl/Controls/AiChatSidebar.qml"
-            onLoaded: {
-                if (item && item.closeRequested) {
-                    item.closeRequested.connect(function() {
-                        if (aiSideDock._ai) aiSideDock._ai.sidebarOpen = false
-                    })
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: aiSideDock._open ? ScreenTools.motionDurationFast : ScreenTools.motionDurationExit
+                    easing.type: aiSideDock._open ? ScreenTools.motionEasingEnter : ScreenTools.motionEasingExit
                 }
             }
-            onStatusChanged: {
-                if (status === Loader.Error) {
-                    console.error("Failed to load AiChatSidebar.qml")
+            Behavior on border.color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
+
+            DeadMouseArea { anchors.fill: parent }
+
+            Loader {
+                id: aiSidebarLoader
+                anchors.fill: parent
+                active: aiSideDock._ai !== null && (aiSideDock._hasOpened || aiSideDock._open)
+                source: "qrc:/Custom/qml/QGroundControl/Controls/AiChatSidebar.qml"
+                onLoaded: {
+                    if (item) {
+                        item.hostActive = Qt.binding(() => aiSideDock._open)
+                        if (item.closeRequested) {
+                            item.closeRequested.connect(function() {
+                                if (aiSideDock._ai) aiSideDock._ai.sidebarOpen = false
+                            })
+                        }
+                    }
+                }
+                onStatusChanged: {
+                    if (status === Loader.Error) {
+                        console.error("Failed to load AiChatSidebar.qml")
+                    }
                 }
             }
         }
 
         Rectangle {
-            anchors.left: parent.left
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            width: 2
+            anchors.left: aiDockCard.left
+            anchors.top: aiDockCard.top
+            anchors.bottom: aiDockCard.bottom
+            anchors.topMargin: ScreenTools.panelBorderRadius
+            anchors.bottomMargin: ScreenTools.panelBorderRadius
+            width: 3
+            radius: 1.5
             visible: aiSideDock._open && (resizeSash.containsMouse || aiSideDock.resizing)
             color: resizeSash.pressed ? qgcPal.brandAccent : qgcPal.accent
             z: 16
@@ -541,12 +627,12 @@ ApplicationWindow {
 
         MouseArea {
             id: resizeSash
-            anchors.left: parent.left
-            anchors.leftMargin: 0
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
+            anchors.left: aiDockCard.left
+            anchors.leftMargin: -4
+            anchors.top: aiDockCard.top
+            anchors.bottom: aiDockCard.bottom
             objectName: "smartAiResizeSash"
-            width: ScreenTools.defaultFontPixelWidth
+            width: ScreenTools.defaultFontPixelWidth + 4
             visible: aiSideDock._open
             hoverEnabled: true
             preventStealing: true
@@ -559,65 +645,77 @@ ApplicationWindow {
                 if (!pressed) return
                 var pt = mapToItem(mainWindow.contentItem, mouse.x, mouse.y)
                 aiSideDock.desiredWidth = Math.max(aiSideDock._minWidth,
-                                                   Math.min(aiSideDock._maxWidth, mainWindow.width - pt.x))
+                                                   Math.min(aiSideDock._maxWidth, mainWindow.width - pt.x - aiSideDock._outerGap))
             }
         }
     }
 
-    // Vertically draggable right-edge handle (AI ‹)
+    // Draggable floating AI Quick Bar (shown while right sidebar is collapsed)
+    Loader {
+        id: aiQuickBarLoader
+        anchors.fill: parent
+        active: aiSideDock._ai !== null
+        source: "qrc:/Custom/qml/QGroundControl/Controls/AiQuickBar.qml"
+        z: 122
+        onLoaded: {
+            if (item) {
+                item.aiManager = Qt.binding(() => aiSideDock._ai)
+                item.voiceManager = Qt.binding(() => typeof voiceInput !== "undefined" ? voiceInput : null)
+                item.choreographer = Qt.binding(() => aiSideDock._choreo)
+                item.sidebarOpen = Qt.binding(() => aiSideDock._open)
+                item.suppressed = Qt.binding(() => toolDrawer.visible)
+                item.expandSidebarRequested.connect(function() {
+                    if (aiSideDock._ai) aiSideDock._ai.sidebarOpen = true
+                })
+            }
+        }
+    }
+
+    // Refined slim right-edge pill handle (AI ‹)
     Rectangle {
         id: aiEdgeToggle
-        property real yRatio: 0.36
+        property real yRatio: 0.38
         property bool _draggingY: false
-        visible: aiSideDock._ai !== null && !aiSideDock._open
+        opacity: aiSideDock._ai !== null && !aiSideDock._open ? 1 : 0
+        visible: opacity > 0
+        Behavior on opacity { NumberAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
         anchors.right: aiSideDock.left
+        anchors.rightMargin: 6
         y: Math.max(ScreenTools.toolbarHeight + 16,
                     Math.min(parent.height - height - 16,
                              Math.round(parent.height * yRatio - height / 2)))
         objectName: "smartAiEdgeToggle"
-        width: ScreenTools.defaultFontPixelHeight * 1.25
-        height: ScreenTools.defaultFontPixelHeight * 3.2
-        radius: ScreenTools.defaultBorderRadius
+        width: edgeMouse.containsMouse || aiSideDock._pending > 0
+               ? ScreenTools.defaultFontPixelHeight * 1.45
+               : ScreenTools.defaultFontPixelHeight * 0.9
+        height: ScreenTools.defaultFontPixelHeight * 3.1
+        radius: width / 2
         z: 125
         color: edgeMouse.pressed || edgeMouse.containsMouse ? qgcPal.accentSubtle : qgcPal.windowTransparent
         border.color: aiSideDock._pending > 0 ? qgcPal.warningText
-                      : (edgeMouse.containsMouse ? qgcPal.accent : qgcPal.borderSubtle)
+                      : (edgeMouse.containsMouse ? qgcPal.brandAccent : qgcPal.borderSubtle)
         border.width: 1
-
-        Rectangle {
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            anchors.margins: 1
-            width: 8
-            color: parent.color
-        }
+        Behavior on width { NumberAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
+        Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
+        Behavior on border.color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
 
         Column {
             anchors.centerIn: parent
-            spacing: 3
+            spacing: 2
 
             Rectangle {
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: 6
                 height: 6
                 radius: 3
-                color: aiSideDock._pending > 0 ? qgcPal.warningText
-                       : qgcPal.accent
+                color: aiSideDock._pending > 0 ? qgcPal.warningText : qgcPal.brandAccent
             }
 
             QGCLabel {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: aiSideDock._pending > 0 ? "!" : "AI"
-                color: qgcPal.textPrimary
-                font.pointSize: ScreenTools.smallFontPointSize
-                font.bold: true
-            }
-
-            QGCLabel {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: "‹"
-                color: edgeMouse.containsMouse ? qgcPal.accent : qgcPal.textSecondary
+                visible: edgeMouse.containsMouse || aiSideDock._pending > 0
+                text: aiSideDock._pending > 0 ? "!" : "‹"
+                color: edgeMouse.containsMouse ? qgcPal.brandAccent : qgcPal.textSecondary
                 font.bold: true
             }
         }
@@ -658,6 +756,154 @@ ApplicationWindow {
     }
 
     Shortcut { sequence: "Ctrl+L"; onActivated: if (aiSideDock._ai) aiSideDock._ai.toggleSidebar() }
+    Shortcut {
+        sequence: "Escape"
+        enabled: toolDrawer.visible && !indicatorDrawer.visible
+        onActivated: if (mainWindow.allowViewSwitch()) toolDrawer.visible = false
+    }
+    Shortcut {
+        sequence: "Escape"
+        enabled: !toolDrawer.visible && !indicatorDrawer.visible && aiSideDock._open
+        onActivated: if (aiSideDock._ai) aiSideDock._ai.sidebarOpen = false
+    }
+    Shortcut {
+        sequence: "Escape"
+        enabled: !toolDrawer.visible && !indicatorDrawer.visible && !aiSideDock._open && aiSideDock._choreo && aiSideDock._choreo.active
+        onActivated: aiSideDock._choreo.dismiss()
+    }
+
+    // MQTTX-style zero-cursor spotlight & inline confirm/undo/return capsule
+    Loader {
+        id: aiSpotlightLoader
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        anchors.right: aiSideDock.left
+        active: aiSideDock._choreo !== null && aiSideDock._choreo.active
+        source: "qrc:/Custom/qml/QGroundControl/Controls/AiUiSpotlightOverlay.qml"
+        z: 115
+        onLoaded: {
+            if (item) {
+                item.choreographer = aiSideDock._choreo
+                item.searchRoot = mainWindow.contentItem
+                item.bottomClearance = Qt.binding(() => (!aiSideDock._open ? ScreenTools.defaultFontPixelHeight * 7.2 : 0))
+                if (aiSideDock._choreo && aiSideDock._choreo.active) {
+                    Qt.callLater(function() {
+                        if (aiSpotlightLoader.item) aiSpotlightLoader.item.triggerLocate()
+                    })
+                }
+            }
+        }
+    }
+
+    property var _pendingAiNavStep: null
+    property bool _pendingAiNavPageOpened: false
+    property bool _pendingAiNavSubDone: false
+    property int _pendingAiNavRetries: 0
+
+    function _findItemWithMethod(node, methodName, depth) {
+        if (!node || depth > 28) return null
+        if (typeof node[methodName] === "function") return node
+        const kids = node.children
+        if (!kids) return null
+        for (let i = 0; i < kids.length; i++) {
+            const hit = _findItemWithMethod(kids[i], methodName, depth + 1)
+            if (hit) return hit
+        }
+        return null
+    }
+
+    Timer {
+        id: aiNavRetryTimer
+        interval: 60
+        repeat: true
+        onTriggered: {
+            const step = mainWindow._pendingAiNavStep
+            if (!step) { stop(); return }
+            mainWindow._pendingAiNavRetries++
+            const kind = step.pageKind
+            if (kind === "settings") {
+                if (toolDrawerLoader.item && typeof toolDrawerLoader.item.showSettingsPage === "function") {
+                    if (!mainWindow._pendingAiNavPageOpened && step.pageKey !== "") {
+                        toolDrawerLoader.item.showSettingsPage(step.pageKey)
+                        mainWindow._pendingAiNavPageOpened = true
+                    }
+                    if (step.subAction === "selectTianDiTu" && !mainWindow._pendingAiNavSubDone) {
+                        const mp = mainWindow._findItemWithMethod(toolDrawerLoader.item, "selectTianDiTu", 0)
+                        if (mp) {
+                            mp.selectTianDiTu()
+                            mainWindow._pendingAiNavSubDone = true
+                        }
+                    } else if (step.subAction !== "selectTianDiTu") {
+                        mainWindow._pendingAiNavSubDone = true
+                    }
+                    if (mainWindow._pendingAiNavSubDone) {
+                        if (aiSpotlightLoader.item) aiSpotlightLoader.item.triggerLocate()
+                        stop()
+                        return
+                    }
+                }
+            } else if (kind === "config_params") {
+                if (toolDrawerLoader.item && typeof toolDrawerLoader.item.showParametersPanel === "function") {
+                    if (!mainWindow._pendingAiNavPageOpened) {
+                        toolDrawerLoader.item.showParametersPanel()
+                        mainWindow._pendingAiNavPageOpened = true
+                    }
+                    if (!mainWindow._pendingAiNavSubDone) {
+                        const pe = mainWindow._findItemWithMethod(toolDrawerLoader.item, "focusParameter", 0)
+                        if (pe) {
+                            if (step.searchQuery !== "") {
+                                pe.focusParameter(step.searchQuery)
+                            }
+                            mainWindow._pendingAiNavSubDone = true
+                            if (aiSpotlightLoader.item) aiSpotlightLoader.item.triggerLocate()
+                            stop()
+                            return
+                        }
+                    }
+                }
+            } else {
+                if (aiSpotlightLoader.item) aiSpotlightLoader.item.triggerLocate()
+                stop()
+                return
+            }
+            if (mainWindow._pendingAiNavRetries >= 18) {
+                if (aiSpotlightLoader.item) aiSpotlightLoader.item.triggerLocate()
+                stop()
+            }
+        }
+    }
+
+    Connections {
+        target: aiSideDock._choreo
+        function onNavigationRequested(step) {
+            mainWindow._pendingAiNavStep = step
+            mainWindow._pendingAiNavPageOpened = false
+            mainWindow._pendingAiNavSubDone = false
+            mainWindow._pendingAiNavRetries = 0
+            const kind = step.pageKind
+            if (kind === "settings") {
+                mainWindow.showSettingsTool("")
+                aiNavRetryTimer.restart()
+            } else if (kind === "config_params") {
+                mainWindow.showVehicleConfig()
+                aiNavRetryTimer.restart()
+            } else if (kind === "plan") {
+                mainWindow.showPlanView()
+            } else if (kind === "fly") {
+                mainWindow.showFlyView()
+            } else if (kind === "analyze") {
+                mainWindow.showAnalyzeTool()
+            }
+        }
+        function onReturnRequested(view) {
+            if (view === "fly") mainWindow.showFlyView()
+            else if (view === "plan") mainWindow.showPlanView()
+            else if (view === "analyze") mainWindow.showAnalyzeTool()
+            else if (view === "configure") mainWindow.showVehicleConfig()
+            else if (view === "settings") mainWindow.showSettingsTool()
+        }
+    }
 
     footer: LogReplayStatusBar {
         visible: QGroundControl.settingsManager.flyViewSettings.showLogReplayStatusBar.rawValue
@@ -709,6 +955,13 @@ ApplicationWindow {
         closePolicy:    Popup.NoAutoClose
         text:           qsTr("Please correct the invalid value before continuing")
 
+        enter: Transition {
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasingEnter }
+        }
+        exit: Transition {
+            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: ScreenTools.motionDurationExit; easing.type: ScreenTools.motionEasingExit }
+        }
+
         background: Rectangle {
             color:  qgcPal.alertBackground
             radius: ScreenTools.defaultBorderRadius
@@ -733,7 +986,7 @@ ApplicationWindow {
         anchors.top:    parent.top
         anchors.bottom: parent.bottom
         anchors.left:   parent.left
-        anchors.right:  aiSideDock.left
+        anchors.right:  parent.right
         clip:           true
         visible:        false
 
@@ -741,17 +994,52 @@ ApplicationWindow {
         property string toolTitle
         property alias toolSource:  toolDrawerLoader.source
         property var toolIcon
+        readonly property bool vehicleSetup: toolSource.toString().endsWith("/VehicleConfigView.qml")
+        readonly property bool showToolbar: !vehicleSetup || !navigationRail.visible
 
-        onVisibleChanged: {
-            if (!toolDrawer.visible) {
-                toolDrawerLoader.source = ""
+        Timer {
+            id: drawerMemoryTrimTimer
+            interval: 1500
+            repeat: false
+            onTriggered: {
+                if (!toolDrawer.visible && typeof QGroundControl !== "undefined") {
+                    QGroundControl.trimMemory(true)
+                }
             }
         }
 
-        // Soft backdrop behind the floating left navigation rail and rounded drawer card
+        onVisibleChanged: {
+            if (!toolDrawer.visible) {
+                toolDrawerEnterAnim.stop()
+                toolDrawerLoader.source = ""
+                drawerMemoryTrimTimer.restart()
+            } else {
+                drawerMemoryTrimTimer.stop()
+                if (!ScreenTools.reducedMotion) {
+                    toolDrawerScrim.opacity = 0
+                    toolDrawerCard.opacity = 0
+                    toolDrawerCard.scale = 0.985
+                    toolDrawerEnterAnim.restart()
+                } else {
+                    toolDrawerScrim.opacity = 1
+                    toolDrawerCard.opacity = 1
+                    toolDrawerCard.scale = 1
+                }
+            }
+        }
+
+        ParallelAnimation {
+            id: toolDrawerEnterAnim
+            NumberAnimation { target: toolDrawerScrim; property: "opacity"; from: 0; to: 1; duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing }
+            NumberAnimation { target: toolDrawerCard; property: "opacity"; from: 0; to: 1; duration: ScreenTools.motionDuration; easing.type: ScreenTools.motionEasingEnter }
+            NumberAnimation { target: toolDrawerCard; property: "scale"; from: 0.985; to: 1; duration: ScreenTools.motionDuration; easing.type: ScreenTools.motionEasingEnter }
+        }
+
+        // Configuration occupies the workspace independently of the current flight or plan view.
         Rectangle {
+            id: toolDrawerScrim
             anchors.fill: parent
-            color: Qt.rgba(0.025, 0.04, 0.075, 0.68)
+            color: toolDrawer.vehicleSetup ? qgcPal.window : Qt.rgba(0.025, 0.04, 0.075, 0.68)
         }
 
         // This need to block click event leakage to underlying map.
@@ -764,22 +1052,23 @@ ApplicationWindow {
             anchors.left:       parent.left
             anchors.leftMargin: navigationRail.width + ScreenTools.defaultFontPixelWidth * 0.5
             anchors.right:      parent.right
-            anchors.rightMargin: ScreenTools.defaultFontPixelWidth
+            anchors.rightMargin: Math.max(ScreenTools.defaultFontPixelWidth, aiSideDock.width + ScreenTools.defaultFontPixelWidth * 0.75)
             anchors.top:        parent.top
             anchors.topMargin:  ScreenTools.defaultFontPixelHeight * 0.75
             anchors.bottom:     parent.bottom
             anchors.bottomMargin: ScreenTools.defaultFontPixelHeight * 0.75
             radius:             ScreenTools.panelBorderRadius
-            color:              qgcPal.window
+            color:              toolDrawer.vehicleSetup ? qgcPal.windowPanel : qgcPal.window
             border.width:       1
             border.color:       qgcPal.borderSubtle
 
             Item {
                 id:             toolDrawerToolbar
-                anchors.left:   parent.left
-                anchors.right:  parent.right
+                anchors.horizontalCenter: parent.horizontalCenter
                 anchors.top:    parent.top
-                height:         ScreenTools.toolbarHeight
+                width:          parent.width
+                height:         visible ? ScreenTools.toolbarHeight : 0
+                visible:        toolDrawer.showToolbar
 
                 RowLayout {
                     id:                 toolDrawerToolbarLayout
@@ -823,10 +1112,10 @@ ApplicationWindow {
                 anchors.right:        parent.right
                 anchors.top:          toolDrawerToolbar.bottom
                 anchors.bottom:       parent.bottom
-                anchors.leftMargin:   ScreenTools.defaultFontPixelWidth * 0.6
-                anchors.rightMargin:  ScreenTools.defaultFontPixelWidth * 0.6
-                anchors.topMargin:    ScreenTools.defaultFontPixelHeight * 0.35
-                anchors.bottomMargin: ScreenTools.defaultFontPixelHeight * 0.6
+                anchors.leftMargin:   toolDrawer.vehicleSetup ? ScreenTools.panelBorderRadius : ScreenTools.defaultFontPixelWidth * 0.6
+                anchors.rightMargin:  anchors.leftMargin
+                anchors.topMargin:    toolDrawer.vehicleSetup ? ScreenTools.panelBorderRadius : ScreenTools.defaultFontPixelHeight * 0.35
+                anchors.bottomMargin: toolDrawer.vehicleSetup ? ScreenTools.panelBorderRadius : ScreenTools.defaultFontPixelHeight * 0.6
                 clip:                 true
             }
         }
@@ -864,13 +1153,28 @@ ApplicationWindow {
         id:                 criticalVehicleMessagePopup
         objectName:         "criticalVehicleMessage_popup"
         y:                  ScreenTools.toolbarHeight + ScreenTools.defaultFontPixelHeight - topInset
+                            + ((typeof simulationManager !== "undefined" && simulationManager && simulationManager.active)
+                               ? ScreenTools.defaultFontPixelHeight * (planView.visible ? 5.6 : 2.8) : 0)
         x:                  Math.round((mainWindow.width - width) * 0.5)
         width:              mainWindow.width  * 0.55
         height:             criticalVehicleMessageText.contentHeight + _chromeHeight
         topInset:           vehicleWarningHeading.height / 2
         topPadding:         padding + topInset
         modal:              false
-        closePolicy:        Popup.CloseOnPressOutside
+        closePolicy:        Popup.NoAutoClose
+
+        enter: Transition {
+            ParallelAnimation {
+                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: ScreenTools.motionDuration; easing.type: ScreenTools.motionEasingEnter }
+                NumberAnimation { property: "scale"; from: 0.97; to: 1; duration: ScreenTools.motionDuration; easing.type: ScreenTools.motionEasingEnter }
+            }
+        }
+        exit: Transition {
+            ParallelAnimation {
+                NumberAnimation { property: "opacity"; from: 1; to: 0; duration: ScreenTools.motionDurationExit; easing.type: ScreenTools.motionEasingExit }
+                NumberAnimation { property: "scale"; from: 1; to: 0.98; duration: ScreenTools.motionDurationExit; easing.type: ScreenTools.motionEasingExit }
+            }
+        }
 
         property alias  criticalVehicleMessage:             criticalVehicleMessageText.text
         property bool   additionalCriticalMessagesReceived: false
@@ -898,7 +1202,9 @@ ApplicationWindow {
             close()
             if (additionalCriticalMessagesReceived) {
                 additionalCriticalMessagesReceived = false
-                flyView.dropMainStatusIndicatorTool(true /* showMessages */)
+                if (flyView.visible && !toolDrawer.visible) {
+                    flyView.dropMainStatusIndicatorTool(true /* showMessages */)
+                }
             }
         }
 
@@ -991,10 +1297,16 @@ ApplicationWindow {
     Popup {
         id:             indicatorDrawer
         enter: Transition {
-            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: ScreenTools.motionDuration; easing.type: Easing.OutCubic }
+            ParallelAnimation {
+                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: ScreenTools.motionDuration; easing.type: ScreenTools.motionEasingEnter }
+                NumberAnimation { property: "scale"; from: 0.97; to: 1; duration: ScreenTools.motionDuration; easing.type: ScreenTools.motionEasingEnter }
+            }
         }
         exit: Transition {
-            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: ScreenTools.motionDurationFast; easing.type: Easing.OutCubic }
+            ParallelAnimation {
+                NumberAnimation { property: "opacity"; from: 1; to: 0; duration: ScreenTools.motionDurationExit; easing.type: ScreenTools.motionEasingExit }
+                NumberAnimation { property: "scale"; from: 1; to: 0.98; duration: ScreenTools.motionDurationExit; easing.type: ScreenTools.motionEasingExit }
+            }
         }
         x:              calcXPosition()
         y:              ScreenTools.toolbarHeight + _margins

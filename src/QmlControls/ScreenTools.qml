@@ -115,9 +115,21 @@ Item {
     property real defaultBorderRadius:              Math.round(defaultFontPixelHeight * 0.55)
     readonly property real cardBorderRadius:        Math.round(defaultFontPixelHeight * 0.8)
     readonly property real panelBorderRadius:       Math.round(defaultFontPixelHeight * 1.1)
-    readonly property int motionDurationFast:       120
-    readonly property int motionDuration:           180
-    readonly property int motionDurationSlow:       240
+    readonly property bool reducedMotion:           ScreenToolsController.reducedMotion
+    readonly property int motionDurationMicro:      reducedMotion ? 0 : 90
+    readonly property int motionDurationFast:       reducedMotion ? 0 : 120
+    readonly property int motionDurationExit:       reducedMotion ? 0 : 140
+    readonly property int motionDuration:           reducedMotion ? 0 : 180
+    readonly property int motionDurationSlow:       reducedMotion ? 0 : 240
+    readonly property int motionDurationPulse:      reducedMotion ? 0 : 600
+    readonly property int motionEasing:             Easing.OutCubic
+    readonly property int motionEasingEnter:        Easing.OutQuart
+    readonly property int motionEasingExit:         Easing.InCubic
+    readonly property int motionEasingPulse:        Easing.InOutSine
+
+    function motionDur(ms) {
+        return reducedMotion ? 0 : ms
+    }
 
     // It's not possible to centralize an even number of pixels, checkBoxIndicatorSize should be an odd number to allow centralization
     property real checkBoxIndicatorSize:            2 * Math.floor(defaultFontPixelHeight / 2) + 1

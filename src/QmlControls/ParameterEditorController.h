@@ -42,6 +42,7 @@ public:
     void clear();
     void beginReset();  ///< Supports nesting - only outermost call has effect
     void endReset();    ///< Supports nesting - only outermost call has effect
+    void refreshDescriptions();
     Fact* factAt(int row) const;
 
     // Overrides from QAbstractTableModel
@@ -157,6 +158,7 @@ class ParameterEditorController : public FactPanelController
     Q_PROPERTY(bool                 showFavoritesOnly      MEMBER _showFavoritesOnly                              NOTIFY showFavoritesOnlyChanged)
     Q_PROPERTY(bool                 hideReadOnly           MEMBER _hideReadOnly                                   NOTIFY hideReadOnlyChanged)
     Q_PROPERTY(QStringList          favoriteParameterNames READ   favoriteParameterNames                          NOTIFY favoritesChanged)
+    Q_PROPERTY(QString              descriptionMode        READ   descriptionMode        WRITE setDescriptionMode NOTIFY descriptionModeChanged)
     // These property are related to the diff associated with a load from file
     Q_PROPERTY(bool                 diffOtherVehicle       READ   diffOtherVehicle                                NOTIFY diffOtherVehicleChanged)
     Q_PROPERTY(bool                 diffMultipleComponents READ   diffMultipleComponents                          NOTIFY diffMultipleComponentsChanged)
@@ -184,6 +186,18 @@ public:
     Q_INVOKABLE void toggleFavorite(const QString& paramName);
     Q_INVOKABLE bool isFavorite(const QString& paramName) const;
     Q_INVOKABLE void clearAllFavorites(void);
+    Q_INVOKABLE QString localizedGroupName(const QString& rawGroup) const;
+    Q_INVOKABLE QString localizedShortDescription(Fact* fact) const;
+    Q_INVOKABLE QString localizedLongDescription(Fact* fact) const;
+    Q_INVOKABLE QStringList localizedEnumStrings(Fact* fact) const;
+    Q_INVOKABLE QString localizedEnumStringValue(Fact* fact) const;
+    Q_INVOKABLE QStringList localizedBitmaskStrings(Fact* fact) const;
+    Q_INVOKABLE QStringList localizedSelectedBitmaskStrings(Fact* fact) const;
+    Q_INVOKABLE QString localizationStatus(Fact* fact) const;
+    Q_INVOKABLE QString enHash(Fact* fact) const;
+
+    QString descriptionMode(void) const;
+    void setDescriptionMode(const QString& mode);
 
     QObject* currentCategory(void) { return _currentCategory; }
     QObject* currentGroup(void) { return _currentGroup; }
@@ -211,6 +225,7 @@ signals:
     void showFavoritesOnlyChanged(void);
     void hideReadOnlyChanged(void);
     void favoritesChanged(void);
+    void descriptionModeChanged(void);
     void diffOtherVehicleChanged(bool diffOtherVehicle);
     void diffMultipleComponentsChanged(bool diffMultipleComponents);
     void diffParsedCountChanged(int diffParsedCount);

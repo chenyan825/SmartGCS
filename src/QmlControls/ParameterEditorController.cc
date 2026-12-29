@@ -5,6 +5,7 @@
 
 #include "AppMessages.h"
 #include "AppSettings.h"
+#include "ParameterLocalization.h"
 #include "ParameterManager.h"
 #include "QGCLoggingCategory.h"
 #include "QmlObjectListModel.h"
@@ -100,7 +101,7 @@ void ParameterTableModel::insert(int row, Fact* fact)
     colData[FavColumn] = QString();
     colData[NameColumn] = fact->name();
     colData[ValueColumn] = QVariant::fromValue(fact);
-    colData[DescriptionColumn] = fact->shortDescription();
+    colData[DescriptionColumn] = ParameterLocalization::instance()->shortDescription(fact);
 
     if (!_isResetting()) {
         beginInsertRows(QModelIndex(), row, row);
@@ -132,6 +133,21 @@ void ParameterTableModel::endReset()
         endResetModel();
         emit rowCountChanged(rowCount());
     }
+}
+
+void ParameterTableModel::refreshDescriptions()
+{
+    if (_tableData.isEmpty()) {
+        return;
+    }
+    ParameterLocalization* const l10n = ParameterLocalization::instance();
+    for (ColumnData& rowData : _tableData) {
+        Fact* const fact = rowData[ValueColumn].value<Fact*>();
+        if (fact) {
+            rowData[DescriptionColumn] = l10n->shortDescription(fact);
+        }
+    }
+    emit dataChanged(index(0, DescriptionColumn), index(_tableData.count() - 1, DescriptionColumn), {Qt::DisplayRole});
 }
 
 Fact* ParameterTableModel::factAt(int row) const
@@ -167,6 +183,19 @@ ParameterEditorController::ParameterEditorController(QObject* parent)
     connect(this, &ParameterEditorController::hideReadOnlyChanged, this, &ParameterEditorController::_hideReadOnlyChanged);
     connect(&_searchTimer, &QTimer::timeout, this, &ParameterEditorController::_performSearch);
     connect(_parameterMgr, &ParameterManager::factAdded, this, &ParameterEditorController::_factAdded);
+    connect(ParameterLocalization::instance(), &ParameterLocalization::modeChanged, this, [this](const QString&) {
+        _searchParameters.refreshDescriptions();
+        for (int i = 0; i < _categories.count(); ++i) {
+            if (auto* const cat = _categories.value<ParameterEditorCategory*>(i)) {
+                for (int j = 0; j < cat->groups.count(); ++j) {
+                    if (auto* const grp = cat->groups.value<ParameterEditorGroup*>(j)) {
+                        grp->facts.refreshDescriptions();
+                    }
+                }
+            }
+        }
+        emit descriptionModeChanged();
+    });
 
     _loadFavorites();
 
@@ -812,20 +841,10 @@ void ParameterEditorController::_performSearch(void)
                 if (matched) {
                     for (int i = 0; i < rgSearchStrings.size(); ++i) {
                         const QRegularExpression& re = regexList.at(i);
-                        if (re.isValid()) {
-                            // clang-format off
-                            if (!fact->name().contains(re) &&
-                                !fact->shortDescription().contains(re) &&
-                                !fact->longDescription().contains(re)) {
-                                // clang-format on
-                                matched = false;
-                            }
-                        } else {
-                            const QString& searchItem = rgSearchStrings.at(i);
-                            if (!fact->name().contains(searchItem, Qt::CaseInsensitive) && !fact->shortDescription().contains(searchItem, Qt::CaseInsensitive) &&
-                                !fact->longDescription().contains(searchItem, Qt::CaseInsensitive)) {
-                                matched = false;
-                            }
+                        const QString& searchItem = rgSearchStrings.at(i);
+                        if (!ParameterLocalization::instance()->matchesSearch(fact, re, searchItem)) {
+                            matched = false;
+                            break;
                         }
                     }
                 }
@@ -863,6 +882,61 @@ void ParameterEditorController::_currentGroupChanged(void)
 {
     _parameters = _currentGroup ? &_currentGroup->facts : nullptr;
     emit parametersChanged();
+}
+
+QString ParameterEditorController::descriptionMode(void) const
+{
+    return ParameterLocalization::instance()->mode();
+}
+
+void ParameterEditorController::setDescriptionMode(const QString& mode)
+{
+    ParameterLocalization::instance()->setMode(mode);
+}
+
+QString ParameterEditorController::localizedGroupName(const QString& rawGroup) const
+{
+    return ParameterLocalization::instance()->groupName(rawGroup);
+}
+
+QString ParameterEditorController::localizedShortDescription(Fact* fact) const
+{
+    return ParameterLocalization::instance()->shortDescription(fact);
+}
+
+QString ParameterEditorController::localizedLongDescription(Fact* fact) const
+{
+    return ParameterLocalization::instance()->longDescription(fact);
+}
+
+QStringList ParameterEditorController::localizedEnumStrings(Fact* fact) const
+{
+    return ParameterLocalization::instance()->enumStrings(fact);
+}
+
+QString ParameterEditorController::localizedEnumStringValue(Fact* fact) const
+{
+    return ParameterLocalization::instance()->enumStringValue(fact);
+}
+
+QStringList ParameterEditorController::localizedBitmaskStrings(Fact* fact) const
+{
+    return ParameterLocalization::instance()->bitmaskStrings(fact);
+}
+
+QStringList ParameterEditorController::localizedSelectedBitmaskStrings(Fact* fact) const
+{
+    return ParameterLocalization::instance()->selectedBitmaskStrings(fact);
+}
+
+QString ParameterEditorController::localizationStatus(Fact* fact) const
+{
+    return ParameterLocalization::instance()->translationStatus(fact);
+}
+
+QString ParameterEditorController::enHash(Fact* fact) const
+{
+    return ParameterLocalization::instance()->computeEnHash(fact);
 }
 
 void ParameterEditorController::setCurrentCategory(QObject* currentCategory)

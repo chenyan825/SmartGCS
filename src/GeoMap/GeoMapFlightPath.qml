@@ -118,6 +118,7 @@ GeoMapItem {
                 function onPointAdded(coordinate) { pathGeometry.appendPoint(coordinate) }
                 function onUpdateLastPoint(coordinate) { pathGeometry.updateLastPoint(coordinate) }
                 function onPointsCleared() { pathGeometry.clearPath() }
+                function onPathReplaced() { root._reloadPath() }
             }
         }
     }

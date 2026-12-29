@@ -43,12 +43,15 @@ AbstractButton   {
             color:                  checked ? qgcPal.accent : qgcPal.windowInset
             border.width:           1
             border.color:           checked ? qgcPal.accent : qgcPal.borderSubtle
+            Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
+            Behavior on border.color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
 
             Rectangle {
                 anchors.fill:   parent
                 color:          qgcPal.accent
                 opacity:        _showHighlight ? 1 : control.enabled && control.hovered ? .2 : 0
                 radius:         parent.radius
+                Behavior on opacity { NumberAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
             }
 
             Rectangle {
@@ -58,6 +61,9 @@ AbstractButton   {
                 width:                  height
                 radius:                 height / 2
                 color:                  qgcPal.textPrimary
+                scale:                  control.pressed ? 0.92 : 1.0
+                Behavior on x { NumberAnimation { duration: ScreenTools.motionDuration; easing.type: ScreenTools.motionEasingEnter } }
+                Behavior on scale { NumberAnimation { duration: ScreenTools.motionDurationMicro; easing.type: ScreenTools.motionEasing } }
             }
         }
     }

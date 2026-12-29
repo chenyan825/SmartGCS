@@ -21,9 +21,11 @@ Rectangle {
     objectName:     "planPanel_missionRow_" + object.sequenceNumber
     implicitHeight: Math.max(ScreenTools.defaultFontPixelHeight * 2.2, ScreenTools.isMobile ? ScreenTools.minTouchPixels : 0)
     radius:         ScreenTools.defaultBorderRadius
-    color:          _current ? qgcPal.accentSubtle : "transparent"
-    border.width:   _current ? 1 : 0
-    border.color:   qgcPal.accent
+    color:          _current ? qgcPal.accentSubtle : (rowMouse.containsMouse ? qgcPal.windowCard : "transparent")
+    border.width:   1
+    border.color:   _current ? qgcPal.accent : "transparent"
+    Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
+    Behavior on border.color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
 
     QGCPalette { id: qgcPal }
 
@@ -101,7 +103,9 @@ Rectangle {
     }
 
     MouseArea {
+        id:             rowMouse
         anchors.fill:   parent
+        hoverEnabled:   !ScreenTools.isMobile
         onClicked:      root.clicked()
     }
 }

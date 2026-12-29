@@ -55,13 +55,15 @@ CheckBox {
         border.width:   1
         radius:         Math.round(ScreenTools.defaultFontPixelHeight * 0.2)
         opacity:        control.checkedState === Qt.PartiallyChecked ? 0.5 : 1
+        Behavior on opacity { NumberAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
+        Behavior on border.color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
 
         Rectangle {
             anchors.fill:   parent
             color:          qgcPal.accent
             opacity:        control.hovered ? .2 : 0
             radius:         parent.radius
-            Behavior on opacity { NumberAnimation { duration: ScreenTools.motionDurationFast } }
+            Behavior on opacity { NumberAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
         }
 
         QGCColoredImage {
@@ -72,7 +74,11 @@ CheckBox {
             width:              parent.implicitWidth * 0.75
             height:             width
             sourceSize.height:  height
-            visible:            control.checked
+            opacity:            control.checked ? 1 : 0
+            scale:              control.checked ? 1 : 0.75
+            visible:            opacity > 0
+            Behavior on opacity { NumberAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
+            Behavior on scale { NumberAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasingEnter } }
             anchors.centerIn:   parent
         }
     }

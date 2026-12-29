@@ -45,7 +45,18 @@ SetupPage {
                                     0
 
                         LabelledFactComboBox {
-                            label: fact.shortDescription
+                            label: {
+                                switch (modelData) {
+                                case "RC_MAP_FLAPS":  return qsTr("Flaps RC channel")
+                                case "RC_MAP_AUX1":   return qsTr("AUX1 Passthrough RC channel")
+                                case "RC_MAP_AUX2":   return qsTr("AUX2 Passthrough RC channel")
+                                case "RC_MAP_PARAM1": return qsTr("PARAM1 tuning channel")
+                                case "RC_MAP_PARAM2": return qsTr("PARAM2 tuning channel")
+                                case "RC_MAP_PARAM3": return qsTr("PARAM3 tuning channel")
+                                case "RC_MAP_PAY_SW": return qsTr("Payload Power Switch RC channel")
+                                default:              return fact.shortDescription
+                                }
+                            }
                             fact: controller.getParameterFact(-1, modelData)
                             indexModel: false
                         }

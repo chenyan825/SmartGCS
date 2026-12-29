@@ -8,6 +8,7 @@ class McpBridgeManager;
 class SmartGCSAiSettings;
 class AiChatManager;
 class VoiceInputManager;
+class SimulationManager;
 class McpSettings;
 class QQmlApplicationEngine;
 
@@ -38,6 +39,7 @@ private:
     SmartGCSAiSettings *_aiSettings = nullptr;
     AiChatManager *_aiChat = nullptr;
     VoiceInputManager *_voiceInput = nullptr;
+    SimulationManager *_simulationManager = nullptr;
     McpBridgeManager *_mcpBridge = nullptr;
     QQmlApplicationEngine *_qmlEngine = nullptr;
     SmartGCSOverrideInterceptor *_urlInterceptor = nullptr;

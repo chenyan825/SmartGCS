@@ -28,6 +28,7 @@ signals:
     void pointAdded(QGeoCoordinate coordinate);
     void updateLastPoint(QGeoCoordinate coordinate);
     void pointsCleared(void);
+    void pathReplaced(void);
 
 private slots:
     void _vehicleCoordinateChanged(QGeoCoordinate coordinate);
@@ -40,4 +41,6 @@ private:
 
     static constexpr double _distanceTolerance = 2.0;   ///< Meters (3D)
     static constexpr double _directionTolerance = 1.5;  ///< Degrees
+    static constexpr qsizetype _maxPoints = 2000;       ///< Sliding window cap to prevent unbounded RAM/GPU growth
+    static constexpr qsizetype _trimBatch = 250;        ///< Drop oldest batch together to keep amortized cost O(1)
 };

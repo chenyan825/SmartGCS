@@ -218,9 +218,40 @@ Rectangle {
             objectName:         "settings_searchField"
             Layout.fillWidth:   true
             placeholderText:    qsTr("Search settings...")
+            rightPadding:       _marginPadding + _helpLayoutWidth + (searchClearBtn.visible ? searchClearBtn.width + 6 : 0)
 
             onTextChanged: {
                 settingsView._searchQuery = text
+            }
+
+            Rectangle {
+                id:                     searchClearBtn
+                anchors.right:          parent.right
+                anchors.rightMargin:    ScreenTools.defaultFontPixelWidth * 0.45
+                anchors.verticalCenter: parent.verticalCenter
+                width:                  ScreenTools.defaultFontPixelHeight * 1.15
+                height:                 width
+                radius:                 width / 2
+                visible:                searchField.text.length > 0
+                color:                  searchClearMouse.containsMouse ? qgcPal.windowCard : "transparent"
+                Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
+
+                QGCLabel {
+                    anchors.centerIn: parent
+                    text: "×"
+                    color: qgcPal.textSecondary
+                    font.bold: true
+                }
+                MouseArea {
+                    id: searchClearMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        searchField.text = ""
+                        searchField.forceActiveFocus()
+                    }
+                }
             }
         }
 
@@ -300,17 +331,18 @@ Rectangle {
                         objectName:    "settingsButton_" + (model.nameKey ?? pageName)
                         text:          pageName
                         icon.source:   pageIconUrl
-                        expandable:    hasMultipleSections
+                        expandable:    hasMultipleSections && !isSearching
                         expanded:      isExpanded
                         checked:       isSelected && settingsView._selectedSectionIndex === -1
                         visible:       pageName !== "Divider" && pageAvailable
 
                         onClicked: {
                             if (mainWindow.allowViewSwitch()) {
+                                const wasSelected = pageColumn.isSelected
                                 settingsView._navigateTo(index, -1)
-                                if (hasMultipleSections) {
-                                    // Toggle expand/collapse when re-clicking the same page
-                                    if (isSelected && isExpanded) {
+                                if (hasMultipleSections && !isSearching) {
+                                    // Toggle expand/collapse only when re-clicking the already-selected page
+                                    if (wasSelected && isExpanded) {
                                         settingsView._setExpanded(index, false)
                                     } else if (!isExpanded) {
                                         settingsView._setExpanded(index, true)
@@ -354,10 +386,11 @@ Rectangle {
 
                             background: Rectangle {
                                 color:          sectionBtn.sectionChecked || sectionBtn.pressed ? qgcPal.accentSubtle : (sectionBtn.enabled && sectionBtn.hovered ? qgcPal.windowCard : "transparent")
-                                border.width:   sectionBtn.sectionChecked || sectionBtn.pressed ? 1 : 0
-                                border.color:   qgcPal.accent
+                                border.width:   1
+                                border.color:   sectionBtn.sectionChecked || sectionBtn.pressed ? qgcPal.accent : "transparent"
                                 radius:         ScreenTools.defaultBorderRadius
-                                Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast } }
+                                Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
+                                Behavior on border.color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
                             }
 
                             contentItem: QGCLabel {
@@ -373,6 +406,37 @@ Rectangle {
                                 }
                             }
                         }
+                    }
+                }
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.topMargin: ScreenTools.defaultFontPixelHeight * 1.5
+                spacing: ScreenTools.defaultFontPixelHeight * 0.5
+                visible: {
+                    if (settingsView._searchQuery.trim() === "") return false
+                    for (let i = 0; i < buttonRepeater.count; i++) {
+                        const item = buttonRepeater.itemAt(i)
+                        if (item && item.pageName !== "Divider" && item.matchesSearch) return false
+                    }
+                    return true
+                }
+
+                QGCLabel {
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignHCenter
+                    color: qgcPal.textSecondary
+                    text: qsTr("未找到匹配的设置项")
+                }
+
+                QGCButton {
+                    Layout.alignment: Qt.AlignHCenter
+                    small: true
+                    text: qsTr("清空搜索")
+                    onClicked: {
+                        searchField.text = ""
+                        searchField.forceActiveFocus()
                     }
                 }
             }
@@ -392,5 +456,23 @@ Rectangle {
         anchors.right:          parent.right
         anchors.top:            parent.top
         anchors.bottom:         parent.bottom
+
+        NumberAnimation {
+            id:             rightPanelFadeIn
+            target:         rightPanel.item
+            property:       "opacity"
+            from:           0
+            to:             1
+            duration:       ScreenTools.motionDurationFast
+            easing.type:    ScreenTools.motionEasingEnter
+        }
+
+        onLoaded: {
+            if (item && !ScreenTools.reducedMotion) {
+                item.opacity = 0
+                rightPanelFadeIn.target = item
+                rightPanelFadeIn.restart()
+            }
+        }
     }
 }

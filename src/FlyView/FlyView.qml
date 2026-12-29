@@ -47,7 +47,8 @@ Item {
 
     property real   _fullItemZorder:    0
     property real   _pipItemZorder:     QGroundControl.zOrderWidgets
-    readonly property bool _desktopDashboard: !ScreenTools.isMobile && !QGroundControl.videoManager.fullScreen
+    readonly property bool _showFlightChrome: !QGroundControl.videoManager.fullScreen
+    readonly property bool _desktopDashboard: !ScreenTools.isMobile && _showFlightChrome
     readonly property real _unit: ScreenTools.defaultFontPixelHeight
     readonly property real _dashboardHeight: _desktopDashboard ? flightDashboard.height + _toolsMargin : 0
     readonly property real _edgeInset: _desktopDashboard ? mainWindow.flyRightOverlayInset : 0
@@ -115,7 +116,7 @@ Item {
             item1IsFullSettingsKey: "MainFlyWindowIsMap"
             item1:                  _mapControl
             item2:                  QGroundControl.videoManager.hasVideo ? videoControl : null
-            show:                   QGroundControl.videoManager.hasVideo && !QGroundControl.videoManager.fullScreen &&
+            show:                   QGroundControl.videoManager.hasVideo && _showFlightChrome &&
                                         (videoControl.pipState.state === videoControl.pipState.pipState ||
                                          (_mapControl && _mapControl.pipState.state === _mapControl.pipState.pipState))
             z:                      QGroundControl.zOrderWidgets
@@ -140,7 +141,7 @@ Item {
             showTelemetryBar:       !_desktopDashboard || _showDetailedTelemetry
             showVehicleInstruments: !_desktopDashboard || !!_activeVehicle
             viewer3DCameraController: viewer3DLoader.item ? viewer3DLoader.item.cameraController : null
-            visible:                !QGroundControl.videoManager.fullScreen
+            visible:                _showFlightChrome
         }
 
         FlyViewCustomLayer {
@@ -149,7 +150,7 @@ Item {
             z:                  _fullItemZorder + 2
             occluders:          _layerOccluders
             mapControl:         _mapControl
-            visible:            !QGroundControl.videoManager.fullScreen
+            visible:            _showFlightChrome
         }
 
         // Development tool for visualizing the occluders, show if needed
@@ -173,6 +174,7 @@ Item {
             id:                 guidedValueSlider
             objectName:         "guidedValueSlider"
             anchors.right:      parent.right
+            anchors.rightMargin: _edgeInset
             anchors.top:        parent.top
             anchors.bottom:     parent.bottom
             anchors.topMargin:  toolbar.y + toolbar.height
@@ -499,11 +501,30 @@ Item {
     FlyViewToolBar {
         id:                 toolbar
         anchors.horizontalCenter: parent.horizontalCenter
+        anchors.horizontalCenterOffset: _desktopDashboard ? (mainWindow.flyNavigationWidth - _edgeInset) / 2 : 0
         anchors.top:         parent.top
         anchors.topMargin:   _desktopDashboard ? _toolsMargin * 2 : 0
         compactChrome:       _desktopDashboard
-        width:              _desktopDashboard ? Math.min(Math.max(0, parent.width - _toolsMargin * 4), preferredWidth) : parent.width
+        width:              _desktopDashboard ? Math.min(Math.max(0, parent.width - mainWindow.flyNavigationWidth - _edgeInset - _toolsMargin * 4), preferredWidth) : parent.width
         guidedValueSlider:  _guidedValueSlider
-        visible:            !QGroundControl.videoManager.fullScreen
+        simSpawnCenter:     function() { return (_mapControl && _mapControl.center) ? _mapControl.center : null }
+        visible:            _showFlightChrome
+    }
+
+    Loader {
+        id: flySimControlLoader
+        active: typeof simulationManager !== "undefined" && simulationManager !== null
+        source: "qrc:/Custom/qml/QGroundControl/Controls/SimControlPill.qml"
+        anchors.top: toolbar.bottom
+        anchors.topMargin: _toolsMargin
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.horizontalCenterOffset: _desktopDashboard ? (mainWindow.flyNavigationWidth - _edgeInset) / 2 : 0
+        z: QGroundControl.zOrderWidgets + 2
+        onLoaded: {
+            if (item) {
+                item.inPlanView = false
+                item.planController = null
+            }
+        }
     }
 }

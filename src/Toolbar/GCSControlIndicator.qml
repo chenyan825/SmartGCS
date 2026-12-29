@@ -75,9 +75,9 @@ Item {
             id:         opacityAnimation
             running:    false
             loops:      1
-            PropertyAnimation { to: 0.4; duration: 150 }
-            PropertyAnimation { to: 0.5; duration: 100 }
-            PropertyAnimation { to: 0.0; duration: 150 }
+            PropertyAnimation { to: 0.4; duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing }
+            PropertyAnimation { to: 0.5; duration: ScreenTools.motionDurationMicro; easing.type: ScreenTools.motionEasingPulse }
+            PropertyAnimation { to: 0.0; duration: ScreenTools.motionDurationExit; easing.type: ScreenTools.motionEasingExit }
         }
     }
 

@@ -1,6 +1,7 @@
 #include "PX4BatteryComponent.h"
 
 #include "Fact.h"
+#include "PX4DisplayTr.h"
 #include "ParameterManager.h"
 #include "Vehicle.h"
 
@@ -128,7 +129,7 @@ QList<VehicleSummaryItem> PX4BatteryComponent::summaryItems() const
         };
 
         Fact* const source = _parameterFact(_batteryParam(index, "SOURCE"));
-        items.append({caption(tr("Battery Source"), tr("Source")), source->enumStringValue(), VehicleSummaryItem::Normal, group});
+        items.append({caption(tr("Battery Source"), tr("Source")), PX4DisplayTr::text(source->enumStringValue()), VehicleSummaryItem::Normal, group});
         addValue("V_CHARGED", caption(tr("Battery Full"), tr("Full")), false);
         addValue("V_EMPTY", caption(tr("Battery Empty"), tr("Empty")), false);
         addValue("N_CELLS", caption(tr("Number of Cells"), tr("Number of Cells")), true);

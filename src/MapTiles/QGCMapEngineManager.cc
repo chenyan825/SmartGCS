@@ -1,12 +1,19 @@
 #include "QGCMapEngineManager.h"
 
 #include <QtCore/QApplicationStatic>
+#include <QtCore/QBuffer>
 #include <QtCore/QDir>
 #include <QtCore/QDirIterator>
+#include <QtCore/QJsonDocument>
+#include <QtCore/QJsonObject>
 #include <QtCore/QRegularExpression>
 #include <QtCore/QSettings>
 #include <QtCore/QStorageInfo>
 #include <QtCore/QTemporaryDir>
+#include <QtCore/QTimer>
+#include <QtGui/QImageReader>
+#include <QtNetwork/QNetworkAccessManager>
+#include <QtNetwork/QNetworkReply>
 #include <QtQml/QQmlEngine>
 
 #include "ElevationMapProvider.h"
@@ -19,7 +26,9 @@
 #include "QGCMapEngine.h"
 #include "QGCMapTasks.h"
 #include "QGCMapUrlEngine.h"
+#include "QGCNetworkHelper.h"
 #include "QmlObjectListModel.h"
+#include "TianDiTuProvider.h"
 
 using namespace Qt::StringLiterals;
 
@@ -48,6 +57,108 @@ QGCMapEngineManager::~QGCMapEngineManager()
     _tileSets->clear();
 
     qCDebug(QGCMapEngineManagerLog) << this;
+}
+
+int QGCMapEngineManager::testTianDiTu(const QString& key, bool satellite)
+{
+    static const QRegularExpression keyPattern(QStringLiteral("\\A[A-Za-z0-9_-]{1,256}\\z"));
+    if (!keyPattern.match(key).hasMatch()) {
+        return 0;
+    }
+
+    const auto provider = std::dynamic_pointer_cast<const TianDiTuProvider>(
+        UrlFactory::getMapProviderFromProviderType(satellite ? u"TianDiTu Satellite" : u"TianDiTu Vector"));
+    if (!provider) {
+        return 0;
+    }
+
+    cancelTianDiTuTest(_tianDiTuRequestId);
+    if (!_tianDiTuNetwork) {
+        _tianDiTuNetwork = new QNetworkAccessManager(this);
+        QGCNetworkHelper::configureProxy(_tianDiTuNetwork);
+    }
+
+    // A fixed tile in central Beijing checks the candidate key without using the map cache.
+    constexpr int zoom = 13;
+    const int x = provider->long2tileX(116.397, zoom);
+    const int y = provider->lat2tileY(39.908, zoom);
+    QNetworkRequest request = UrlFactory::getNetworkRequest(provider->getMapId(), x, y, zoom);
+    request.setUrl(provider->tileUrlForKey(key, x, y, zoom));
+    request.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::AlwaysNetwork);
+    request.setAttribute(QNetworkRequest::CacheSaveControlAttribute, false);
+    request.setAttribute(QNetworkRequest::BackgroundRequestAttribute, false);
+    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
+
+    constexpr qint64 maxTileBytes = 1024 * 1024;
+    const int requestId = ++_tianDiTuRequestId;
+    QNetworkReply* const reply = _tianDiTuNetwork->get(request);
+    _tianDiTuReply = reply;
+    reply->setReadBufferSize(maxTileBytes + 1);
+    connect(reply, &QNetworkReply::readyRead, reply, [reply] {
+        if (reply->bytesAvailable() > maxTileBytes) {
+            reply->abort();
+        }
+    });
+    QTimer::singleShot(12000, reply, [reply] {
+        if (!reply->isFinished()) {
+            reply->abort();
+        }
+    });
+    connect(reply, &QNetworkReply::finished, this, [this, reply, requestId] {
+        reply->deleteLater();
+        if (_tianDiTuReply != reply) {
+            return;
+        }
+        _tianDiTuReply = nullptr;
+        const int status = QGCNetworkHelper::httpStatusCode(reply);
+        if (reply->bytesAvailable() > maxTileBytes) {
+            emit tianDiTuTestFinished(requestId, {}, tr("The map server returned too much data."));
+            return;
+        }
+        QByteArray bytes = reply->readAll();
+        if (status == 401 || status == 403 || status == 418) {
+            const int code = QJsonDocument::fromJson(bytes).object().value(u"code"_s).toVariant().toInt();
+            const QString error = (code == 301012 || code == 301013)
+                ? tr("This key's application type does not match the tile service. Check your server key in the TianDiTu console.")
+                : tr("TianDiTu rejected the request (HTTP %1). Check your key, access restrictions and quota.").arg(status);
+            emit tianDiTuTestFinished(requestId, {}, error);
+            return;
+        }
+        if (status == 429) {
+            emit tianDiTuTestFinished(requestId, {}, tr("TianDiTu rate limit reached. Check your quota or try again later."));
+            return;
+        }
+        if (status > 0 && !QGCNetworkHelper::isHttpSuccess(status)) {
+            emit tianDiTuTestFinished(requestId, {}, tr("TianDiTu did not return a tile (HTTP %1).").arg(status));
+            return;
+        }
+        if (reply->error() != QNetworkReply::NoError) {
+            emit tianDiTuTestFinished(requestId, {}, tr("Could not reach TianDiTu. Check your network and try again."));
+            return;
+        }
+
+        QBuffer buffer(&bytes);
+        buffer.open(QIODevice::ReadOnly);
+        QImageReader reader(&buffer);
+        const QByteArray format = reader.format();
+        const QSize size = reader.size();
+        if ((format != "png" && format != "jpeg") || size.isEmpty() || size.width() > 512 || size.height() > 512 || reader.read().isNull()) {
+            emit tianDiTuTestFinished(requestId, {}, tr("TianDiTu did not return a usable tile. Check your key and tile permissions."));
+            return;
+        }
+        const QString imageSource = QStringLiteral("data:image/%1;base64,%2").arg(QString::fromLatin1(format), QString::fromLatin1(bytes.toBase64()));
+        emit tianDiTuTestFinished(requestId, imageSource, {});
+    });
+    return requestId;
+}
+
+void QGCMapEngineManager::cancelTianDiTuTest(int requestId)
+{
+    if (_tianDiTuReply && requestId == _tianDiTuRequestId) {
+        QNetworkReply* const reply = _tianDiTuReply;
+        _tianDiTuReply = nullptr;
+        reply->abort();
+    }
 }
 
 void QGCMapEngineManager::updateForCurrentView(double lon0, double lat0, double lon1, double lat1, int minZoom, int maxZoom, const QString& mapName)

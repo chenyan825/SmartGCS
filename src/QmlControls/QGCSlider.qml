@@ -54,6 +54,8 @@ Slider {
         implicitHeight: _radius * 2
         color: qgcPal.accent
         radius: _radius
+        scale: control.pressed ? 1.12 : (control.hovered ? 1.06 : 1.0)
+        Behavior on scale { NumberAnimation { duration: ScreenTools.motionDurationMicro; easing.type: ScreenTools.motionEasing } }
 
         property real _radius: ScreenTools.defaultFontPixelHeight / 2
 

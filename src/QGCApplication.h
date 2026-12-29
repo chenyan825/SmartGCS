@@ -81,6 +81,8 @@ public:
     /// Perform initialize which is common to both normal application running and unit tests.
     void init();
     void shutdown();
+    /// Safely reclaims unused QML component cache, JS GC heap, and (when aggressive) pixmap cache.
+    void trimMemory(bool aggressive = false);
 
     /// Although public, these methods are internal and should only be called by UnitTest code
     QQmlApplicationEngine* qmlAppEngine() const { return _qmlAppEngine; }
@@ -148,6 +150,7 @@ private:
 
     static constexpr int _missingParamsDelayedDisplayTimerTimeout = 1000;  ///< Timeout to wait for next missing fact to come in before display
     QTimer _missingParamsDelayedDisplayTimer;                              ///< Timer use to delay missing fact display
+    QTimer _idleMemoryTrimTimer;                                           ///< Periodic gentle GC/cache trim while idle & disarmed
     QList<QPair<int, QString>> _missingParams;                             ///< List of missing parameter component id:name
 
     QQmlApplicationEngine* _qmlAppEngine = nullptr;

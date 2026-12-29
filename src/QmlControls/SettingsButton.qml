@@ -15,6 +15,8 @@ Button {
     property color textColor: qgcPal.textPrimary
     property bool expandable: false
     property bool expanded:   false
+    property string statusMark: ""
+    property color statusColor: textColor
 
     signal toggleExpand()
 
@@ -25,10 +27,11 @@ Button {
 
     background: Rectangle {
         color:          checked || pressed ? qgcPal.accentSubtle : (enabled && hovered ? qgcPal.windowCard : "transparent")
-        border.width:   checked || pressed ? 1 : 0
-        border.color:   qgcPal.accent
+        border.width:   1
+        border.color:   checked || pressed ? qgcPal.accent : "transparent"
         radius:         ScreenTools.defaultBorderRadius
-        Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast } }
+        Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
+        Behavior on border.color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
     }
 
     contentItem: RowLayout {
@@ -47,6 +50,14 @@ Button {
             text:                   control.text
             color:                  control.textColor
             horizontalAlignment:    QGCLabel.AlignLeft
+            elide:                  Text.ElideRight
+        }
+
+        QGCLabel {
+            visible: control.statusMark !== ""
+            text: control.statusMark
+            color: control.statusColor
+            font.bold: true
         }
 
         QGCColoredImage {
@@ -56,7 +67,7 @@ Button {
             width:      ScreenTools.defaultFontPixelHeight * 0.75
             height:     width
             rotation:   control.expanded ? 90 : 0
-            Behavior on rotation { NumberAnimation { duration: ScreenTools.motionDuration; easing.type: Easing.OutCubic } }
+            Behavior on rotation { NumberAnimation { duration: ScreenTools.motionDuration; easing.type: ScreenTools.motionEasing } }
 
             MouseArea {
                 anchors.fill: parent

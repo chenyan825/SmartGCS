@@ -9,6 +9,9 @@ set(CUSTOM_QML_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/res/UI/AppSettings/McpSettings.qml"
     "${CMAKE_CURRENT_SOURCE_DIR}/res/Controls/McpAssistantOverlay.qml"
     "${CMAKE_CURRENT_SOURCE_DIR}/res/Controls/AiChatSidebar.qml"
+    "${CMAKE_CURRENT_SOURCE_DIR}/res/Controls/AiQuickBar.qml"
+    "${CMAKE_CURRENT_SOURCE_DIR}/res/Controls/AiUiSpotlightOverlay.qml"
+    "${CMAKE_CURRENT_SOURCE_DIR}/res/Controls/SimControlPill.qml"
     "${CMAKE_CURRENT_SOURCE_DIR}/res/Controls/MarkdownRenderer.js"
     "${CMAKE_CURRENT_SOURCE_DIR}/res/UI/AppSettings/AiSettings.qml"
 )
@@ -30,6 +33,18 @@ set_source_files_properties(
 set_source_files_properties(
     "${CMAKE_CURRENT_SOURCE_DIR}/res/Controls/AiChatSidebar.qml"
     PROPERTIES QT_RESOURCE_ALIAS "QGroundControl/Controls/AiChatSidebar.qml"
+)
+set_source_files_properties(
+    "${CMAKE_CURRENT_SOURCE_DIR}/res/Controls/AiQuickBar.qml"
+    PROPERTIES QT_RESOURCE_ALIAS "QGroundControl/Controls/AiQuickBar.qml"
+)
+set_source_files_properties(
+    "${CMAKE_CURRENT_SOURCE_DIR}/res/Controls/AiUiSpotlightOverlay.qml"
+    PROPERTIES QT_RESOURCE_ALIAS "QGroundControl/Controls/AiUiSpotlightOverlay.qml"
+)
+set_source_files_properties(
+    "${CMAKE_CURRENT_SOURCE_DIR}/res/Controls/SimControlPill.qml"
+    PROPERTIES QT_RESOURCE_ALIAS "QGroundControl/Controls/SimControlPill.qml"
 )
 set_source_files_properties(
     "${CMAKE_CURRENT_SOURCE_DIR}/res/Controls/MarkdownRenderer.js"
@@ -92,8 +107,12 @@ set(CUSTOM_SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/src/AiAssistant/AiToolRegistry.h
     ${CMAKE_CURRENT_SOURCE_DIR}/src/AiAssistant/AiUiNotifier.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/src/AiAssistant/AiUiNotifier.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/AiAssistant/AiUiChoreographer.cc
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/AiAssistant/AiUiChoreographer.h
     ${CMAKE_CURRENT_SOURCE_DIR}/src/AiAssistant/VoiceInputManager.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/src/AiAssistant/VoiceInputManager.h
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/Simulation/SimulationManager.cc
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/Simulation/SimulationManager.h
     PARENT_SCOPE
 )
 

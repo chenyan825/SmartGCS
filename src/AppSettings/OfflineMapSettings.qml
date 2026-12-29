@@ -68,7 +68,7 @@ Item {
                 buttonText: qsTr("Export")
                 buttonObjectName: "offlineMaps_exportButton"
                 visible:    QGroundControl.corePlugin.options.showOfflineMapExport
-                enabled:    !_currentlyImportOrExporting
+                enabled:    !_currentlyImportOrExporting && _mapEngineManager.tileSets.count > 0
                 onClicked:  exportDialogFactory.open()
             }
 
@@ -135,7 +135,7 @@ Item {
 
                     QGCCheckBox {
                         objectName: "offlineMaps_exportCheckbox_" + object.name
-                        text:       object.name
+                        text:       object.name === "Default Tile Set" ? qsTr("Default Tile Set") : object.name
                         checked:    object.selected
                         onClicked:  object.selected = checked
                     }

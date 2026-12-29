@@ -655,17 +655,6 @@ ColumnLayout {
             }
         }
 
-        SensorsLiveCard {
-            Layout.preferredWidth:  ScreenTools.defaultFontPixelWidth * 36
-            Layout.alignment:       Qt.AlignTop
-            visible:                _root.width > ScreenTools.defaultFontPixelWidth * 110
-            vehicle:                _root._vehicle
-            vehicleKind:            _root._vehicleKind
-            devices:                _root._devices
-            deviceName:             function (param) {
-                const value = _root._rawValue(param)
-                return value === undefined ? "" : controller.deviceDescription(value)
-            }
-        }
+        // Live 3D attitude card intentionally omitted so calibration cards span full width clearly.
     }
 }

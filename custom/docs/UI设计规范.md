@@ -31,14 +31,19 @@
 
 ## 动效
 
-| 用途 | 属性 | 时长 |
-| --- | --- | --- |
-| 悬停、按压、边框反馈、退出 | `motionDurationFast` | 120 ms |
-| 菜单进入、弹窗淡入、开关移动 | `motionDuration` | 180 ms |
-| AI 浮层尺寸变化 | `motionDurationSlow` | 240 ms |
+全项目统一通过 `ScreenTools` 提供时长、曲线与系统「减少动态效果」（`reducedMotion` / Windows `SPI_GETCLIENTAREAANIMATION` / `SMARTGCS_REDUCE_MOTION=1`）守卫：
 
-位置、尺寸和缩放使用 `Easing.OutCubic`；颜色使用短时渐变。按钮按压缩放为 0.98，不改变布局占位。
-不添加循环光效、弹簧回弹或对飞行遥测的装饰动画；校验错误与告警状态应及时显示。
+| 用途 | 属性 | 时长 / 曲线 |
+| --- | --- | --- |
+| 按压回弹、即时微反馈 | `motionDurationMicro` | 90 ms / `OutCubic` |
+| 悬停、边框、选中色、图标变色 | `motionDurationFast` | 120 ms / `OutCubic` |
+| 弹窗、菜单、开关、提示退出 | `motionDurationExit` | 140 ms / `InCubic` |
+| 菜单/弹窗/抽屉进入、开关位移、面板切换 | `motionDuration` | 180 ms / `OutQuart` |
+| 浮层大尺度变化、引导条淡出 | `motionDurationSlow` | 240 ms / `OutQuart` |
+| 加载与录音呼吸指示（仅活跃态） | `motionDurationPulse` | 600 ms / `InOutSine` |
+
+按钮按压缩放为 0.975（圆形图标按钮 0.95），不改变布局占位；启用 `reducedMotion` 时所有 `motionDuration*` 自动归零。
+拖拽调宽、面板拖动、滑块跟手与高频遥测数值（已启用等宽数字 `tnum`）严禁施加滞后动画；`aiSideDock` 展开期间内容保持目标宽度裁剪平移，避免每帧重排。
 
 ## 验证
 

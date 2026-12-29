@@ -11,7 +11,7 @@ class TianDiTuProvider : public MapProvider
 {
 protected:
     TianDiTuProvider(const QString& mapName, const QString& mapTypeCode, const QString& imageFormat, quint32 averageSize, MapProvider::MapStyle mapType)
-        : MapProvider(mapName, QStringLiteral("https://map.tianditu.gov.cn/"), imageFormat, averageSize, mapType)
+        : MapProvider(mapName, {}, imageFormat, averageSize, mapType)
         , _mapType(mapTypeCode)
     {}
 
@@ -23,19 +23,20 @@ public:
     /// The server answers 403 to requests carrying a browser User-Agent, which is what
     /// QGC sends to every other provider, so identify as the application here.
     const char* userAgent() const final { return "QGroundControl"; }
+    QUrl tileUrlForKey(const QString& key, int x, int y, int zoom) const;
 
 private:
     QString _getURL(int x, int y, int zoom) const final;
 
     const QString _mapType;
-    const QString _mapUrl = QStringLiteral("https://t%1.tianditu.gov.cn/DataServer?tk=%2&T=%3&x=%4&y=%5&l=%6");
+    const QString _mapUrl = QStringLiteral("https://t%1.tianditu.gov.cn/DataServer?T=%2&x=%3&y=%4&l=%5&tk=%6");
 };
 
 class TianDiTuRoadProvider : public TianDiTuProvider
 {
 public:
     TianDiTuRoadProvider()
-        : TianDiTuProvider(QObject::tr("TianDiTu Road"), QStringLiteral("cia_w"), QStringLiteral("png"), AVERAGE_TIANDITU_STREET_MAP, MapProvider::StreetMap)
+        : TianDiTuProvider(QStringLiteral("TianDiTu Road"), QStringLiteral("cia_w"), QStringLiteral("png"), AVERAGE_TIANDITU_STREET_MAP, MapProvider::StreetMap)
     {}
 };
 
@@ -43,6 +44,14 @@ class TianDiTuSatelliteProvider : public TianDiTuProvider
 {
 public:
     TianDiTuSatelliteProvider()
-        : TianDiTuProvider(QObject::tr("TianDiTu Satellite"), QStringLiteral("img_w"), QStringLiteral("jpg"), AVERAGE_TIANDITU_SAT_MAP, MapProvider::SatelliteMapDay)
+        : TianDiTuProvider(QStringLiteral("TianDiTu Satellite"), QStringLiteral("img_w"), QStringLiteral("jpg"), AVERAGE_TIANDITU_SAT_MAP, MapProvider::SatelliteMapDay)
+    {}
+};
+
+class TianDiTuVectorProvider : public TianDiTuProvider
+{
+public:
+    TianDiTuVectorProvider()
+        : TianDiTuProvider(QStringLiteral("TianDiTu Vector"), QStringLiteral("vec_w"), QStringLiteral("png"), AVERAGE_TIANDITU_STREET_MAP, MapProvider::StreetMap)
     {}
 };

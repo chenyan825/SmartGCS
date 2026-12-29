@@ -112,6 +112,14 @@ void SmartGCSAiSettings::load()
     }
     _sttLanguage = _settings.value(QStringLiteral("sttLanguage"), QStringLiteral("zh")).toString().trimmed();
     _sttAutoSend = _settings.value(QStringLiteral("sttAutoSend"), false).toBool();
+
+    _paramExplainUseAiConfig = _settings.value(QStringLiteral("paramExplainUseAiConfig"), true).toBool();
+    _paramExplainBaseUrl = _settings.value(QStringLiteral("paramExplainBaseUrl"), QString()).toString().trimmed();
+    const QString encExpKey = _settings.value(QStringLiteral("paramExplainApiKeyEnc")).toString();
+    if (!encExpKey.isEmpty()) {
+        _paramExplainApiKey = decryptSecret(encExpKey).trimmed();
+    }
+    _paramExplainModel = _settings.value(QStringLiteral("paramExplainModel"), QString()).toString().trimmed();
 }
 
 void SmartGCSAiSettings::save()
@@ -139,6 +147,15 @@ void SmartGCSAiSettings::save()
     _settings.setValue(QStringLiteral("sttModel"), _sttModel);
     _settings.setValue(QStringLiteral("sttLanguage"), _sttLanguage);
     _settings.setValue(QStringLiteral("sttAutoSend"), _sttAutoSend);
+
+    _settings.setValue(QStringLiteral("paramExplainUseAiConfig"), _paramExplainUseAiConfig);
+    _settings.setValue(QStringLiteral("paramExplainBaseUrl"), _paramExplainBaseUrl);
+    if (_paramExplainApiKey.isEmpty()) {
+        _settings.remove(QStringLiteral("paramExplainApiKeyEnc"));
+    } else {
+        _settings.setValue(QStringLiteral("paramExplainApiKeyEnc"), encryptSecret(_paramExplainApiKey));
+    }
+    _settings.setValue(QStringLiteral("paramExplainModel"), _paramExplainModel);
     _settings.sync();
 }
 
@@ -150,6 +167,7 @@ void SmartGCSAiSettings::setAiApiBaseUrl(const QString &v)
     save();
     emit aiConfigChanged();
     emit sttConfigChanged();
+    emit paramExplainConfigChanged();
 }
 
 void SmartGCSAiSettings::saveAiApiKey(const QString &v)
@@ -158,6 +176,7 @@ void SmartGCSAiSettings::saveAiApiKey(const QString &v)
     save();
     emit aiConfigChanged();
     emit sttConfigChanged();
+    emit paramExplainConfigChanged();
 }
 
 void SmartGCSAiSettings::clearAiApiKey()
@@ -167,6 +186,7 @@ void SmartGCSAiSettings::clearAiApiKey()
     save();
     emit aiConfigChanged();
     emit sttConfigChanged();
+    emit paramExplainConfigChanged();
 }
 
 void SmartGCSAiSettings::setAiModel(const QString &v)
@@ -176,6 +196,7 @@ void SmartGCSAiSettings::setAiModel(const QString &v)
     _aiModel = n;
     save();
     emit aiConfigChanged();
+    emit paramExplainConfigChanged();
 }
 
 void SmartGCSAiSettings::setAiSafetyMode(const QString &v)
@@ -239,6 +260,7 @@ void SmartGCSAiSettings::applyAiSettings(const QString &url, const QString &key,
     save();
     emit aiConfigChanged();
     emit sttConfigChanged();
+    emit paramExplainConfigChanged();
 }
 
 QString SmartGCSAiSettings::sttEffectiveBaseUrl() const
@@ -341,4 +363,88 @@ void SmartGCSAiSettings::applySttSettings(bool useAiConfig,
     _sttAutoSend = autoSend;
     save();
     emit sttConfigChanged();
+}
+
+QString SmartGCSAiSettings::paramExplainEffectiveBaseUrl() const
+{
+    return (_paramExplainUseAiConfig || _paramExplainBaseUrl.isEmpty()) ? _aiApiBaseUrl : _paramExplainBaseUrl;
+}
+
+QString SmartGCSAiSettings::paramExplainEffectiveApiKey() const
+{
+    return _paramExplainUseAiConfig ? _aiApiKey : _paramExplainApiKey;
+}
+
+QString SmartGCSAiSettings::paramExplainEffectiveModel() const
+{
+    return _paramExplainModel.isEmpty() ? _aiModel : _paramExplainModel;
+}
+
+bool SmartGCSAiSettings::paramExplainConfigured() const
+{
+    const QString url = paramExplainEffectiveBaseUrl().trimmed();
+    const QString model = paramExplainEffectiveModel().trimmed();
+    if (url.isEmpty() || model.isEmpty()) {
+        return false;
+    }
+    return !paramExplainEffectiveApiKey().trimmed().isEmpty() || isLocalUrl(url);
+}
+
+void SmartGCSAiSettings::setParamExplainUseAiConfig(bool use)
+{
+    if (_paramExplainUseAiConfig == use) return;
+    _paramExplainUseAiConfig = use;
+    save();
+    emit paramExplainConfigChanged();
+}
+
+void SmartGCSAiSettings::setParamExplainBaseUrl(const QString &url)
+{
+    const auto n = url.trimmed();
+    if (_paramExplainBaseUrl == n) return;
+    _paramExplainBaseUrl = n;
+    save();
+    emit paramExplainConfigChanged();
+}
+
+void SmartGCSAiSettings::setParamExplainModel(const QString &model)
+{
+    const auto n = model.trimmed();
+    if (_paramExplainModel == n) return;
+    _paramExplainModel = n;
+    save();
+    emit paramExplainConfigChanged();
+}
+
+void SmartGCSAiSettings::saveParamExplainApiKey(const QString &key)
+{
+    _paramExplainApiKey = key.trimmed();
+    save();
+    emit paramExplainConfigChanged();
+}
+
+void SmartGCSAiSettings::clearParamExplainApiKey()
+{
+    if (_paramExplainApiKey.isEmpty()) return;
+    _paramExplainApiKey.clear();
+    save();
+    emit paramExplainConfigChanged();
+}
+
+void SmartGCSAiSettings::applyParamExplainSettings(bool useAiConfig,
+                                                   const QString &baseUrl,
+                                                   const QString &apiKey,
+                                                   const QString &model)
+{
+    _paramExplainUseAiConfig = useAiConfig;
+    const QString cleanUrl = baseUrl.trimmed();
+    if (!cleanUrl.isEmpty() || !useAiConfig) {
+        _paramExplainBaseUrl = cleanUrl;
+    }
+    if (!apiKey.trimmed().isEmpty()) {
+        _paramExplainApiKey = apiKey.trimmed();
+    }
+    _paramExplainModel = model.trimmed();
+    save();
+    emit paramExplainConfigChanged();
 }

@@ -28,6 +28,15 @@ class SmartGCSAiSettings : public QObject
     Q_PROPERTY(bool sttAutoSend READ sttAutoSend WRITE setSttAutoSend NOTIFY sttConfigChanged)
     Q_PROPERTY(bool sttConfigured READ sttConfigured NOTIFY sttConfigChanged)
 
+    // Optional separate fast model / API for Parameter AI Explanation (defaults to reusing main chat API)
+    Q_PROPERTY(bool paramExplainUseAiConfig READ paramExplainUseAiConfig WRITE setParamExplainUseAiConfig NOTIFY paramExplainConfigChanged)
+    Q_PROPERTY(QString paramExplainBaseUrl READ paramExplainBaseUrl WRITE setParamExplainBaseUrl NOTIFY paramExplainConfigChanged)
+    Q_PROPERTY(bool paramExplainHasApiKey READ paramExplainHasApiKey NOTIFY paramExplainConfigChanged)
+    Q_PROPERTY(QString paramExplainApiKeyMasked READ paramExplainApiKeyMasked NOTIFY paramExplainConfigChanged)
+    Q_PROPERTY(QString paramExplainModel READ paramExplainModel WRITE setParamExplainModel NOTIFY paramExplainConfigChanged)
+    Q_PROPERTY(QString paramExplainEffectiveModel READ paramExplainEffectiveModel NOTIFY paramExplainConfigChanged)
+    Q_PROPERTY(bool paramExplainConfigured READ paramExplainConfigured NOTIFY paramExplainConfigChanged)
+
 public:
     explicit SmartGCSAiSettings(QObject *parent = nullptr);
 
@@ -80,9 +89,31 @@ public:
                                       const QString &language,
                                       bool autoSend);
 
+    // Parameter AI explanation getters/setters (uses customer's own API)
+    bool paramExplainUseAiConfig() const { return _paramExplainUseAiConfig; }
+    QString paramExplainBaseUrl() const { return _paramExplainBaseUrl; }
+    QString paramExplainEffectiveBaseUrl() const;
+    QString paramExplainEffectiveApiKey() const;
+    QString paramExplainEffectiveModel() const;
+    bool paramExplainHasApiKey() const { return !_paramExplainApiKey.isEmpty(); }
+    QString paramExplainApiKeyMasked() const { return _paramExplainApiKey.isEmpty() ? QString() : QStringLiteral("********"); }
+    QString paramExplainModel() const { return _paramExplainModel; }
+    bool paramExplainConfigured() const;
+
+    void setParamExplainUseAiConfig(bool use);
+    void setParamExplainBaseUrl(const QString &url);
+    void setParamExplainModel(const QString &model);
+    Q_INVOKABLE void saveParamExplainApiKey(const QString &key);
+    Q_INVOKABLE void clearParamExplainApiKey();
+    Q_INVOKABLE void applyParamExplainSettings(bool useAiConfig,
+                                               const QString &baseUrl,
+                                               const QString &apiKey,
+                                               const QString &model);
+
 signals:
     void aiConfigChanged();
     void sttConfigChanged();
+    void paramExplainConfigChanged();
 
 private:
     void load();
@@ -106,4 +137,9 @@ private:
     QString _sttModel = QStringLiteral("FunAudioLLM/SenseVoiceSmall");
     QString _sttLanguage = QStringLiteral("zh");
     bool _sttAutoSend = false;
+
+    bool _paramExplainUseAiConfig = true;
+    QString _paramExplainBaseUrl;
+    QString _paramExplainApiKey;
+    QString _paramExplainModel;
 };

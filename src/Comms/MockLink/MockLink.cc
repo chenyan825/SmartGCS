@@ -4,6 +4,7 @@
 #include <cstring>
 
 #include <QtCore/QFile>
+#include <QtCore/QtMath>
 #include <QtCore/QJsonArray>
 #include <QtCore/QJsonDocument>
 #include <QtCore/QJsonObject>
@@ -220,8 +221,13 @@ MockLink::MockLink(SharedLinkConfigurationPtr& config, QObject* parent)
                            ? _mockConfig->systemId()
                            : (_mockConfig->incrementVehicleId() ? _nextVehicleSystemId++ : static_cast<int>(_nextVehicleSystemId)))
     // clang-format on
-    , _vehicleLatitude(_defaultVehicleLatitude + ((static_cast<int>(_vehicleSystemId & 0xFF) - 128) * 0.0001))
-    , _vehicleLongitude(_defaultVehicleLongitude + ((static_cast<int>(_vehicleSystemId & 0xFF) - 128) * 0.0001))
+    , _vehicleLatitude(_mockConfig->missionPointerSim()
+                           ? _defaultVehicleLatitude
+                           : (_defaultVehicleLatitude + ((static_cast<int>(_vehicleSystemId & 0xFF) - 128) * 0.0001)))
+    , _vehicleLongitude(_mockConfig->missionPointerSim()
+                            ? _defaultVehicleLongitude
+                            : (_defaultVehicleLongitude + ((static_cast<int>(_vehicleSystemId & 0xFF) - 128) * 0.0001)))
+    , _missionPointerSim(_mockConfig->missionPointerSim())
     , _boardVendorId(_mockConfig->boardVendorId())
     , _boardProductId(_mockConfig->boardProductId())
     , _missionItemHandler(new MockLinkMissionItemHandler(this))
@@ -240,6 +246,16 @@ MockLink::MockLink(SharedLinkConfigurationPtr& config, QObject* parent)
     , _requestedVideoStreamType(_mockConfig->videoStreamTypeEnum())
 {
     qCDebug(MockLinkLog) << this;
+
+    if (_missionPointerSim) {
+        _simTimeScale.store(qBound(1.0, _mockConfig->simTimeScale(), 10.0));
+        _sendHomePositionDelayCount = 0;
+        _sendGPSPositionDelayCount = 0;
+        _battery1PctRemaining = 96;
+        _battery2PctRemaining = 96;
+        _mavCustomMode = PX4CustomMode::AUTO_LOITER;
+        _prearmCheck.store(_prearmCheckEnabled | _prearmCheckPassed);
+    }
 
     if (_mockConfig->startArmed()) {
         setArmed(true);
@@ -517,6 +533,9 @@ void MockLink::run10HzTasks()
         _sendHeartBeat();
         if (_companionParams) {
             _sendCompanionHeartBeat();
+        }
+        if (_missionPointerSim) {
+            _updateSimFlight(0.1 * _simTimeScale.load());
         }
         const bool gpsDelayExpired = (_sendGPSPositionDelayCount == 0);
         if (_sendGPSPositionDelayCount > 0) {
@@ -1008,31 +1027,38 @@ void MockLink::_sendSysStatus()
 
 void MockLink::_sendBatteryStatus()
 {
-    if (_battery1PctRemaining > 1) {
-        _battery1PctRemaining = static_cast<int8_t>(100 - (_runningTime.elapsed() / 1000));
-        _battery1TimeRemaining = static_cast<double>(_batteryMaxTimeRemaining) * (static_cast<double>(_battery1PctRemaining) / 100.0);
-        if (_battery1PctRemaining > 50) {
-            _battery1ChargeState = MAV_BATTERY_CHARGE_STATE_OK;
-        } else if (_battery1PctRemaining > 30) {
-            _battery1ChargeState = MAV_BATTERY_CHARGE_STATE_LOW;
-        } else if (_battery1PctRemaining > 20) {
-            _battery1ChargeState = MAV_BATTERY_CHARGE_STATE_CRITICAL;
-        } else {
-            _battery1ChargeState = MAV_BATTERY_CHARGE_STATE_EMERGENCY;
+    if (_missionPointerSim) {
+        _battery1ChargeState = MAV_BATTERY_CHARGE_STATE_OK;
+        _battery2ChargeState = MAV_BATTERY_CHARGE_STATE_OK;
+        _battery1TimeRemaining = _batteryMaxTimeRemaining;
+        _battery2TimeRemaining = _batteryMaxTimeRemaining;
+    } else {
+        if (_battery1PctRemaining > 1) {
+            _battery1PctRemaining = static_cast<int8_t>(100 - (_runningTime.elapsed() / 1000));
+            _battery1TimeRemaining = static_cast<double>(_batteryMaxTimeRemaining) * (static_cast<double>(_battery1PctRemaining) / 100.0);
+            if (_battery1PctRemaining > 50) {
+                _battery1ChargeState = MAV_BATTERY_CHARGE_STATE_OK;
+            } else if (_battery1PctRemaining > 30) {
+                _battery1ChargeState = MAV_BATTERY_CHARGE_STATE_LOW;
+            } else if (_battery1PctRemaining > 20) {
+                _battery1ChargeState = MAV_BATTERY_CHARGE_STATE_CRITICAL;
+            } else {
+                _battery1ChargeState = MAV_BATTERY_CHARGE_STATE_EMERGENCY;
+            }
         }
-    }
 
-    if (_battery2PctRemaining > 1) {
-        _battery2PctRemaining = static_cast<int8_t>(100 - ((_runningTime.elapsed() / 1000) / 2));
-        _battery2TimeRemaining = static_cast<double>(_batteryMaxTimeRemaining) * (static_cast<double>(_battery2PctRemaining) / 100.0);
-        if (_battery2PctRemaining > 50) {
-            _battery2ChargeState = MAV_BATTERY_CHARGE_STATE_OK;
-        } else if (_battery2PctRemaining > 30) {
-            _battery2ChargeState = MAV_BATTERY_CHARGE_STATE_LOW;
-        } else if (_battery2PctRemaining > 20) {
-            _battery2ChargeState = MAV_BATTERY_CHARGE_STATE_CRITICAL;
-        } else {
-            _battery2ChargeState = MAV_BATTERY_CHARGE_STATE_EMERGENCY;
+        if (_battery2PctRemaining > 1) {
+            _battery2PctRemaining = static_cast<int8_t>(100 - ((_runningTime.elapsed() / 1000) / 2));
+            _battery2TimeRemaining = static_cast<double>(_batteryMaxTimeRemaining) * (static_cast<double>(_battery2PctRemaining) / 100.0);
+            if (_battery2PctRemaining > 50) {
+                _battery2ChargeState = MAV_BATTERY_CHARGE_STATE_OK;
+            } else if (_battery2PctRemaining > 30) {
+                _battery2ChargeState = MAV_BATTERY_CHARGE_STATE_LOW;
+            } else if (_battery2PctRemaining > 20) {
+                _battery2ChargeState = MAV_BATTERY_CHARGE_STATE_CRITICAL;
+            } else {
+                _battery2ChargeState = MAV_BATTERY_CHARGE_STATE_EMERGENCY;
+            }
         }
     }
 
@@ -1298,6 +1324,9 @@ void MockLink::_handleIncomingMavlinkMsg(const mavlink_message_t& msg)
     case MAVLINK_MSG_ID_SET_MODE:
         _handleSetMode(msg);
         break;
+    case MAVLINK_MSG_ID_MISSION_SET_CURRENT:
+        _handleMissionSetCurrentMsg(msg);
+        break;
     case MAVLINK_MSG_ID_PARAM_SET:
         _handleParamSet(msg);
         break;
@@ -1434,12 +1463,23 @@ void MockLink::_handleSetMode(const mavlink_message_t& msg)
 
     _mavBaseMode = request.base_mode;
     _mavCustomMode = request.custom_mode;
+    if (_missionPointerSim && _firmwareType == MAV_AUTOPILOT_PX4) {
+        _applySimModeChange(_mavCustomMode);
+    }
 }
 
 void MockLink::_handleManualControl(const mavlink_message_t& msg)
 {
     mavlink_manual_control_t manualControl{};
     mavlink_msg_manual_control_decode(&msg, &manualControl);
+
+    if (_missionPointerSim) {
+        _simManualX.store(manualControl.x == INT16_MAX ? 0 : manualControl.x);
+        _simManualY.store(manualControl.y == INT16_MAX ? 0 : manualControl.y);
+        _simManualZ.store(manualControl.z == INT16_MAX ? 500 : manualControl.z);
+        _simManualR.store(manualControl.r == INT16_MAX ? 0 : manualControl.r);
+        _simLastManualMs.store(_runningTime.elapsed());
+    }
 
     // INT16_MAX means "axis invalid/not provided" per MAVLink spec
     const auto axisStr = [](int16_t v) -> QString { return (v == INT16_MAX) ? QStringLiteral("invalid") : QString::number(v); };
@@ -2227,23 +2267,115 @@ void MockLink::_handleCommandLong(const mavlink_message_t& msg)
     case MAV_CMD_COMPONENT_ARM_DISARM:
         if (request.param1 == 0.0f) {
             _mavBaseMode &= ~MAV_MODE_FLAG_SAFETY_ARMED;
+            if (_missionPointerSim) {
+                requestSimCommand(SimCmdDisarm);
+            }
         } else {
             _mavBaseMode |= MAV_MODE_FLAG_SAFETY_ARMED;
+            if (_missionPointerSim && _firmwareType == MAV_AUTOPILOT_PX4 && _mavCustomMode == PX4CustomMode::AUTO_TAKEOFF) {
+                requestSimCommand(SimCmdTakeoff);
+            }
         }
         commandResult = MAV_RESULT_ACCEPTED;
         break;
-    case MAV_CMD_DO_SET_MODE:
+    case MAV_CMD_DO_SET_MODE: {
         // Preserve the armed flag like real firmware does
         _mavBaseMode = (_mavBaseMode & MAV_MODE_FLAG_SAFETY_ARMED) | static_cast<uint8_t>(request.param1);
-        _mavCustomMode = static_cast<uint32_t>(request.param2);
+        const uint32_t unpacked = (_firmwareType == MAV_AUTOPILOT_PX4)
+                                      ? _unpackPx4CustomMode(request.param2, request.param3)
+                                      : static_cast<uint32_t>(request.param2);
+        _mavCustomMode = unpacked;
+        if (_missionPointerSim && _firmwareType == MAV_AUTOPILOT_PX4) {
+            _applySimModeChange(unpacked);
+        }
         commandResult = MAV_RESULT_ACCEPTED;
         break;
+    }
+    case MAV_CMD_DO_REPOSITION:
+        if (_missionPointerSim) {
+            const bool hasLatLon = std::isfinite(request.param5) && std::isfinite(request.param6)
+                                && std::abs(request.param5) <= 90.0f && std::abs(request.param6) <= 180.0f
+                                && !(request.param5 == 0.0f && request.param6 == 0.0f);
+            const bool hasAlt = std::isfinite(request.param7);
+            const bool hasYaw = std::isfinite(request.param4);
+            _handleSimReposition(hasLatLon, static_cast<double>(request.param5), static_cast<double>(request.param6),
+                                 hasAlt, static_cast<double>(request.param7), MAV_FRAME_GLOBAL,
+                                 hasYaw, static_cast<double>(request.param4), static_cast<double>(request.param1));
+        }
+        commandResult = MAV_RESULT_ACCEPTED;
+        break;
+    case MAV_CMD_DO_ORBIT:
+        if (_missionPointerSim) {
+            const bool hasCenter = std::isfinite(request.param5) && std::isfinite(request.param6)
+                                && std::abs(request.param5) <= 90.0f && std::abs(request.param6) <= 180.0f
+                                && !(request.param5 == 0.0f && request.param6 == 0.0f);
+            const bool hasAlt = std::isfinite(request.param7);
+            _handleSimOrbit(hasCenter, static_cast<double>(request.param5), static_cast<double>(request.param6),
+                            hasAlt, static_cast<double>(request.param7), MAV_FRAME_GLOBAL,
+                            std::isfinite(request.param1) ? static_cast<double>(request.param1) : 20.0,
+                            std::isfinite(request.param2) ? static_cast<double>(request.param2) : -1.0);
+            commandResult = MAV_RESULT_ACCEPTED;
+        }
+        break;
+    case MAV_CMD_DO_SET_MISSION_CURRENT:
+        if (_missionPointerSim) {
+            PendingSimEvent ev;
+            ev.cmd = SimCmdJumpSeq;
+            ev.param1 = std::isfinite(request.param1) ? static_cast<double>(request.param1) : 0.0;
+            _enqueueSimEvent(ev);
+            commandResult = MAV_RESULT_ACCEPTED;
+        }
+        break;
+    case MAV_CMD_DO_SET_ROI_LOCATION:
+        if (_missionPointerSim) {
+            if (std::isfinite(request.param5) && std::isfinite(request.param6) && !(request.param5 == 0.0f && request.param6 == 0.0f)) {
+                QMutexLocker locker(&_simCmdMutex);
+                _simHasRoi = true;
+                _simRoiLat = static_cast<double>(request.param5);
+                _simRoiLon = static_cast<double>(request.param6);
+            } else {
+                QMutexLocker locker(&_simCmdMutex);
+                _simHasRoi = false;
+            }
+            commandResult = MAV_RESULT_ACCEPTED;
+        }
+        break;
+    case MAV_CMD_DO_SET_ROI_NONE:
+        if (_missionPointerSim) {
+            QMutexLocker locker(&_simCmdMutex);
+            _simHasRoi = false;
+            commandResult = MAV_RESULT_ACCEPTED;
+        }
+        break;
     case MAV_CMD_MISSION_START:
+        if (_missionPointerSim) {
+            requestSimCommand(SimCmdStartMission);
+        }
         commandResult = MAV_RESULT_ACCEPTED;
         break;
     case MAV_CMD_DO_PAUSE_CONTINUE:  // Unit test support: lets tests verify how firmware plugins pause
-    case MAV_CMD_DO_CHANGE_SPEED:
+        if (_missionPointerSim) {
+            requestSimCommand(static_cast<int>(request.param1) == 0 ? SimCmdPause : SimCmdResume);
+        }
         commandResult = MAV_RESULT_ACCEPTED;
+        break;
+    case MAV_CMD_DO_CHANGE_SPEED:
+        if (_missionPointerSim && request.param2 > 0.0f) {
+            _simSpeedOverrideMs = qBound(1.0, static_cast<double>(request.param2), 30.0);
+        }
+        commandResult = MAV_RESULT_ACCEPTED;
+        break;
+    case MAV_CMD_NAV_RETURN_TO_LAUNCH:
+        if (_missionPointerSim) {
+            requestSimCommand(SimCmdRtl);
+            commandResult = MAV_RESULT_ACCEPTED;
+        }
+        break;
+    case MAV_CMD_NAV_LAND:
+        if (_missionPointerSim) {
+            requestSimCommand(SimCmdLand);
+            commandResult = MAV_RESULT_ACCEPTED;
+        }
         break;
     case MAV_CMD_PREFLIGHT_CALIBRATION: {
         // PX4's commander rejects every calibration command while one runs, a cancel included, while the running
@@ -2451,20 +2583,74 @@ void MockLink::_handleCommandInt(const mavlink_message_t& msg)
     switch (request.command) {
     case MAV_CMD_DO_SET_ROI_LOCATION:
         // Unit test support: accept ROI commands so tests can verify Vehicle::guidedModeROI
+        if (_missionPointerSim) {
+            if (request.x != INT32_MAX && request.y != INT32_MAX && !(request.x == 0 && request.y == 0)) {
+                QMutexLocker locker(&_simCmdMutex);
+                _simHasRoi = true;
+                _simRoiLat = static_cast<double>(request.x) / 1e7;
+                _simRoiLon = static_cast<double>(request.y) / 1e7;
+            } else {
+                QMutexLocker locker(&_simCmdMutex);
+                _simHasRoi = false;
+            }
+        }
         commandResult = MAV_RESULT_ACCEPTED;
         break;
     case MAV_CMD_DO_SET_HOME:
         // Unit test support: accept so tests can verify how Vehicle sends set home
+        if (_missionPointerSim && request.x != INT32_MAX && request.y != INT32_MAX && request.x != 0 && request.y != 0) {
+            _defaultVehicleLatitude = static_cast<double>(request.x) / 1e7;
+            _defaultVehicleLongitude = static_cast<double>(request.y) / 1e7;
+            if (_simPhase == SimPhase::Ready && (_vehicleAltitudeAMSL - _defaultVehicleHomeAltitude) < 0.2) {
+                _vehicleLatitude = _defaultVehicleLatitude;
+                _vehicleLongitude = _defaultVehicleLongitude;
+            }
+        }
         commandResult = MAV_RESULT_ACCEPTED;
         break;
-    case MAV_CMD_DO_SET_MODE:
+    case MAV_CMD_DO_SET_MODE: {
         // Preserve the armed flag like real firmware does
         _mavBaseMode = (_mavBaseMode & MAV_MODE_FLAG_SAFETY_ARMED) | static_cast<uint8_t>(request.param1);
-        _mavCustomMode = static_cast<uint32_t>(request.param2);
+        const uint32_t unpacked = (_firmwareType == MAV_AUTOPILOT_PX4)
+                                      ? _unpackPx4CustomMode(request.param2, request.param3)
+                                      : static_cast<uint32_t>(request.param2);
+        _mavCustomMode = unpacked;
+        if (_missionPointerSim && _firmwareType == MAV_AUTOPILOT_PX4) {
+            _applySimModeChange(unpacked);
+        }
         commandResult = MAV_RESULT_ACCEPTED;
         break;
+    }
     case MAV_CMD_DO_REPOSITION:  // Unit test support: lets tests verify how firmware plugins send reposition
+        if (_missionPointerSim) {
+            const bool hasLatLon = (request.x != INT32_MAX) && (request.y != INT32_MAX)
+                                && (request.x != INT32_MIN) && (request.y != INT32_MIN)
+                                && !(request.x == 0 && request.y == 0);
+            const bool hasAlt = std::isfinite(request.z);
+            const bool hasYaw = std::isfinite(request.param4);
+            _handleSimReposition(hasLatLon, static_cast<double>(request.x) / 1e7, static_cast<double>(request.y) / 1e7,
+                                 hasAlt, static_cast<double>(request.z), request.frame,
+                                 hasYaw, static_cast<double>(request.param4), static_cast<double>(request.param1));
+        }
+        commandResult = MAV_RESULT_ACCEPTED;
+        break;
+    case MAV_CMD_DO_ORBIT:
+        if (_missionPointerSim) {
+            const bool hasCenter = (request.x != INT32_MAX) && (request.y != INT32_MAX)
+                                && (request.x != INT32_MIN) && (request.y != INT32_MIN)
+                                && !(request.x == 0 && request.y == 0);
+            const bool hasAlt = std::isfinite(request.z);
+            _handleSimOrbit(hasCenter, static_cast<double>(request.x) / 1e7, static_cast<double>(request.y) / 1e7,
+                            hasAlt, static_cast<double>(request.z), request.frame,
+                            std::isfinite(request.param1) ? static_cast<double>(request.param1) : 20.0,
+                            std::isfinite(request.param2) ? static_cast<double>(request.param2) : -1.0);
+            commandResult = MAV_RESULT_ACCEPTED;
+        }
+        break;
     case MAV_CMD_MISSION_START:
+        if (_missionPointerSim) {
+            requestSimCommand(SimCmdStartMission);
+        }
         commandResult = MAV_RESULT_ACCEPTED;
         break;
     default:
@@ -2552,10 +2738,12 @@ void MockLink::_respondWithAutopilotVersion()
 void MockLink::_sendHomePosition()
 {
     const float bogus[4]{};
+    const double homeLat = _missionPointerSim ? _defaultVehicleLatitude : _vehicleLatitude;
+    const double homeLon = _missionPointerSim ? _defaultVehicleLongitude : _vehicleLongitude;
 
     mavlink_message_t msg{};
     (void) mavlink_msg_home_position_pack_chan(
-        _vehicleSystemId, _vehicleComponentId, _outgoingMavlinkChannel, &msg, static_cast<int32_t>(_vehicleLatitude * 1E7), static_cast<int32_t>(_vehicleLongitude * 1E7),
+        _vehicleSystemId, _vehicleComponentId, _outgoingMavlinkChannel, &msg, static_cast<int32_t>(homeLat * 1E7), static_cast<int32_t>(homeLon * 1E7),
         static_cast<int32_t>(_defaultVehicleHomeAltitude * 1000), 0.0f, 0.0f, 0.0f, &bogus[0], 0.0f, 0.0f, 0.0f, 0);
     respondWithMavlinkMessage(msg);
 }
@@ -2563,24 +2751,27 @@ void MockLink::_sendHomePosition()
 void MockLink::_sendGpsRawInt()
 {
     static uint64_t timeTick = 0;
+    const uint16_t velCms = _missionPointerSim ? static_cast<uint16_t>(qBound(0.0, _simGroundSpeedMs * 100.0, 65000.0)) : UINT16_MAX;
+    const uint16_t cogCdeg = _missionPointerSim ? static_cast<uint16_t>(static_cast<int>(std::fmod(_simHeadingDeg + 360.0, 360.0) * 100.0)) : UINT16_MAX;
+    const uint16_t yawCdeg = _missionPointerSim ? cogCdeg : static_cast<uint16_t>(65535);
 
     mavlink_message_t msg{};
     (void) mavlink_msg_gps_raw_int_pack_chan(
         _vehicleSystemId, _vehicleComponentId, _outgoingMavlinkChannel, &msg,
         timeTick++,  // time since boot
         GPS_FIX_TYPE_3D_FIX, static_cast<int32_t>(_vehicleLatitude * 1E7), static_cast<int32_t>(_vehicleLongitude * 1E7), static_cast<int32_t>(_vehicleAltitudeAMSL * 1000),
-        3 * 100,     // hdop
-        3 * 100,     // vdop
-        UINT16_MAX,  // velocity not known
-        UINT16_MAX,  // course over ground not known
-        8,           // satellites visible
+        _missionPointerSim ? 80 : (3 * 100),   // hdop
+        _missionPointerSim ? 90 : (3 * 100),   // vdop
+        velCms,
+        cogCdeg,
+        _missionPointerSim ? 16 : 8,           // satellites visible
         //-- Extension
         0,     // Altitude (above WGS84, EGM96 ellipsoid), in meters * 1000 (positive for up).
         0,     // Position uncertainty in meters * 1000 (positive for up).
         0,     // Altitude uncertainty in meters * 1000 (positive for up).
         0,     // Speed uncertainty in meters * 1000 (positive for up).
         0,     // Heading / track uncertainty in degrees * 1e5.
-        65535  // Yaw not provided
+        yawCdeg
     );
     respondWithMavlinkMessage(msg);
 }
@@ -2588,14 +2779,18 @@ void MockLink::_sendGpsRawInt()
 void MockLink::_sendGlobalPositionInt()
 {
     static uint64_t timeTick = 0;
+    const int16_t vx = _missionPointerSim ? static_cast<int16_t>(qBound(-32000.0, _simVxNed * 100.0, 32000.0)) : 0;
+    const int16_t vy = _missionPointerSim ? static_cast<int16_t>(qBound(-32000.0, _simVyNed * 100.0, 32000.0)) : 0;
+    const int16_t vz = _missionPointerSim ? static_cast<int16_t>(qBound(-32000.0, _simVzNed * 100.0, 32000.0)) : 0;
+    const uint16_t hdg = _missionPointerSim ? static_cast<uint16_t>(static_cast<int>(std::fmod(_simHeadingDeg + 360.0, 360.0) * 100.0)) : UINT16_MAX;
 
     mavlink_message_t msg{};
     (void) mavlink_msg_global_position_int_pack_chan(
         _vehicleSystemId, _vehicleComponentId, _outgoingMavlinkChannel, &msg,
         timeTick++,                                                                                  // time since boot
         static_cast<int32_t>(_vehicleLatitude * 1E7), static_cast<int32_t>(_vehicleLongitude * 1E7), static_cast<int32_t>(_vehicleAltitudeAMSL * 1000),
-        static_cast<int32_t>((_vehicleAltitudeAMSL - _defaultVehicleHomeAltitude) * 1000), 0, 0, 0,  // no speed sent
-        UINT16_MAX                                                                                   // no heading sent
+        static_cast<int32_t>((_vehicleAltitudeAMSL - _defaultVehicleHomeAltitude) * 1000), vx, vy, vz,
+        hdg
     );
     respondWithMavlinkMessage(msg);
 }
@@ -2612,10 +2807,12 @@ void MockLink::_sendAttitudeQuaternion()
     }
     const bool overridden = override.enabled;
 
-    // Synthesize sinusoidal Euler angles (rad) unless a test pinned the attitude
-    const float roll = overridden ? override.rollRad : 0.20f * std::sin(2.0f * static_cast<float>(M_PI) * 0.50f * t);
-    const float pitch = overridden ? override.pitchRad : 0.10f * std::sin(2.0f * static_cast<float>(M_PI) * 0.40f * t);
-    const float yaw = overridden ? override.yawRad : 0.30f * std::sin(2.0f * static_cast<float>(M_PI) * 0.10f * t);
+    // Steady level attitude along heading in 2D pointer simulation; sinusoidal wobble for unit tests
+    const float roll = overridden ? override.rollRad : (_missionPointerSim ? 0.0f : 0.20f * std::sin(2.0f * static_cast<float>(M_PI) * 0.50f * t));
+    const float pitch = overridden ? override.pitchRad : (_missionPointerSim ? 0.0f : 0.10f * std::sin(2.0f * static_cast<float>(M_PI) * 0.40f * t));
+    const float yaw = overridden ? override.yawRad
+                                 : (_missionPointerSim ? static_cast<float>(_simHeadingDeg * M_PI / 180.0)
+                                                       : 0.30f * std::sin(2.0f * static_cast<float>(M_PI) * 0.10f * t));
 
     // ZYX Euler → quaternion
     const float cr = std::cos(roll / 2.0f), sr = std::sin(roll / 2.0f);
@@ -2627,9 +2824,9 @@ void MockLink::_sendAttitudeQuaternion()
     const float q4 = cr * cp * sy - sr * sp * cy;  // z
 
     // Body rates = time-derivatives of the Euler angles
-    const float rollspeed = overridden ? 0.0f : 0.20f * (2.0f * static_cast<float>(M_PI) * 0.50f) * std::cos(2.0f * static_cast<float>(M_PI) * 0.50f * t);
-    const float pitchspeed = overridden ? 0.0f : 0.10f * (2.0f * static_cast<float>(M_PI) * 0.40f) * std::cos(2.0f * static_cast<float>(M_PI) * 0.40f * t);
-    const float yawspeed = overridden ? 0.0f : 0.30f * (2.0f * static_cast<float>(M_PI) * 0.10f) * std::cos(2.0f * static_cast<float>(M_PI) * 0.10f * t);
+    const float rollspeed = (overridden || _missionPointerSim) ? 0.0f : 0.20f * (2.0f * static_cast<float>(M_PI) * 0.50f) * std::cos(2.0f * static_cast<float>(M_PI) * 0.50f * t);
+    const float pitchspeed = (overridden || _missionPointerSim) ? 0.0f : 0.10f * (2.0f * static_cast<float>(M_PI) * 0.40f) * std::cos(2.0f * static_cast<float>(M_PI) * 0.40f * t);
+    const float yawspeed = (overridden || _missionPointerSim) ? 0.0f : 0.30f * (2.0f * static_cast<float>(M_PI) * 0.10f) * std::cos(2.0f * static_cast<float>(M_PI) * 0.10f * t);
 
     const float reprOffsetQ[4] = {1.0f, 0.0f, 0.0f, 0.0f};  // identity
 
@@ -2677,6 +2874,21 @@ void MockLink::_sendAttitudeTarget()
 void MockLink::_sendLocalPositionNed()
 {
     const uint32_t timeBootMs = static_cast<uint32_t>(_runningTime.elapsed());
+    if (_missionPointerSim) {
+        const QGeoCoordinate home(_defaultVehicleLatitude, _defaultVehicleLongitude, _defaultVehicleHomeAltitude);
+        const QGeoCoordinate cur(_vehicleLatitude, _vehicleLongitude, _vehicleAltitudeAMSL);
+        const double dist = home.distanceTo(cur);
+        const double azRad = qDegreesToRadians(home.azimuthTo(cur));
+        const float x = static_cast<float>(dist * std::cos(azRad));
+        const float y = static_cast<float>(dist * std::sin(azRad));
+        const float z = static_cast<float>(-(_vehicleAltitudeAMSL - _defaultVehicleHomeAltitude));
+        mavlink_message_t msg{};
+        (void) mavlink_msg_local_position_ned_pack_chan(_vehicleSystemId, _vehicleComponentId, _outgoingMavlinkChannel, &msg, timeBootMs,
+                                                        x, y, z,
+                                                        static_cast<float>(_simVxNed), static_cast<float>(_simVyNed), static_cast<float>(_simVzNed));
+        respondWithMavlinkMessage(msg);
+        return;
+    }
     const float t = timeBootMs / 1000.0f;
 
     const float x = 5.0f * std::sin(2.0f * static_cast<float>(M_PI) * 0.08f * t);
@@ -2972,8 +3184,756 @@ void MockLink::sendStatusTextMessage(uint8_t severity, const QString& text)
 
 void MockLink::_handleTakeoff(const mavlink_command_long_t& request)
 {
+    if (_missionPointerSim) {
+        double requestedRel = _readSimFloatParam(QStringLiteral("MIS_TAKEOFF_ALT"), 10.0, 2.0, 120.0);
+        if (std::isfinite(request.param7) && request.param7 > 0.5f) {
+            const double raw = static_cast<double>(request.param7);
+            // PX4FirmwarePlugin::guidedModeTakeoff sends AMSL altitude (relAlt + vehicleAltitudeAMSL)
+            requestedRel = (raw > _defaultVehicleHomeAltitude + 0.5) ? (raw - _defaultVehicleHomeAltitude) : raw;
+        }
+        PendingSimEvent ev;
+        ev.cmd = SimCmdTakeoff;
+        ev.relAlt = qBound(2.0, requestedRel, 200.0);
+        ev.hasAlt = true;
+        _enqueueSimEvent(ev);
+        _mavBaseMode |= MAV_MODE_FLAG_SAFETY_ARMED;
+        _mavCustomMode = PX4CustomMode::AUTO_TAKEOFF;
+        return;
+    }
     _vehicleAltitudeAMSL = request.param7 + _defaultVehicleHomeAltitude;
     _mavBaseMode |= MAV_MODE_FLAG_SAFETY_ARMED;
+}
+
+void MockLink::_handleMissionSetCurrentMsg(const mavlink_message_t& msg)
+{
+    if (!_missionPointerSim) {
+        return;
+    }
+    mavlink_mission_set_current_t req{};
+    mavlink_msg_mission_set_current_decode(&msg, &req);
+    PendingSimEvent ev;
+    ev.cmd = SimCmdJumpSeq;
+    ev.param1 = static_cast<double>(req.seq);
+    _enqueueSimEvent(ev);
+}
+
+uint32_t MockLink::_unpackPx4CustomMode(float param2, float param3)
+{
+    const uint32_t p2 = std::isfinite(param2) && param2 >= 0.0f ? static_cast<uint32_t>(param2) : 0u;
+    const uint32_t p3 = std::isfinite(param3) && param3 >= 0.0f ? static_cast<uint32_t>(param3) : 0u;
+    // Standard MAV_CMD_DO_SET_MODE passes main_mode (1..15) in param2 and sub_mode in param3.
+    // Some QGC paths pass a packed custom_mode directly in param2 (>= 65536).
+    if (p2 > 0u && p2 < 16u) {
+        return (p2 << 16) | (p3 << 24);
+    }
+    return p2;
+}
+
+void MockLink::_enqueueSimEvent(const PendingSimEvent& ev)
+{
+    QMutexLocker locker(&_simCmdMutex);
+    _simEventQueue.append(ev);
+}
+
+void MockLink::_applySimModeChange(uint32_t customMode)
+{
+    if (customMode == PX4CustomMode::AUTO_MISSION) {
+        requestSimCommand(SimCmdStartMission);
+    } else if (customMode == PX4CustomMode::AUTO_RTL) {
+        requestSimCommand(SimCmdRtl);
+    } else if (customMode == PX4CustomMode::AUTO_LAND) {
+        requestSimCommand(SimCmdLand);
+    } else if (customMode == PX4CustomMode::AUTO_TAKEOFF) {
+        if ((_mavBaseMode & MAV_MODE_FLAG_SAFETY_ARMED) != 0) {
+            requestSimCommand(SimCmdTakeoff);
+        }
+    } else if (customMode == PX4CustomMode::AUTO_LOITER) {
+        requestSimCommand(SimCmdPause);
+    } else if (customMode == PX4CustomMode::MANUAL
+               || customMode == PX4CustomMode::STABILIZED
+               || customMode == PX4CustomMode::ALTCTL
+               || customMode == PX4CustomMode::POSCTL_POSCTL
+               || customMode == PX4CustomMode::ACRO
+               || customMode == PX4CustomMode::OFFBOARD) {
+        requestSimCommand(SimCmdManualMode);
+    }
+}
+
+void MockLink::_handleSimReposition(bool hasLatLon, double lat, double lon, bool hasAlt, double altRaw, uint8_t frame, bool hasYaw, double yawRad, double groundSpeed)
+{
+    if (std::isfinite(groundSpeed) && groundSpeed > 0.2) {
+        _simSpeedOverrideMs = qBound(1.0, groundSpeed, 30.0);
+    }
+    if (!hasLatLon && !hasAlt && !hasYaw) {
+        requestSimCommand(SimCmdPause);
+        return;
+    }
+    if (!hasLatLon && !hasAlt && hasYaw) {
+        PendingSimEvent ev;
+        ev.cmd = SimCmdHeading;
+        ev.hasYaw = true;
+        ev.param2 = yawRad;
+        _enqueueSimEvent(ev);
+        return;
+    }
+    const bool isRel = (frame == MAV_FRAME_GLOBAL_RELATIVE_ALT || frame == MAV_FRAME_GLOBAL_RELATIVE_ALT_INT);
+    PendingSimEvent ev;
+    ev.cmd = SimCmdGoto;
+    ev.hasLatLon = hasLatLon;
+    ev.lat = lat;
+    ev.lon = lon;
+    ev.hasAlt = hasAlt;
+    ev.relAlt = hasAlt ? qMax(1.0, isRel ? altRaw : (altRaw - _defaultVehicleHomeAltitude)) : 0.0;
+    ev.hasYaw = hasYaw;
+    ev.param2 = yawRad;
+    _enqueueSimEvent(ev);
+}
+
+void MockLink::_handleSimOrbit(bool hasCenter, double lat, double lon, bool hasAlt, double altRaw, uint8_t frame, double radiusM, double speedMs)
+{
+    const bool isRel = (frame == MAV_FRAME_GLOBAL_RELATIVE_ALT || frame == MAV_FRAME_GLOBAL_RELATIVE_ALT_INT);
+    PendingSimEvent ev;
+    ev.cmd = SimCmdOrbit;
+    ev.hasLatLon = hasCenter;
+    ev.lat = lat;
+    ev.lon = lon;
+    ev.hasAlt = hasAlt;
+    ev.relAlt = hasAlt ? qMax(2.0, isRel ? altRaw : (altRaw - _defaultVehicleHomeAltitude)) : 0.0;
+    ev.param1 = radiusM;
+    ev.param2 = speedMs;
+    _enqueueSimEvent(ev);
+}
+
+void MockLink::setSimTimeScale(double scale)
+{
+    _simTimeScale.store(qBound(1.0, scale, 10.0));
+}
+
+void MockLink::requestSimCommand(SimControlCmd cmd)
+{
+    PendingSimEvent ev;
+    ev.cmd = cmd;
+    _enqueueSimEvent(ev);
+}
+
+MockLink::SimFlightState MockLink::simFlightState() const
+{
+    QMutexLocker locker(&_simStateMutex);
+    SimFlightState st;
+    st.active = _missionPointerSim;
+    st.phase = _simStatePhaseStr;
+    st.currentSeq = _simStateCurrentSeq;
+    st.totalItems = _simStateTotalItems;
+    st.speedMs = _simStateSpeedMs;
+    st.timeScale = _simTimeScale.load();
+    st.relAltM = _simStateRelAltM;
+    return st;
+}
+
+double MockLink::_readSimFloatParam(const QString& name, double fallback, double minVal, double maxVal) const
+{
+    const QVariant val = paramValue(MAV_COMP_ID_AUTOPILOT1, name);
+    bool ok = false;
+    const double d = val.toDouble(&ok);
+    if (!ok || !std::isfinite(d) || d <= 0.0) {
+        return fallback;
+    }
+    return qBound(minVal, d, maxVal);
+}
+
+void MockLink::_sendMissionCurrent(uint16_t seq)
+{
+    mavlink_message_t msg{};
+    (void) mavlink_msg_mission_current_pack_chan(_vehicleSystemId, _vehicleComponentId, _outgoingMavlinkChannel, &msg,
+                                                 seq, static_cast<uint16_t>(_simMissionItems.size()),
+                                                 MISSION_STATE_ACTIVE, 0, 0, 0, 0);
+    respondWithMavlinkMessage(msg);
+}
+
+void MockLink::_sendMissionItemReached(uint16_t seq)
+{
+    mavlink_message_t msg{};
+    (void) mavlink_msg_mission_item_reached_pack_chan(_vehicleSystemId, _vehicleComponentId, _outgoingMavlinkChannel, &msg, seq);
+    respondWithMavlinkMessage(msg);
+}
+
+void MockLink::_sendSimStatusText(uint8_t severity, const QString& text)
+{
+    char buf[MAVLINK_MSG_STATUSTEXT_FIELD_TEXT_LEN]{};
+    const QByteArray utf8 = text.toUtf8();
+    (void) std::memcpy(buf, utf8.constData(), static_cast<size_t>(qMin(utf8.size(), MAVLINK_MSG_STATUSTEXT_FIELD_TEXT_LEN - 1)));
+    mavlink_message_t msg{};
+    (void) mavlink_msg_statustext_pack_chan(_vehicleSystemId, _vehicleComponentId, _outgoingMavlinkChannel, &msg, severity, buf, 0, 0);
+    respondWithMavlinkMessage(msg);
+}
+
+void MockLink::_resetSimToHome()
+{
+    _vehicleLatitude = _defaultVehicleLatitude;
+    _vehicleLongitude = _defaultVehicleLongitude;
+    _vehicleAltitudeAMSL = _defaultVehicleHomeAltitude;
+    _simHeadingDeg = 0.0;
+    _simGroundSpeedMs = 0.0;
+    _simVxNed = 0.0;
+    _simVyNed = 0.0;
+    _simVzNed = 0.0;
+    _simCurrentSeq = 0;
+    _simRtlStage = 0;
+    _simHoldRemainingSec = 0.0;
+    _simSpeedOverrideMs = 0.0;
+    _simGotoHasLatLon = false;
+    _simGotoHasAlt = false;
+    _simGotoHasYaw = false;
+    _simPhase = SimPhase::Ready;
+    _mavBaseMode &= ~MAV_MODE_FLAG_SAFETY_ARMED;
+    _mavCustomMode = PX4CustomMode::AUTO_LOITER;
+    _sendMissionCurrent(0);
+}
+
+void MockLink::_syncSimMissionIfNeeded()
+{
+    if (!_missionItemHandler) {
+        return;
+    }
+    const uint32_t ver = _missionItemHandler->missionVersion();
+    if (ver != _simMissionVersion) {
+        _simMissionVersion = ver;
+        _simMissionItems = _missionItemHandler->missionItemsCopy();
+        if (_simMissionItems.isEmpty()) {
+            _simCurrentSeq = 0;
+            if (_simPhase == SimPhase::Mission) {
+                _simPhase = SimPhase::Ready;
+                _simGroundSpeedMs = 0.0;
+                _simVxNed = 0.0;
+                _simVyNed = 0.0;
+                _simVzNed = 0.0;
+                _mavCustomMode = PX4CustomMode::AUTO_LOITER;
+            }
+        } else if (_simCurrentSeq >= _simMissionItems.size()) {
+            _simCurrentSeq = qMax(0, _simMissionItems.size() - 1);
+        }
+    }
+}
+
+void MockLink::_processPendingSimCommands()
+{
+    QList<PendingSimEvent> events;
+    {
+        QMutexLocker locker(&_simCmdMutex);
+        if (_simEventQueue.isEmpty()) {
+            return;
+        }
+        events.swap(_simEventQueue);
+    }
+
+    _syncSimMissionIfNeeded();
+    for (const PendingSimEvent& ev : events) {
+        switch (ev.cmd) {
+        case SimCmdStartMission:
+            if (_simMissionItems.isEmpty()) {
+                _sendSimStatusText(MAV_SEVERITY_WARNING, QStringLiteral("Sim: upload a mission first"));
+                break;
+            }
+            _simGotoHasLatLon = false;
+            _simGotoHasAlt = false;
+            _simHoldRemainingSec = 0.0;
+            _simSpeedOverrideMs = 0.0;
+            if (_simPhase == SimPhase::Complete || _simPhase == SimPhase::Ready
+                || _simPhase == SimPhase::Goto || _simPhase == SimPhase::Orbit || _simPhase == SimPhase::Manual) {
+                if (_simCurrentSeq >= _simMissionItems.size()) {
+                    _simCurrentSeq = 0;
+                }
+                if (_simPhase == SimPhase::Complete) {
+                    _simCurrentSeq = 0;
+                }
+            }
+            _simPhase = SimPhase::Mission;
+            _mavBaseMode |= MAV_MODE_FLAG_SAFETY_ARMED;
+            _mavCustomMode = PX4CustomMode::AUTO_MISSION;
+            _sendMissionCurrent(static_cast<uint16_t>(_simCurrentSeq));
+            _sendSimStatusText(MAV_SEVERITY_INFO, QStringLiteral("Sim mission started"));
+            break;
+        case SimCmdTakeoff: {
+            if (!ev.hasAlt && _simPhase == SimPhase::Takeoff) {
+                // Follow-up ARM from PX4FirmwarePlugin::px4TakeoffResultHandler must preserve NAV_TAKEOFF target alt
+                _mavBaseMode |= MAV_MODE_FLAG_SAFETY_ARMED;
+                _mavCustomMode = PX4CustomMode::AUTO_TAKEOFF;
+                break;
+            }
+            const double defaultAlt = _readSimFloatParam(QStringLiteral("MIS_TAKEOFF_ALT"), 10.0, 2.0, 120.0);
+            const double curRel = _vehicleAltitudeAMSL - _defaultVehicleHomeAltitude;
+            _simTargetAltRelM = ev.hasAlt ? ev.relAlt : qMax(defaultAlt, curRel + 2.0);
+            _simGotoHasLatLon = false;
+            _simGotoHasAlt = false;
+            _simPhase = SimPhase::Takeoff;
+            _mavBaseMode |= MAV_MODE_FLAG_SAFETY_ARMED;
+            _mavCustomMode = PX4CustomMode::AUTO_TAKEOFF;
+            _sendSimStatusText(MAV_SEVERITY_INFO, QStringLiteral("Sim taking off to %1 m").arg(qRound(_simTargetAltRelM)));
+            break;
+        }
+        case SimCmdTogglePause:
+            if (_simPhase == SimPhase::Paused) {
+                _simPhase = _simResumePhase;
+                _mavCustomMode = (_simPhase == SimPhase::Rtl) ? PX4CustomMode::AUTO_RTL
+                               : (_simPhase == SimPhase::Land) ? PX4CustomMode::AUTO_LAND
+                               : (_simPhase == SimPhase::Orbit) ? PX4CustomMode::POSCTL_ORBIT
+                               : (_simPhase == SimPhase::Goto) ? PX4CustomMode::AUTO_LOITER
+                               : PX4CustomMode::AUTO_MISSION;
+                _sendSimStatusText(MAV_SEVERITY_INFO, QStringLiteral("Sim resumed"));
+            } else if (_simPhase == SimPhase::Mission || _simPhase == SimPhase::Takeoff
+                       || _simPhase == SimPhase::Rtl || _simPhase == SimPhase::Land
+                       || _simPhase == SimPhase::Goto || _simPhase == SimPhase::Orbit) {
+                _simResumePhase = _simPhase;
+                _simPhase = SimPhase::Paused;
+                _simGroundSpeedMs = 0.0;
+                _simVxNed = _simVyNed = _simVzNed = 0.0;
+                _mavCustomMode = PX4CustomMode::AUTO_LOITER;
+                _sendSimStatusText(MAV_SEVERITY_INFO, QStringLiteral("Sim paused"));
+            }
+            break;
+        case SimCmdPause:
+            if (_simPhase == SimPhase::Mission || _simPhase == SimPhase::Takeoff
+                || _simPhase == SimPhase::Rtl || _simPhase == SimPhase::Land
+                || _simPhase == SimPhase::Goto || _simPhase == SimPhase::Orbit) {
+                _simResumePhase = _simPhase;
+                _simPhase = SimPhase::Paused;
+                _simGroundSpeedMs = 0.0;
+                _simVxNed = _simVyNed = _simVzNed = 0.0;
+                _mavCustomMode = PX4CustomMode::AUTO_LOITER;
+                _sendSimStatusText(MAV_SEVERITY_INFO, QStringLiteral("Sim paused"));
+            }
+            break;
+        case SimCmdResume:
+            if (_simPhase == SimPhase::Paused) {
+                _simPhase = _simResumePhase;
+                _mavCustomMode = (_simPhase == SimPhase::Rtl) ? PX4CustomMode::AUTO_RTL
+                               : (_simPhase == SimPhase::Land) ? PX4CustomMode::AUTO_LAND
+                               : (_simPhase == SimPhase::Orbit) ? PX4CustomMode::POSCTL_ORBIT
+                               : (_simPhase == SimPhase::Goto) ? PX4CustomMode::AUTO_LOITER
+                               : PX4CustomMode::AUTO_MISSION;
+                _sendSimStatusText(MAV_SEVERITY_INFO, QStringLiteral("Sim resumed"));
+            }
+            break;
+        case SimCmdRtl:
+            _simGotoHasLatLon = false;
+            _simGotoHasAlt = false;
+            _simRtlStage = 0;
+            _simPhase = SimPhase::Rtl;
+            _mavBaseMode |= MAV_MODE_FLAG_SAFETY_ARMED;
+            _mavCustomMode = PX4CustomMode::AUTO_RTL;
+            _sendSimStatusText(MAV_SEVERITY_INFO, QStringLiteral("Sim returning to launch"));
+            break;
+        case SimCmdLand:
+            _simGotoHasLatLon = false;
+            _simGotoHasAlt = false;
+            _simPhase = SimPhase::Land;
+            _mavBaseMode |= MAV_MODE_FLAG_SAFETY_ARMED;
+            _mavCustomMode = PX4CustomMode::AUTO_LAND;
+            _sendSimStatusText(MAV_SEVERITY_INFO, QStringLiteral("Sim landing"));
+            break;
+        case SimCmdResetHome:
+            _resetSimToHome();
+            _sendSimStatusText(MAV_SEVERITY_INFO, QStringLiteral("Sim reset to Home"));
+            break;
+        case SimCmdManualMode:
+            _simGotoHasLatLon = false;
+            _simGotoHasAlt = false;
+            _simGroundSpeedMs = 0.0;
+            _simVxNed = _simVyNed = _simVzNed = 0.0;
+            _simPhase = SimPhase::Manual;
+            break;
+        case SimCmdDisarm:
+            _simGotoHasLatLon = false;
+            _simGotoHasAlt = false;
+            _simGroundSpeedMs = 0.0;
+            _simVxNed = _simVyNed = _simVzNed = 0.0;
+            _simPhase = SimPhase::Ready;
+            if ((_vehicleAltitudeAMSL - _defaultVehicleHomeAltitude) < 1.0) {
+                _vehicleAltitudeAMSL = _defaultVehicleHomeAltitude;
+            }
+            _mavBaseMode &= ~MAV_MODE_FLAG_SAFETY_ARMED;
+            break;
+        case SimCmdJumpSeq:
+            if (!_simMissionItems.isEmpty()) {
+                const int maxSeq = static_cast<int>(_simMissionItems.size()) - 1;
+                _simCurrentSeq = qBound(0, static_cast<int>(qRound(ev.param1)), maxSeq);
+                _simHoldRemainingSec = 0.0;
+                _sendMissionCurrent(static_cast<uint16_t>(_simCurrentSeq));
+                if (_simPhase == SimPhase::Complete || _simPhase == SimPhase::Paused) {
+                    _simPhase = SimPhase::Mission;
+                    _mavBaseMode |= MAV_MODE_FLAG_SAFETY_ARMED;
+                    _mavCustomMode = PX4CustomMode::AUTO_MISSION;
+                }
+            }
+            break;
+        case SimCmdGoto: {
+            const double curRel = qMax(2.0, _vehicleAltitudeAMSL - _defaultVehicleHomeAltitude);
+            _simGotoHasLatLon = ev.hasLatLon;
+            _simGotoLat = ev.hasLatLon ? ev.lat : _vehicleLatitude;
+            _simGotoLon = ev.hasLatLon ? ev.lon : _vehicleLongitude;
+            _simGotoHasAlt = ev.hasAlt;
+            _simGotoAltRelM = ev.hasAlt ? ev.relAlt : curRel;
+            _simGotoHasYaw = ev.hasYaw;
+            _simGotoYawDeg = ev.hasYaw ? std::fmod(qRadiansToDegrees(ev.param2) + 360.0, 360.0) : _simHeadingDeg;
+            _simPhase = SimPhase::Goto;
+            _mavBaseMode |= MAV_MODE_FLAG_SAFETY_ARMED;
+            _mavCustomMode = PX4CustomMode::AUTO_LOITER;
+            break;
+        }
+        case SimCmdOrbit: {
+            const double curRel = qMax(2.0, _vehicleAltitudeAMSL - _defaultVehicleHomeAltitude);
+            const double cruise = _readSimFloatParam(QStringLiteral("MPC_XY_CRUISE"), 5.0, 1.0, 25.0);
+            _simOrbitCenterLat = ev.hasLatLon ? ev.lat : _vehicleLatitude;
+            _simOrbitCenterLon = ev.hasLatLon ? ev.lon : _vehicleLongitude;
+            _simOrbitAltRelM = ev.hasAlt ? ev.relAlt : curRel;
+            _simOrbitClockwise = (ev.param1 >= 0.0);
+            _simOrbitRadiusM = qBound(5.0, std::abs(ev.param1) < 2.0 ? 20.0 : std::abs(ev.param1), 500.0);
+            _simOrbitSpeedMs = (ev.param2 > 0.2) ? qBound(1.0, ev.param2, 25.0) : cruise;
+            const QGeoCoordinate center(_simOrbitCenterLat, _simOrbitCenterLon);
+            const QGeoCoordinate cur(_vehicleLatitude, _vehicleLongitude);
+            _simOrbitAngleRad = qDegreesToRadians(center.azimuthTo(cur));
+            _simPhase = SimPhase::Orbit;
+            _mavBaseMode |= MAV_MODE_FLAG_SAFETY_ARMED;
+            _mavCustomMode = PX4CustomMode::POSCTL_ORBIT;
+            _sendSimStatusText(MAV_SEVERITY_INFO, QStringLiteral("Sim orbit %1 m").arg(qRound(_simOrbitRadiusM)));
+            break;
+        }
+        case SimCmdHeading:
+            if (ev.hasYaw) {
+                _simHeadingDeg = std::fmod(qRadiansToDegrees(ev.param2) + 360.0, 360.0);
+            }
+            break;
+        case SimCmdNone:
+            break;
+        }
+    }
+}
+
+void MockLink::_updateSimFlight(double dtSec)
+{
+    const double dt = qBound(0.01, dtSec, 2.0);
+    _processPendingSimCommands();
+    _syncSimMissionIfNeeded();
+
+    const double cruiseParam = _readSimFloatParam(QStringLiteral("MPC_XY_CRUISE"), 5.0, 1.0, 25.0);
+    const double climbRate = _readSimFloatParam(QStringLiteral("MPC_Z_VEL_MAX_UP"), 3.0, 0.5, 10.0);
+    const double landRate = _readSimFloatParam(QStringLiteral("MPC_Z_VEL_MAX_DN"), 1.5, 0.5, 6.0);
+    const double takeoffDefaultAlt = _readSimFloatParam(QStringLiteral("MIS_TAKEOFF_ALT"), 10.0, 2.0, 120.0);
+    const double rtlAlt = _readSimFloatParam(QStringLiteral("RTL_RETURN_ALT"), 30.0, 5.0, 150.0);
+    const double cruiseSpeed = (_simSpeedOverrideMs > 0.0) ? _simSpeedOverrideMs : cruiseParam;
+
+    const auto moveVertical = [this, dt](double targetRelAlt, double rate) -> bool {
+        const double curRel = _vehicleAltitudeAMSL - _defaultVehicleHomeAltitude;
+        const double diff = targetRelAlt - curRel;
+        const double step = rate * dt;
+        if (std::abs(diff) <= qMax(0.25, step)) {
+            _vehicleAltitudeAMSL = _defaultVehicleHomeAltitude + targetRelAlt;
+            _simVzNed = 0.0;
+            return true;
+        }
+        const double delta = (diff > 0.0) ? step : -step;
+        _vehicleAltitudeAMSL += delta;
+        _simVzNed = -delta / dt;
+        return false;
+    };
+
+    const auto moveToward2D = [this, dt](double targetLat, double targetLon, double targetRelAlt, double xySpeed, double maxUp, double maxDn) -> bool {
+        const QGeoCoordinate cur(_vehicleLatitude, _vehicleLongitude, _vehicleAltitudeAMSL);
+        const QGeoCoordinate dst(targetLat, targetLon, _defaultVehicleHomeAltitude + targetRelAlt);
+        const double dist = cur.distanceTo(dst);
+        const double curRel = _vehicleAltitudeAMSL - _defaultVehicleHomeAltitude;
+        const double altDiff = targetRelAlt - curRel;
+        const double step = xySpeed * dt;
+        if (dist > 0.5) {
+            const double az = cur.azimuthTo(dst);
+            _simHeadingDeg = az;
+            const double azRad = qDegreesToRadians(az);
+            if (step >= dist) {
+                _vehicleLatitude = targetLat;
+                _vehicleLongitude = targetLon;
+                _simGroundSpeedMs = dist / dt;
+            } else {
+                const QGeoCoordinate next = cur.atDistanceAndAzimuth(step, az);
+                _vehicleLatitude = next.latitude();
+                _vehicleLongitude = next.longitude();
+                _simGroundSpeedMs = xySpeed;
+            }
+            _simVxNed = _simGroundSpeedMs * std::cos(azRad);
+            _simVyNed = _simGroundSpeedMs * std::sin(azRad);
+        } else {
+            _vehicleLatitude = targetLat;
+            _vehicleLongitude = targetLon;
+            _simGroundSpeedMs = 0.0;
+            _simVxNed = 0.0;
+            _simVyNed = 0.0;
+        }
+        const double vRate = (altDiff >= 0.0) ? maxUp : maxDn;
+        const double vStep = vRate * dt;
+        bool altDone = false;
+        if (std::abs(altDiff) <= qMax(0.25, vStep)) {
+            _vehicleAltitudeAMSL = _defaultVehicleHomeAltitude + targetRelAlt;
+            _simVzNed = 0.0;
+            altDone = true;
+        } else {
+            const double vDelta = (altDiff > 0.0) ? vStep : -vStep;
+            _vehicleAltitudeAMSL += vDelta;
+            _simVzNed = -vDelta / dt;
+        }
+        const double xyTol = qMax(1.5, step * 0.65);
+        return (dist <= xyTol) && altDone;
+    };
+
+    if (_simPhase == SimPhase::Goto) {
+        if (_simGotoHasYaw) {
+            _simHeadingDeg = _simGotoYawDeg;
+        }
+        if (_simGotoHasLatLon) {
+            if (moveToward2D(_simGotoLat, _simGotoLon, _simGotoAltRelM, cruiseSpeed, climbRate, landRate)) {
+                _simGotoHasLatLon = false;
+                _simGotoHasAlt = false;
+                _simGroundSpeedMs = 0.0;
+                _simVxNed = _simVyNed = _simVzNed = 0.0;
+                _simPhase = SimPhase::Ready;
+            }
+        } else if (_simGotoHasAlt) {
+            _simGroundSpeedMs = 0.0;
+            _simVxNed = _simVyNed = 0.0;
+            if (moveVertical(_simGotoAltRelM, _simGotoAltRelM >= (_vehicleAltitudeAMSL - _defaultVehicleHomeAltitude) ? climbRate : landRate)) {
+                _simGotoHasAlt = false;
+                _simPhase = SimPhase::Ready;
+            }
+        } else {
+            _simPhase = SimPhase::Ready;
+        }
+    } else if (_simPhase == SimPhase::Orbit) {
+        const double angularSpeed = _simOrbitSpeedMs / _simOrbitRadiusM;
+        _simOrbitAngleRad += (_simOrbitClockwise ? 1.0 : -1.0) * angularSpeed * dt;
+        const QGeoCoordinate center(_simOrbitCenterLat, _simOrbitCenterLon, _defaultVehicleHomeAltitude + _simOrbitAltRelM);
+        const QGeoCoordinate onCircle = center.atDistanceAndAzimuth(_simOrbitRadiusM, qRadiansToDegrees(_simOrbitAngleRad));
+        const QGeoCoordinate cur(_vehicleLatitude, _vehicleLongitude, _vehicleAltitudeAMSL);
+        if (cur.distanceTo(onCircle) > qMax(8.0, _simOrbitSpeedMs * dt * 2.0)) {
+            moveToward2D(onCircle.latitude(), onCircle.longitude(), _simOrbitAltRelM, _simOrbitSpeedMs, climbRate, landRate);
+        } else {
+            _vehicleLatitude = onCircle.latitude();
+            _vehicleLongitude = onCircle.longitude();
+            moveVertical(_simOrbitAltRelM, _simOrbitAltRelM >= (_vehicleAltitudeAMSL - _defaultVehicleHomeAltitude) ? climbRate : landRate);
+            _simGroundSpeedMs = _simOrbitSpeedMs;
+            double tangentDeg = qRadiansToDegrees(_simOrbitAngleRad) + (_simOrbitClockwise ? 90.0 : -90.0);
+            _simHeadingDeg = std::fmod(tangentDeg + 360.0, 360.0);
+            const double hRad = qDegreesToRadians(_simHeadingDeg);
+            _simVxNed = _simGroundSpeedMs * std::cos(hRad);
+            _simVyNed = _simGroundSpeedMs * std::sin(hRad);
+        }
+    } else if (_simPhase == SimPhase::Manual) {
+        const bool stickFresh = (_runningTime.elapsed() - _simLastManualMs.load()) < 600;
+        const bool isArmed = (_mavBaseMode & MAV_MODE_FLAG_SAFETY_ARMED) != 0;
+        if (stickFresh && isArmed) {
+            const auto normAxis = [](int16_t v) -> double {
+                const double n = qBound(-1.0, static_cast<double>(v) / 1000.0, 1.0);
+                return (std::abs(n) < 0.08) ? 0.0 : n;
+            };
+            const double fwd = normAxis(_simManualX.load());
+            const double right = normAxis(_simManualY.load());
+            const double yawRate = normAxis(_simManualR.load()) * 60.0;
+            const double thrRaw = (static_cast<double>(_simManualZ.load()) - 500.0) / 500.0;
+            const double climb = (std::abs(thrRaw) < 0.1) ? 0.0 : qBound(-1.0, thrRaw, 1.0);
+            _simHeadingDeg = std::fmod(_simHeadingDeg + yawRate * dt + 360.0, 360.0);
+            const double hRad = qDegreesToRadians(_simHeadingDeg);
+            _simVxNed = (fwd * std::cos(hRad) - right * std::sin(hRad)) * cruiseSpeed;
+            _simVyNed = (fwd * std::sin(hRad) + right * std::cos(hRad)) * cruiseSpeed;
+            _simGroundSpeedMs = std::hypot(_simVxNed, _simVyNed);
+            const double vSpeed = (climb >= 0.0) ? (climb * climbRate) : (climb * landRate);
+            _simVzNed = -vSpeed;
+            if (_simGroundSpeedMs > 0.05) {
+                const QGeoCoordinate cur(_vehicleLatitude, _vehicleLongitude);
+                const double trackDeg = std::fmod(qRadiansToDegrees(std::atan2(_simVyNed, _simVxNed)) + 360.0, 360.0);
+                const QGeoCoordinate next = cur.atDistanceAndAzimuth(_simGroundSpeedMs * dt, trackDeg);
+                _vehicleLatitude = next.latitude();
+                _vehicleLongitude = next.longitude();
+            }
+            const double nextRel = qMax(0.0, (_vehicleAltitudeAMSL - _defaultVehicleHomeAltitude) + vSpeed * dt);
+            _vehicleAltitudeAMSL = _defaultVehicleHomeAltitude + nextRel;
+        } else {
+            _simGroundSpeedMs = 0.0;
+            _simVxNed = _simVyNed = _simVzNed = 0.0;
+        }
+    } else if (_simPhase == SimPhase::Takeoff) {
+        _simGroundSpeedMs = 0.0;
+        _simVxNed = _simVyNed = 0.0;
+        if (moveVertical(_simTargetAltRelM, climbRate)) {
+            _simPhase = SimPhase::Ready;
+            _mavCustomMode = PX4CustomMode::AUTO_LOITER;
+        }
+    } else if (_simPhase == SimPhase::Mission) {
+        _simMissionCurrentAccum += dt;
+        if (_simMissionCurrentAccum >= 1.0) {
+            _simMissionCurrentAccum = 0.0;
+            _sendMissionCurrent(static_cast<uint16_t>(qMax(0, _simCurrentSeq)));
+        }
+
+        const QList<uint16_t> keys = _simMissionItems.keys();
+        int skipped = 0;
+        while (_simPhase == SimPhase::Mission && skipped < 32) {
+            if (_simCurrentSeq < 0 || _simCurrentSeq >= keys.size()) {
+                _simPhase = SimPhase::Complete;
+                _simGroundSpeedMs = 0.0;
+                _simVxNed = _simVyNed = _simVzNed = 0.0;
+                _mavCustomMode = PX4CustomMode::AUTO_LOITER;
+                _sendSimStatusText(MAV_SEVERITY_INFO, QStringLiteral("Sim mission complete"));
+                break;
+            }
+            const mavlink_mission_item_int_t item = _simMissionItems.value(keys.at(_simCurrentSeq));
+            const bool isGlobalAmsl = (item.frame == MAV_FRAME_GLOBAL || item.frame == MAV_FRAME_GLOBAL_INT);
+            const double itemAltRel = isGlobalAmsl ? (static_cast<double>(item.z) - _defaultVehicleHomeAltitude)
+                                                   : static_cast<double>(item.z);
+
+            if (item.command == MAV_CMD_NAV_TAKEOFF) {
+                const double tgtAlt = (itemAltRel > 0.5) ? itemAltRel : takeoffDefaultAlt;
+                _simGroundSpeedMs = 0.0;
+                _simVxNed = _simVyNed = 0.0;
+                if (moveVertical(tgtAlt, climbRate)) {
+                    _sendMissionItemReached(item.seq);
+                    _simCurrentSeq++;
+                    _sendMissionCurrent(static_cast<uint16_t>(qMin(_simCurrentSeq, static_cast<int>(keys.size() - 1))));
+                }
+                break;
+            } else if (item.command == MAV_CMD_NAV_WAYPOINT) {
+                if (_simHoldRemainingSec > 0.0) {
+                    _simHoldRemainingSec -= dt;
+                    _simGroundSpeedMs = 0.0;
+                    _simVxNed = _simVyNed = _simVzNed = 0.0;
+                    if (_simHoldRemainingSec <= 0.0) {
+                        _sendMissionItemReached(item.seq);
+                        _simCurrentSeq++;
+                        _sendMissionCurrent(static_cast<uint16_t>(qMin(_simCurrentSeq, static_cast<int>(keys.size() - 1))));
+                    }
+                    break;
+                }
+                const double tgtLat = (item.x == 0 && item.y == 0) ? _vehicleLatitude : (static_cast<double>(item.x) / 1e7);
+                const double tgtLon = (item.x == 0 && item.y == 0) ? _vehicleLongitude : (static_cast<double>(item.y) / 1e7);
+                const double tgtAlt = (itemAltRel > 0.2) ? itemAltRel : qMax(2.0, _vehicleAltitudeAMSL - _defaultVehicleHomeAltitude);
+                if (moveToward2D(tgtLat, tgtLon, tgtAlt, cruiseSpeed, climbRate, landRate)) {
+                    if (item.param1 > 0.1f) {
+                        _simHoldRemainingSec = static_cast<double>(item.param1);
+                    } else {
+                        _sendMissionItemReached(item.seq);
+                        _simCurrentSeq++;
+                        _sendMissionCurrent(static_cast<uint16_t>(qMin(_simCurrentSeq, static_cast<int>(keys.size() - 1))));
+                    }
+                }
+                break;
+            } else if (item.command == MAV_CMD_NAV_LOITER_TIME) {
+                if (_simHoldRemainingSec <= 0.0) {
+                    _simHoldRemainingSec = qMax(0.5, static_cast<double>(item.param1));
+                }
+                _simHoldRemainingSec -= dt;
+                _simGroundSpeedMs = 0.0;
+                _simVxNed = _simVyNed = _simVzNed = 0.0;
+                if (_simHoldRemainingSec <= 0.0) {
+                    _sendMissionItemReached(item.seq);
+                    _simCurrentSeq++;
+                    _sendMissionCurrent(static_cast<uint16_t>(qMin(_simCurrentSeq, static_cast<int>(keys.size() - 1))));
+                }
+                break;
+            } else if (item.command == MAV_CMD_NAV_RETURN_TO_LAUNCH) {
+                _sendMissionItemReached(item.seq);
+                _simRtlStage = 0;
+                _simPhase = SimPhase::Rtl;
+                _mavCustomMode = PX4CustomMode::AUTO_RTL;
+                break;
+            } else if (item.command == MAV_CMD_NAV_LAND) {
+                _sendMissionItemReached(item.seq);
+                _simPhase = SimPhase::Land;
+                _mavCustomMode = PX4CustomMode::AUTO_LAND;
+                break;
+            } else if (item.command == MAV_CMD_DO_CHANGE_SPEED) {
+                if (item.param2 > 0.0f) {
+                    _simSpeedOverrideMs = qBound(1.0, static_cast<double>(item.param2), 30.0);
+                }
+                _simCurrentSeq++;
+                skipped++;
+            } else {
+                // Non-navigation or camera/condition item: advance immediately
+                _simCurrentSeq++;
+                skipped++;
+            }
+        }
+    } else if (_simPhase == SimPhase::Rtl) {
+        const QGeoCoordinate home(_defaultVehicleLatitude, _defaultVehicleLongitude, _defaultVehicleHomeAltitude);
+        const QGeoCoordinate cur(_vehicleLatitude, _vehicleLongitude, _vehicleAltitudeAMSL);
+        const double distHome = cur.distanceTo(home);
+        const double curRel = _vehicleAltitudeAMSL - _defaultVehicleHomeAltitude;
+        if (_simRtlStage == 0) {
+            const double targetAlt = qMax(curRel, rtlAlt);
+            if (distHome <= 3.0 || moveVertical(targetAlt, climbRate)) {
+                _simRtlStage = 1;
+            }
+        } else if (_simRtlStage == 1) {
+            const double transitAlt = qMax(curRel, rtlAlt);
+            if (moveToward2D(_defaultVehicleLatitude, _defaultVehicleLongitude, transitAlt, cruiseSpeed, climbRate, landRate)) {
+                _simRtlStage = 2;
+            }
+        } else {
+            _simGroundSpeedMs = 0.0;
+            _simVxNed = _simVyNed = 0.0;
+            if (moveVertical(0.0, landRate)) {
+                _mavBaseMode &= ~MAV_MODE_FLAG_SAFETY_ARMED;
+                _mavCustomMode = PX4CustomMode::AUTO_LOITER;
+                _simPhase = SimPhase::Complete;
+                _sendSimStatusText(MAV_SEVERITY_INFO, QStringLiteral("Sim RTL landed"));
+            }
+        }
+    } else if (_simPhase == SimPhase::Land) {
+        _simGroundSpeedMs = 0.0;
+        _simVxNed = _simVyNed = 0.0;
+        if (moveVertical(0.0, landRate)) {
+            _mavBaseMode &= ~MAV_MODE_FLAG_SAFETY_ARMED;
+            _mavCustomMode = PX4CustomMode::AUTO_LOITER;
+            _simPhase = SimPhase::Ready;
+            _sendSimStatusText(MAV_SEVERITY_INFO, QStringLiteral("Sim landed"));
+        }
+    } else {
+        _simGroundSpeedMs = 0.0;
+        _simVxNed = _simVyNed = _simVzNed = 0.0;
+    }
+
+    // Optional ROI tracking while hovering or orbiting
+    {
+        bool hasRoi = false;
+        double roiLat = 0.0;
+        double roiLon = 0.0;
+        {
+            QMutexLocker locker(&_simCmdMutex);
+            hasRoi = _simHasRoi;
+            roiLat = _simRoiLat;
+            roiLon = _simRoiLon;
+        }
+        if (hasRoi && (_simPhase == SimPhase::Orbit || _simPhase == SimPhase::Paused || (_simPhase == SimPhase::Ready && (_vehicleAltitudeAMSL - _defaultVehicleHomeAltitude) > 0.5))) {
+            const QGeoCoordinate cur(_vehicleLatitude, _vehicleLongitude);
+            const QGeoCoordinate roi(roiLat, roiLon);
+            if (cur.distanceTo(roi) > 2.0) {
+                _simHeadingDeg = cur.azimuthTo(roi);
+            }
+        }
+    }
+
+    QMutexLocker locker(&_simStateMutex);
+    switch (_simPhase) {
+    case SimPhase::Ready:    _simStatePhaseStr = QStringLiteral("ready"); break;
+    case SimPhase::Takeoff:  _simStatePhaseStr = QStringLiteral("takeoff"); break;
+    case SimPhase::Mission:  _simStatePhaseStr = QStringLiteral("mission"); break;
+    case SimPhase::Paused:   _simStatePhaseStr = QStringLiteral("paused"); break;
+    case SimPhase::Rtl:      _simStatePhaseStr = QStringLiteral("rtl"); break;
+    case SimPhase::Land:     _simStatePhaseStr = QStringLiteral("land"); break;
+    case SimPhase::Goto:     _simStatePhaseStr = QStringLiteral("goto"); break;
+    case SimPhase::Orbit:    _simStatePhaseStr = QStringLiteral("orbit"); break;
+    case SimPhase::Manual:   _simStatePhaseStr = QStringLiteral("manual"); break;
+    case SimPhase::Complete: _simStatePhaseStr = QStringLiteral("complete"); break;
+    }
+    _simStateCurrentSeq = _simCurrentSeq;
+    _simStateTotalItems = static_cast<int>(_simMissionItems.size());
+    _simStateSpeedMs = _simGroundSpeedMs;
+    _simStateRelAltM = qMax(0.0, _vehicleAltitudeAMSL - _defaultVehicleHomeAltitude);
 }
 
 void MockLink::_handleLogRequestList(const mavlink_message_t& msg)

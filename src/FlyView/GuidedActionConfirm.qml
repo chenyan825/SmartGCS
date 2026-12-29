@@ -91,7 +91,8 @@ Item {
             objectName:         "guidedActionConfirmButton"
             text:               control.title
             enabled:            true
-            primary:            true
+            danger:             control._emergencyAction
+            primary:            !control._emergencyAction
 
             onActivated: {
                 control.visible = false

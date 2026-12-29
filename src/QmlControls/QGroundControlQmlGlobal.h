@@ -133,6 +133,9 @@ public:
     /// Copy text to the system clipboard
     Q_INVOKABLE static void copyToClipboard(const QString& text);
 
+    /// Safely trim unused QML component cache / JS GC heap (and optionally QPixmapCache)
+    Q_INVOKABLE void trimMemory(bool aggressive = false);
+
     // Property accessors
 
     static QString appName();

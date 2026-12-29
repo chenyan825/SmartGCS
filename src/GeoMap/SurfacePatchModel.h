@@ -102,6 +102,7 @@ public:
     /// Provider type string for tile imagery (see TileImageSource). Empty
     /// disables imagery: TileImageRole stays a null QImage for every patch.
     void setMapType(const QString& mapType);
+    Q_INVOKABLE void reloadImagery();
 
     int gridSize() const;
 

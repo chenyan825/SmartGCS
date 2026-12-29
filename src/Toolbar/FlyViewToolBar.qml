@@ -13,6 +13,9 @@ Item {
     height: compactChrome ? ScreenTools.defaultFontPixelHeight * 2.8 : ScreenTools.toolbarHeight
 
     property bool compactChrome: false
+    property var simSpawnCenter: null
+    readonly property var _sim: typeof simulationManager !== "undefined" ? simulationManager : null
+    readonly property bool _simActive: _sim !== null && _sim.active
     readonly property real preferredWidth: leftPanel.width + rightPanel.width +
         (guidedActionConfirm.visible ? guidedActionConfirm.width : 0) + ScreenTools.defaultFontPixelWidth * 3
 
@@ -107,11 +110,66 @@ Item {
                         }
                     }
 
-                    QGCButton {
-                        id:         disconnectButton
-                        text:       qsTr("Disconnect")
-                        onClicked:  _activeVehicle.closeVehicle()
-                        visible:    _activeVehicle && _communicationLost
+                    Rectangle {
+                        id: simTogglePill
+                        objectName: "toolbar_simToggle"
+                        readonly property bool _canShow: control._sim !== null && (control._simActive || !control._activeVehicle || !control._activeVehicle.armed)
+                        visible: _canShow
+                        Layout.alignment: Qt.AlignVCenter
+                        implicitWidth: simPillRow.implicitWidth + 16
+                        implicitHeight: Math.max(24, Math.round(ScreenTools.defaultFontPixelHeight * 1.6))
+                        radius: height / 2
+                        color: control._simActive
+                               ? Qt.rgba(qgcPal.warningText.r, qgcPal.warningText.g, qgcPal.warningText.b, 0.22)
+                               : (simPillMouse.containsMouse ? qgcPal.accentSubtle : Qt.rgba(qgcPal.windowCard.r, qgcPal.windowCard.g, qgcPal.windowCard.b, 0.72))
+                        border.width: 1
+                        border.color: control._simActive
+                                      ? qgcPal.warningText
+                                      : (simPillMouse.containsMouse ? qgcPal.brandAccent : qgcPal.borderSubtle)
+                        scale: simPillMouse.pressed ? 0.95 : 1.0
+                        Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
+                        Behavior on border.color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
+                        Behavior on scale { NumberAnimation { duration: ScreenTools.motionDurationMicro; easing.type: ScreenTools.motionEasing } }
+
+                        RowLayout {
+                            id: simPillRow
+                            anchors.centerIn: parent
+                            spacing: 5
+                            Rectangle {
+                                Layout.preferredWidth: 6
+                                Layout.preferredHeight: 6
+                                radius: 3
+                                color: control._simActive ? qgcPal.warningText : qgcPal.brandAccent
+                            }
+                            QGCLabel {
+                                text: control._simActive ? qsTr("仿真中") : qsTr("仿真")
+                                font.pointSize: ScreenTools.smallFontPointSize
+                                font.bold: control._simActive
+                                color: control._simActive ? qgcPal.warningText : qgcPal.textPrimary
+                            }
+                        }
+
+                        MouseArea {
+                            id: simPillMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                if (!control._sim) return
+                                const c = control.simSpawnCenter ? control.simSpawnCenter() : null
+                                const lat = (c && c.isValid) ? c.latitude : 0
+                                const lon = (c && c.isValid) ? c.longitude : 0
+                                control._sim.toggleSimulation(lat, lon, 20)
+                            }
+                        }
+                    }
+
+                    QGCDelayButton {
+                        id:             disconnectButton
+                        text:           qsTr("Disconnect")
+                        danger:         true
+                        onActivated:    _activeVehicle.closeVehicle()
+                        visible:        _activeVehicle && _communicationLost
                     }
 
                     QGCLabel {
@@ -181,7 +239,7 @@ Item {
         height:                     messageLabel.contentHeight + (_margins * 2)
         color:                      qgcPal.windowTransparent
         radius:                     ScreenTools.defaultBorderRadius
-        visible:                    guidedActionConfirm.visible
+        visible:                    guidedActionConfirm.visible && opacity > 0
 
         QGCLabel {
             id:         messageLabel
@@ -198,7 +256,8 @@ Item {
             property:   "opacity"
             from:       1
             to:         0
-            duration:   500
+            duration:   ScreenTools.motionDurationSlow
+            easing.type: ScreenTools.motionEasingExit
         }
 
         Timer {

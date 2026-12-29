@@ -8,8 +8,10 @@ import QGroundControl.Controls
 
 Item {
     property Window window
+    property bool suspendSaving: false
 
-    property bool _enabled: !ScreenTools.isMobile && !ScreenTools.isFakeMobile && QGroundControl.corePlugin.options.enableSaveMainWindowPosition
+    property bool _enabled: !suspendSaving && !ScreenTools.isMobile && !ScreenTools.isFakeMobile &&
+                            QGroundControl.corePlugin.options.enableSaveMainWindowPosition
 
     Settings {
         id:         s

@@ -16,6 +16,7 @@
 #include "SmartGCSAiSettings.h"
 #include "AiAssistant/AiChatManager.h"
 #include "AiAssistant/VoiceInputManager.h"
+#include "Simulation/SimulationManager.h"
 
 Q_APPLICATION_STATIC(SmartGCSPlugin, _smartGCSPluginInstance);
 
@@ -26,11 +27,16 @@ SmartGCSPlugin::SmartGCSPlugin(QObject *parent)
     _aiSettings = new SmartGCSAiSettings(this);
     _aiChat = new AiChatManager(_aiSettings, this);
     _voiceInput = new VoiceInputManager(_aiSettings, this);
+    _simulationManager = new SimulationManager(_aiSettings, this);
+    _aiChat->setSimulationManager(_simulationManager);
     _mcpBridge = new McpBridgeManager(_mcpSettings, this);
 }
 
 SmartGCSPlugin::~SmartGCSPlugin()
 {
+    if (_simulationManager) {
+        _simulationManager->stopSimulation();
+    }
     if (_voiceInput) {
         _voiceInput->cancelRecording();
     }
@@ -155,6 +161,7 @@ QQmlApplicationEngine *SmartGCSPlugin::createQmlApplicationEngine(QObject *paren
             ctx->setContextProperty(QStringLiteral("smartGCSAiSettings"), _aiSettings);
             ctx->setContextProperty(QStringLiteral("aiChatManager"), _aiChat);
             ctx->setContextProperty(QStringLiteral("voiceInput"), _voiceInput);
+            ctx->setContextProperty(QStringLiteral("simulationManager"), _simulationManager);
         }
 
         if (_aiChat) {

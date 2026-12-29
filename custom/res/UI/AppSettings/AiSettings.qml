@@ -29,9 +29,32 @@ Rectangle {
 
     property bool _replacingKey: false
     property bool _replacingSttKey: false
+    property bool _replacingExplainKey: false
     property bool _savedHint: false
     property bool _sttSavedHint: false
+    property bool _explainSavedHint: false
     readonly property bool _sttConfigured: _settings !== null && _settings.sttConfigured
+    readonly property bool _explainConfigured: _settings !== null && _settings.paramExplainConfigured
+
+    Timer {
+        id: explainSavedTimer
+        interval: 1600
+        onTriggered: root._explainSavedHint = false
+    }
+
+    function _commitParamExplain() {
+        if (!_settings) return
+        _settings.applyParamExplainSettings(
+            explainReuseSwitch.checked,
+            explainUrlField.text,
+            explainKeyField.text.trim(),
+            explainModelField.text
+        )
+        explainKeyField.text = ""
+        root._replacingExplainKey = false
+        root._explainSavedHint = true
+        explainSavedTimer.restart()
+    }
 
     Timer {
         id: savedTimer
@@ -66,8 +89,10 @@ Rectangle {
         const sf = (overrideSafety !== undefined) ? overrideSafety : _settings.aiSafetyMode
         const parsedTemp = parseFloat(tempField.text)
         const useTemp = isNaN(parsedTemp) ? 0.2 : Math.max(0, Math.min(2, parsedTemp))
+        tempField.text = String(useTemp)
         const parsedSteps = parseInt(maxStepsField.text, 10)
         const useSteps = (isNaN(parsedSteps) || parsedSteps < 1) ? 8 : Math.min(20, parsedSteps)
+        maxStepsField.text = String(useSteps)
         const newKey = apiKeyField.text.trim()
         _settings.applyAiSettings(
             baseUrlField.text,
@@ -108,7 +133,8 @@ Rectangle {
             radius: 7
             color: root._bgInset
             border.color: parent.activeFocus ? root._accent : root._border
-            border.width: parent.activeFocus ? 2 : 1
+            border.width: 1
+            Behavior on border.color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
         }
     }
 
@@ -129,6 +155,10 @@ Rectangle {
         }
         border.color: success ? root._green : (primary ? "#22D3EE" : root._border)
         border.width: 1
+        scale: btnMouse.pressed ? 0.975 : 1.0
+        Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
+        Behavior on border.color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
+        Behavior on scale { NumberAnimation { duration: ScreenTools.motionDurationMicro; easing.type: ScreenTools.motionEasing } }
 
         Text {
             id: btnLabel
@@ -295,7 +325,10 @@ Rectangle {
                             text: root._savedHint ? qsTr("✓ 已保存") : qsTr("保存配置")
                             success: root._savedHint
                             primary: !root._savedHint
-                            onClicked: root._commit()
+                            onClicked: {
+                                root._commit()
+                                root._commitStt()
+                            }
                         }
                         PillButton {
                             text: (_ai && _ai.testing) ? qsTr("测试中...") : qsTr("测试连接")
@@ -431,10 +464,20 @@ Rectangle {
                                         }
                                     }
                                     PillButton {
+                                        id: clearApiKeyBtn
+                                        property bool armed: false
                                         implicitHeight: 26
-                                        implicitWidth: 56
-                                        text: qsTr("清除")
+                                        implicitWidth: armed ? 84 : 56
+                                        text: armed ? qsTr("确认清除?") : qsTr("清除")
+                                        Timer { id: clearApiTimer; interval: 3000; onTriggered: clearApiKeyBtn.armed = false }
                                         onClicked: {
+                                            if (!armed) {
+                                                armed = true
+                                                clearApiTimer.restart()
+                                                return
+                                            }
+                                            armed = false
+                                            clearApiTimer.stop()
                                             if (_settings) _settings.clearAiApiKey()
                                             root._replacingKey = false
                                         }
@@ -538,6 +581,7 @@ Rectangle {
                                         wrapMode: TextEdit.Wrap
                                         background: null
                                         text: _settings ? _settings.aiSystemPrompt : ""
+                                        onActiveFocusChanged: if (!activeFocus) root._commit()
                                     }
                                 }
                             }
@@ -821,20 +865,21 @@ Rectangle {
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 4
+                            visible: !sttReuseSwitch.checked
                             Text { text: qsTr("STT API Base URL"); color: root._textMuted; font.pixelSize: 12 }
                             DarkInput {
                                 id: sttUrlField
                                 Layout.fillWidth: true
-                                enabled: !sttReuseSwitch.checked
-                                opacity: enabled ? 1.0 : 0.5
                                 text: _settings ? _settings.sttBaseUrl : "https://api.siliconflow.cn/v1"
                                 placeholderText: "https://api.siliconflow.cn/v1"
+                                onEditingFinished: root._commitStt()
                             }
                         }
 
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 4
+                            visible: !sttReuseSwitch.checked
                             Text { text: qsTr("STT API Key（DPAPI 加密保存，不可查看）"); color: root._textMuted; font.pixelSize: 12 }
                             RowLayout {
                                 Layout.fillWidth: true
@@ -842,18 +887,26 @@ Rectangle {
                                 DarkInput {
                                     id: sttKeyField
                                     Layout.fillWidth: true
-                                    enabled: !sttReuseSwitch.checked
-                                    opacity: enabled ? 1.0 : 0.5
                                     echoMode: TextInput.Password
                                     placeholderText: (_settings && _settings.sttHasApiKey && !root._replacingSttKey)
                                                      ? qsTr("已加密保存（留空保留原密钥）")
                                                      : qsTr("输入 STT API Key（本地服务可留空）")
                                 }
                                 PillButton {
-                                    visible: _settings && _settings.sttHasApiKey && !sttReuseSwitch.checked
-                                    text: qsTr("清除")
+                                    id: clearSttKeyBtn
+                                    property bool armed: false
+                                    visible: _settings && _settings.sttHasApiKey
+                                    text: armed ? qsTr("确认清除?") : qsTr("清除")
                                     implicitHeight: 36
+                                    Timer { id: clearSttTimer; interval: 3000; onTriggered: clearSttKeyBtn.armed = false }
                                     onClicked: {
+                                        if (!armed) {
+                                            armed = true
+                                            clearSttTimer.restart()
+                                            return
+                                        }
+                                        armed = false
+                                        clearSttTimer.stop()
                                         if (_settings) _settings.clearSttApiKey()
                                         sttKeyField.text = ""
                                         root._replacingSttKey = true
@@ -900,6 +953,177 @@ Rectangle {
                                     color: root._bgInset
                                     border.color: root._border
                                     border.width: 1
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ===== 2b. Parameter AI Explain Model / Optional Custom API =====
+            Rectangle {
+                Layout.fillWidth: true
+                implicitHeight: explainCol.implicitHeight + 32
+                radius: 12
+                color: root._bgCard
+                border.color: root._explainConfigured ? "#1E4631" : root._border
+
+                ColumnLayout {
+                    id: explainCol
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.top: parent.top
+                    anchors.margins: 16
+                    spacing: 12
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 10
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 2
+                            RowLayout {
+                                spacing: 8
+                                Text { text: qsTr("参数 AI 解析（可单独选快模型）"); color: root._textPrimary; font.pixelSize: 15; font.bold: true }
+                                Rectangle {
+                                    radius: 10
+                                    color: root._explainConfigured ? "#0E3A2F" : "#2B223B"
+                                    border.color: root._explainConfigured ? root._green : root._border
+                                    implicitWidth: expSt.implicitWidth + 14
+                                    implicitHeight: 21
+                                    Text {
+                                        id: expSt
+                                        anchors.centerIn: parent
+                                        text: root._explainConfigured
+                                              ? qsTr("当前：%1").arg(_settings.paramExplainEffectiveModel)
+                                              : qsTr("未配置")
+                                        color: root._explainConfigured ? root._green : root._textMuted
+                                        font.pixelSize: 11
+                                        font.bold: true
+                                    }
+                                }
+                            }
+                            Text {
+                                Layout.fillWidth: true
+                                wrapMode: Text.WordWrap
+                                text: qsTr("离线中文包已秒开；仅当您点击参数弹窗内的「AI 解析」时才会调用您自己配置的 API，可在此单独指定更快的轻量模型。")
+                                color: root._textMuted
+                                font.pixelSize: 12
+                            }
+                        }
+
+                        PillButton {
+                            text: root._explainSavedHint ? qsTr("已保存") : qsTr("保存解析配置")
+                            success: root._explainSavedHint
+                            primary: !root._explainSavedHint
+                            onClicked: root._commitParamExplain()
+                        }
+                    }
+
+                    Switch {
+                        id: explainReuseSwitch
+                        checked: _settings ? _settings.paramExplainUseAiConfig : true
+                        text: qsTr("复用主对话 API 地址与密钥（仍可单独覆盖下方解析模型名）")
+                        onToggled: root._commitParamExplain()
+                        contentItem: Text {
+                            text: explainReuseSwitch.text
+                            color: root._textPrimary
+                            font.pixelSize: 12
+                            leftPadding: explainReuseSwitch.indicator.width + 8
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                    }
+
+                    GridLayout {
+                        Layout.fillWidth: true
+                        columns: mainColumn.width >= 680 ? 2 : 1
+                        columnSpacing: 14
+                        rowSpacing: 10
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 4
+                            visible: !explainReuseSwitch.checked
+                            Text { text: qsTr("独立解析 API Base URL"); color: root._textMuted; font.pixelSize: 12 }
+                            DarkInput {
+                                id: explainUrlField
+                                Layout.fillWidth: true
+                                text: _settings ? _settings.paramExplainBaseUrl : ""
+                                placeholderText: "https://api.deepseek.com/v1"
+                                onEditingFinished: root._commitParamExplain()
+                            }
+                        }
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 4
+                            visible: !explainReuseSwitch.checked
+                            Text { text: qsTr("独立解析 API Key（DPAPI 加密保存，不可查看）"); color: root._textMuted; font.pixelSize: 12 }
+                            RowLayout {
+                                Layout.fillWidth: true
+                                spacing: 6
+                                DarkInput {
+                                    id: explainKeyField
+                                    Layout.fillWidth: true
+                                    echoMode: TextInput.Password
+                                    placeholderText: (_settings && _settings.paramExplainHasApiKey && !root._replacingExplainKey)
+                                                     ? qsTr("已加密保存（留空保留原密钥）")
+                                                     : qsTr("输入您的 API Key（本地服务可留空）")
+                                }
+                                PillButton {
+                                    id: clearExpKeyBtn
+                                    property bool armed: false
+                                    visible: _settings && _settings.paramExplainHasApiKey
+                                    text: armed ? qsTr("确认清除?") : qsTr("清除")
+                                    implicitHeight: 36
+                                    Timer { id: clearExpTimer; interval: 3000; onTriggered: clearExpKeyBtn.armed = false }
+                                    onClicked: {
+                                        if (!armed) { armed = true; clearExpTimer.restart(); return }
+                                        armed = false; clearExpTimer.stop()
+                                        if (_settings) _settings.clearParamExplainApiKey()
+                                        explainKeyField.text = ""
+                                        root._replacingExplainKey = true
+                                    }
+                                }
+                            }
+                        }
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            Layout.columnSpan: explainReuseSwitch.checked ? (mainColumn.width >= 680 ? 2 : 1) : 1
+                            spacing: 6
+                            Text { text: qsTr("解析模型名称（留空 = 跟随主对话模型）"); color: root._textMuted; font.pixelSize: 12 }
+                            DarkInput {
+                                id: explainModelField
+                                Layout.fillWidth: true
+                                text: _settings ? _settings.paramExplainModel : ""
+                                placeholderText: _settings ? qsTr("跟随主对话：%1").arg(_settings.aiModel) : "gpt-4o-mini"
+                                onEditingFinished: root._commitParamExplain()
+                            }
+                            Flow {
+                                Layout.fillWidth: true
+                                spacing: 6
+                                Repeater {
+                                    model: [
+                                        { label: "跟随主对话", val: "" },
+                                        { label: "gpt-4o-mini", val: "gpt-4o-mini" },
+                                        { label: "deepseek-chat", val: "deepseek-chat" },
+                                        { label: "qwen-turbo", val: "qwen-turbo" },
+                                        { label: "gemini-2.5-flash", val: "gemini-2.5-flash" },
+                                        { label: "glm-4-flash", val: "glm-4-flash" }
+                                    ]
+                                    delegate: PillButton {
+                                        required property var modelData
+                                        implicitHeight: 28
+                                        implicitWidth: Math.max(66, modelData.label.length * 9 + 18)
+                                        text: modelData.label
+                                        primary: _settings && _settings.paramExplainModel === modelData.val
+                                        onClicked: {
+                                            explainModelField.text = modelData.val
+                                            root._commitParamExplain()
+                                        }
+                                    }
                                 }
                             }
                         }

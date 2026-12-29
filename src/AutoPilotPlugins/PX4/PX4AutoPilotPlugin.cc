@@ -64,29 +64,35 @@ const QVariantList& PX4AutoPilotPlugin::vehicleComponents(void)
         if (_vehicle) {
             if (_vehicle->parameterManager()->parametersReady()) {
                 _airframeComponent = new AirframeComponent(_vehicle, this, this);
+                _airframeComponent->setObjectName(QStringLiteral("airframe"));
                 _airframeComponent->setupTriggerSignals();
                 _components.append(QVariant::fromValue(static_cast<VehicleComponent*>(_airframeComponent)));
 
                 if (!_vehicle->hilMode()) {
                     _sensorsComponent = new SensorsComponent(_vehicle, this, this);
+                    _sensorsComponent->setObjectName(QStringLiteral("sensors"));
                     _sensorsComponent->setupTriggerSignals();
                     _components.append(QVariant::fromValue(static_cast<VehicleComponent*>(_sensorsComponent)));
                 }
 
                 _radioComponent = new PX4RadioComponent(_vehicle, this, this);
+                _radioComponent->setObjectName(QStringLiteral("radio"));
                 _radioComponent->setupTriggerSignals();
                 _components.append(QVariant::fromValue(static_cast<VehicleComponent*>(_radioComponent)));
 
                 _flightModesComponent = new FlightModesComponent(_vehicle, this, this);
+                _flightModesComponent->setObjectName(QStringLiteral("flightModes"));
                 _flightModesComponent->setupTriggerSignals();
                 _components.append(QVariant::fromValue(static_cast<VehicleComponent*>(_flightModesComponent)));
 
                 _escComponent = new PX4EscComponent(_vehicle, this, this);
+                _escComponent->setObjectName(QStringLiteral("esc"));
                 _escComponent->setupTriggerSignals();
                 _components.append(QVariant::fromValue(static_cast<VehicleComponent*>(_escComponent)));
 
                 if (_vehicle->parameterManager()->parameterExists(ParameterManager::defaultComponentId, "BAT1_SOURCE")) {
                     _batteryComponent = new PX4BatteryComponent(_vehicle, this, this);
+                    _batteryComponent->setObjectName(QStringLiteral("battery"));
                     _batteryComponent->setupTriggerSignals();
                     _components.append(QVariant::fromValue(static_cast<VehicleComponent*>(_batteryComponent)));
                 }
@@ -115,47 +121,56 @@ const QVariantList& PX4AutoPilotPlugin::vehicleComponents(void)
 
                 if (showActuatorsPage) {
                     _actuatorComponent = new ActuatorComponent(_vehicle, this, this);
+                    _actuatorComponent->setObjectName(QStringLiteral("actuators"));
                     _actuatorComponent->setupTriggerSignals();
                     _components.append(QVariant::fromValue(static_cast<VehicleComponent*>(_actuatorComponent)));
                 } else {
                     qCDebug(PX4AutoPilotPluginLog) << "  → Using legacy Motor page instead";
                     _motorComponent = new MotorComponent(_vehicle, this, this);
+                    _motorComponent->setObjectName(QStringLiteral("motors"));
                     _motorComponent->setupTriggerSignals();
                     _components.append(QVariant::fromValue(static_cast<VehicleComponent*>(_motorComponent)));
                 }
 
                 _returnLandComponent = new PX4ReturnLandComponent(_vehicle, this, this);
+                _returnLandComponent->setObjectName(QStringLiteral("returnLand"));
                 _returnLandComponent->setupTriggerSignals();
                 _components.append(QVariant::fromValue(static_cast<VehicleComponent*>(_returnLandComponent)));
 
                 if (_vehicle->parameterManager()->parameterExists(ParameterManager::defaultComponentId, "CP_DIST")) {
                     _collisionComponent = new PX4CollisionComponent(_vehicle, this, this);
+                    _collisionComponent->setObjectName(QStringLiteral("collision"));
                     _collisionComponent->setupTriggerSignals();
                     _components.append(QVariant::fromValue(static_cast<VehicleComponent*>(_collisionComponent)));
                 }
 
                 _failsafesComponent = new PX4FailsafesComponent(_vehicle, this, this);
+                _failsafesComponent->setObjectName(QStringLiteral("failsafes"));
                 _failsafesComponent->setupTriggerSignals();
                 _components.append(QVariant::fromValue(static_cast<VehicleComponent*>(_failsafesComponent)));
 
                 if (!PX4SerialPortsComponent::functionFacts(_vehicle->parameterManager()).isEmpty()) {
                     _serialPortsComponent = new PX4SerialPortsComponent(_vehicle, this, this);
+                    _serialPortsComponent->setObjectName(QStringLiteral("ports"));
                     _serialPortsComponent->setupTriggerSignals();
                     _components.append(QVariant::fromValue(static_cast<VehicleComponent*>(_serialPortsComponent)));
                 }
 
                 if (_vehicle->parameterManager()->parameterExists(ParameterManager::defaultComponentId, "SYS_FAILURE_EN")) {
                     _failureInjectionComponent = new FailureInjectionComponent(_vehicle, this, this);
+                    _failureInjectionComponent->setObjectName(QStringLiteral("failureInjection"));
                     _failureInjectionComponent->setupTriggerSignals();
                     _components.append(QVariant::fromValue(static_cast<VehicleComponent*>(_failureInjectionComponent)));
                 }
 
                 _tuningComponent = new PX4TuningComponent(_vehicle, this, this);
+                _tuningComponent->setObjectName(QStringLiteral("pidTuning"));
                 _tuningComponent->setupTriggerSignals();
                 _components.append(QVariant::fromValue(static_cast<VehicleComponent*>(_tuningComponent)));
 
                 if (_vehicle->parameterManager()->parameterExists(_vehicle->compId(), "SYS_VEHICLE_RESP")) {
                     _flightBehavior = new PX4FlightBehavior(_vehicle, this, this);
+                    _flightBehavior->setObjectName(QStringLiteral("flightBehavior"));
                     _flightBehavior->setupTriggerSignals();
                     _components.append(QVariant::fromValue(static_cast<VehicleComponent*>(_flightBehavior)));
                 }
@@ -163,11 +178,13 @@ const QVariantList& PX4AutoPilotPlugin::vehicleComponents(void)
                 //-- Is there an ESP8266 Connected?
                 if (_vehicle->parameterManager()->parameterExists(MAV_COMP_ID_UDP_BRIDGE, "SW_VER")) {
                     _esp8266Component = new ESP8266Component(_vehicle, this, this);
+                    _esp8266Component->setObjectName(QStringLiteral("esp8266"));
                     _esp8266Component->setupTriggerSignals();
                     _components.append(QVariant::fromValue(static_cast<VehicleComponent*>(_esp8266Component)));
                 }
 
                 _joystickComponent = new JoystickComponent(_vehicle, this, this);
+                _joystickComponent->setObjectName(QStringLiteral("joystick"));
                 _joystickComponent->setupTriggerSignals();
                 _components.append(QVariant::fromValue(static_cast<VehicleComponent*>(_joystickComponent)));
 
@@ -177,6 +194,7 @@ const QVariantList& PX4AutoPilotPlugin::vehicleComponents(void)
 
             if (_vehicle->parameterManager()->parameterExists(_vehicle->compId(), "SLNK_RADIO_CHAN")) {
                 _syslinkComponent = new SyslinkComponent(_vehicle, this, this);
+                _syslinkComponent->setObjectName(QStringLiteral("syslink"));
                 _syslinkComponent->setupTriggerSignals();
                 _components.append(QVariant::fromValue(static_cast<VehicleComponent*>(_syslinkComponent)));
             }
@@ -184,8 +202,37 @@ const QVariantList& PX4AutoPilotPlugin::vehicleComponents(void)
             qWarning() << "Internal error";
         }
 
-        std::sort(_components.begin(), _components.end(),
-                  [](const QVariant& a, const QVariant& b) { return a.value<VehicleComponent*>()->name().toLower() < b.value<VehicleComponent*>()->name().toLower(); });
+        // Order by real PX4 new-drone commissioning workflow instead of translated alphabetical order
+        static const QHash<QString, int> kSetupOrder = {
+            {QStringLiteral("airframe"), 10},
+            {QStringLiteral("sensors"), 20},
+            {QStringLiteral("radio"), 30},
+            {QStringLiteral("flightModes"), 40},
+            {QStringLiteral("battery"), 50},
+            {QStringLiteral("actuators"), 60},
+            {QStringLiteral("motors"), 65},
+            {QStringLiteral("esc"), 70},
+            {QStringLiteral("failsafes"), 80},
+            {QStringLiteral("returnLand"), 90},
+            {QStringLiteral("collision"), 100},
+            {QStringLiteral("ports"), 110},
+            {QStringLiteral("joystick"), 120},
+            {QStringLiteral("flightBehavior"), 130},
+            {QStringLiteral("pidTuning"), 140},
+            {QStringLiteral("esp8266"), 150},
+            {QStringLiteral("syslink"), 160},
+            {QStringLiteral("failureInjection"), 190},
+        };
+        std::sort(_components.begin(), _components.end(), [](const QVariant& a, const QVariant& b) {
+            const auto* ca = a.value<VehicleComponent*>();
+            const auto* cb = b.value<VehicleComponent*>();
+            const int oa = kSetupOrder.value(ca->objectName(), 170);
+            const int ob = kSetupOrder.value(cb->objectName(), 170);
+            if (oa != ob) {
+                return oa < ob;
+            }
+            return ca->name().toLower() < cb->name().toLower();
+        });
     }
 
     return _components;

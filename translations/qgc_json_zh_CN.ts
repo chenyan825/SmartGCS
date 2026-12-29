@@ -7309,7 +7309,7 @@
       <extracomment>.QGC.MetaData.Facts[openaipToken].shortDesc</extracomment>
       <location filename="../src/Settings/App.SettingsGroup.json" />
       <source>Personal API key for displaying OpenAIP airspace and aeronautical data.</source>
-      <translation>显示 OpenAIP 空域和航空数据所需的个人 API 密钥。</translation>
+      <translation>显示 OpenAIP 空域和航空数据所需的个人 API 令牌。</translation>
     </message>
     <message>
       <extracomment>.QGC.MetaData.Facts[openaipToken].longDesc</extracomment>

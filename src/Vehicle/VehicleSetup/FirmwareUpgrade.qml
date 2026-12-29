@@ -588,6 +588,24 @@ SetupPage {
             ProgressBar {
                 id:                     progressBar
                 Layout.preferredWidth:  parent.width
+                implicitHeight:         Math.max(6, Math.round(ScreenTools.defaultFontPixelHeight * 0.42))
+                background: Rectangle {
+                    implicitWidth:  200
+                    implicitHeight: progressBar.implicitHeight
+                    radius:         height / 2
+                    color:          qgcPal.windowCard
+                    border.width:   1
+                    border.color:   qgcPal.borderSubtle
+                }
+                contentItem: Item {
+                    implicitHeight: progressBar.implicitHeight
+                    Rectangle {
+                        width:  progressBar.visualPosition * parent.width
+                        height: parent.height
+                        radius: height / 2
+                        color:  qgcPal.brandAccent
+                    }
+                }
             }
 
             // These act on the connected vehicle over MAVLink, not on the port selected above

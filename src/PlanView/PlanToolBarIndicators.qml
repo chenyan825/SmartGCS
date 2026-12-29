@@ -150,7 +150,7 @@ RowLayout {
         Layout.preferredHeight: root.compactPlanning ? ScreenTools.defaultFontPixelHeight * 1.9 : implicitHeight
         text: qsTr("Clear")
         iconSource: "/res/TrashCan.svg"
-        enabled: !_syncInProgress
+        enabled: !_syncInProgress && (!_controllerOffline || _hasPlanItems || _missionController.homePositionSet)
         onClicked: { toolbarButtonClicked(); _clearClicked() }
     }
 
@@ -208,8 +208,10 @@ RowLayout {
 
                         onClicked: {
                             dropPanel.close()
-                            if (_planMasterController.dirtyForSave || _planMasterController.dirtyForUpload) {
-                                const msg = _planMasterController.dirtyForSave
+                            const planSafeOnDisk = !_saveDirty && _planMasterController.currentPlanFile !== ""
+                            const unsentChanges = _uploadDirty && !_controllerOffline && !planSafeOnDisk
+                            if (_saveDirty || unsentChanges) {
+                                const msg = _saveDirty
                                     ? qsTr("You have unsaved changes. Loading a new Plan will lose these changes. Are you sure?")
                                     : qsTr("You have unsent changes. Loading a new Plan will lose these changes. Are you sure?")
                                 QGroundControl.showMessageDialog(root, qsTr("Import KML Route"), msg,

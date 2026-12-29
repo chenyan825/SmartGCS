@@ -30,6 +30,8 @@ target_sources(
         ObjectListModelBase.h
         ParameterEditorController.cc
         ParameterEditorController.h
+        ParameterLocalization.cc
+        ParameterLocalization.h
         QGCFenceCircle.cc
         QGCFenceCircle.h
         QGCFencePolygon.cc

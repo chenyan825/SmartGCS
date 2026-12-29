@@ -184,7 +184,9 @@ void VoiceInputManager::stopAndTranscribe()
     if (_audioDevice) {
         _pcmBuffer.append(_audioDevice->readAll());
     }
-    const QByteArray pcm = _pcmBuffer;
+    QByteArray pcm = std::move(_pcmBuffer);
+    _pcmBuffer.clear();
+    _pcmBuffer.squeeze();
     const QAudioFormat fmt = _format;
     _cleanupAudio();
 
@@ -213,6 +215,7 @@ void VoiceInputManager::cancelRecording()
     _elapsedTimer.stop();
     _cleanupAudio();
     _pcmBuffer.clear();
+    _pcmBuffer.squeeze();
 
     if (_activeReply) {
         _activeReply->abort();

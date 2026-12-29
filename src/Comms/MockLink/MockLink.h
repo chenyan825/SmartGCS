@@ -65,6 +65,54 @@ public:
     double vehicleLongitude() const { return _vehicleLongitude; }
     double vehicleAltitudeAMSL() const { return _vehicleAltitudeAMSL; }
 
+    struct SimFlightState
+    {
+        bool active = false;
+        QString phase;
+        int currentSeq = 0;
+        int totalItems = 0;
+        double speedMs = 0.0;
+        double timeScale = 1.0;
+        double relAltM = 0.0;
+    };
+
+    enum SimControlCmd
+    {
+        SimCmdNone = 0,
+        SimCmdStartMission,
+        SimCmdTogglePause,
+        SimCmdPause,
+        SimCmdResume,
+        SimCmdTakeoff,
+        SimCmdRtl,
+        SimCmdLand,
+        SimCmdResetHome,
+        SimCmdManualMode,
+        SimCmdDisarm,
+        SimCmdJumpSeq,
+        SimCmdGoto,
+        SimCmdOrbit,
+        SimCmdHeading,
+    };
+
+    struct PendingSimEvent
+    {
+        SimControlCmd cmd = SimCmdNone;
+        double lat = 0.0;
+        double lon = 0.0;
+        double relAlt = 0.0;
+        double param1 = 0.0; // radius / seq / speed
+        double param2 = 0.0; // speed / yawRad
+        bool hasLatLon = false;
+        bool hasAlt = false;
+        bool hasYaw = false;
+    };
+
+    bool isMissionPointerSim() const { return _missionPointerSim; }
+    void setSimTimeScale(double scale);
+    void requestSimCommand(SimControlCmd cmd);
+    SimFlightState simFlightState() const;
+
     /// Configured home position, before the per-vehicle offset applied to the vehicle position
     QGeoCoordinate homeCoordinate() const { return _homeCoordinate; }
 
@@ -467,6 +515,20 @@ private:
     void _handleRCChannelsOverride(const mavlink_message_t& msg);
     void _handlePreFlightCalibration(const mavlink_command_long_t& request);
     void _handleTakeoff(const mavlink_command_long_t& request);
+    void _handleMissionSetCurrentMsg(const mavlink_message_t& msg);
+    void _enqueueSimEvent(const PendingSimEvent& ev);
+    void _applySimModeChange(uint32_t customMode);
+    static uint32_t _unpackPx4CustomMode(float param2, float param3);
+    void _handleSimReposition(bool hasLatLon, double lat, double lon, bool hasAlt, double altRaw, uint8_t frame, bool hasYaw, double yawRad, double groundSpeed);
+    void _handleSimOrbit(bool hasCenter, double lat, double lon, bool hasAlt, double altRaw, uint8_t frame, double radiusM, double speedMs);
+    void _updateSimFlight(double dtSec);
+    void _processPendingSimCommands();
+    void _syncSimMissionIfNeeded();
+    double _readSimFloatParam(const QString& name, double fallback, double minVal, double maxVal) const;
+    void _sendMissionCurrent(uint16_t seq);
+    void _sendMissionItemReached(uint16_t seq);
+    void _sendSimStatusText(uint8_t severity, const QString& text);
+    void _resetSimToHome();
     void _handleLogRequestList(const mavlink_message_t& msg);
     void _handleLogErase(const mavlink_message_t& msg);
     void _handleLogRequestData(const mavlink_message_t& msg);
@@ -549,12 +611,24 @@ private:
     const bool _sendRadioStatusEnabled = true;                     ///< Stream RADIO_STATUS at 1Hz (marks the link as a radio link)
     const bool _companionParams = _mockConfig->companionParams();  ///< Test-only: companion param component
     const quint32 _vehicleSystemId = 0;
-    const QGeoCoordinate _homeCoordinate = MockConfiguration::homeCoordinate(_mockConfig->homeLocationEnum());
-    const double _defaultVehicleLatitude = _homeCoordinate.latitude();
-    const double _defaultVehicleLongitude = _homeCoordinate.longitude();
-    const double _defaultVehicleHomeAltitude = _homeCoordinate.altitude();
-    const double _vehicleLatitude = 0.0;
-    const double _vehicleLongitude = 0.0;
+    const bool _missionPointerSim = false;
+    std::atomic<double> _simTimeScale{1.0};
+    mutable QMutex _simCmdMutex;
+    QList<PendingSimEvent> _simEventQueue;
+    std::atomic<int16_t> _simManualX{0};
+    std::atomic<int16_t> _simManualY{0};
+    std::atomic<int16_t> _simManualZ{500};
+    std::atomic<int16_t> _simManualR{0};
+    std::atomic<qint64> _simLastManualMs{0};
+    const QGeoCoordinate _homeCoordinate =
+        (_mockConfig->missionPointerSim() && _mockConfig->customHomeCoordinate().isValid())
+            ? _mockConfig->customHomeCoordinate()
+            : MockConfiguration::homeCoordinate(_mockConfig->homeLocationEnum());
+    double _defaultVehicleLatitude = _homeCoordinate.latitude();
+    double _defaultVehicleLongitude = _homeCoordinate.longitude();
+    double _defaultVehicleHomeAltitude = _homeCoordinate.altitude();
+    double _vehicleLatitude = 0.0;
+    double _vehicleLongitude = 0.0;
     // These are just set for reporting the fields in _respondWithAutopilotVersion()
     // and ensuring that the Vehicle reports the fields in Vehicle::firmwareBoardVendorId etc.
     // They do not control any mock simulation (and it is up to the Custom build to do that).
@@ -615,6 +689,57 @@ private:
     MAV_BATTERY_CHARGE_STATE _battery2ChargeState = MAV_BATTERY_CHARGE_STATE_OK;
 
     double _vehicleAltitudeAMSL = _defaultVehicleHomeAltitude;
+    enum class SimPhase
+    {
+        Ready = 0,
+        Takeoff,
+        Mission,
+        Paused,
+        Rtl,
+        Land,
+        Goto,
+        Orbit,
+        Manual,
+        Complete,
+    };
+    SimPhase _simPhase = SimPhase::Ready;
+    SimPhase _simResumePhase = SimPhase::Mission;
+    QMap<uint16_t, mavlink_mission_item_int_t> _simMissionItems;
+    uint32_t _simMissionVersion = 0;
+    int _simCurrentSeq = 0;
+    int _simRtlStage = 0;
+    double _simHeadingDeg = 0.0;
+    double _simGroundSpeedMs = 0.0;
+    double _simVxNed = 0.0;
+    double _simVyNed = 0.0;
+    double _simVzNed = 0.0;
+    double _simHoldRemainingSec = 0.0;
+    double _simSpeedOverrideMs = 0.0;
+    double _simTargetAltRelM = 10.0;
+    double _simMissionCurrentAccum = 0.0;
+    bool _simGotoHasLatLon = false;
+    bool _simGotoHasAlt = false;
+    bool _simGotoHasYaw = false;
+    double _simGotoLat = 0.0;
+    double _simGotoLon = 0.0;
+    double _simGotoAltRelM = 0.0;
+    double _simGotoYawDeg = 0.0;
+    double _simOrbitCenterLat = 0.0;
+    double _simOrbitCenterLon = 0.0;
+    double _simOrbitRadiusM = 20.0;
+    double _simOrbitSpeedMs = 5.0;
+    double _simOrbitAltRelM = 20.0;
+    double _simOrbitAngleRad = 0.0;
+    bool _simOrbitClockwise = true;
+    bool _simHasRoi = false;
+    double _simRoiLat = 0.0;
+    double _simRoiLon = 0.0;
+    mutable QMutex _simStateMutex;
+    QString _simStatePhaseStr = QStringLiteral("ready");
+    int _simStateCurrentSeq = 0;
+    int _simStateTotalItems = 0;
+    double _simStateSpeedMs = 0.0;
+    double _simStateRelAltM = 0.0;
     std::atomic<bool> _commLost = false;
     static constexpr uint8_t _prearmCheckEnabled = 1 << 0;
     static constexpr uint8_t _prearmCheckPassed = 1 << 1;

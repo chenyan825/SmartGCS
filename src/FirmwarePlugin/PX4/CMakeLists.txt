@@ -32,6 +32,7 @@ qt_add_resources(
     PREFIX "/FirmwarePlugin/PX4"
     FILES
         PX4ParameterFactMetaData.json
+        PX4ParameterFactMetaData.zh_CN.json
         V1.4.OfflineEditing.params
 )
 

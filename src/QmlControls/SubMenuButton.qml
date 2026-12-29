@@ -42,6 +42,8 @@ Button {
         border.width:   1
         border.color:   showHighlight || (control.enabled && control.hovered) ? qgcPal.accent : qgcPal.borderSubtle
         radius:         ScreenTools.defaultBorderRadius
+        Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
+        Behavior on border.color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
 
         implicitWidth: titleBar.x + titleBar.contentWidth + ScreenTools.defaultFontPixelWidth
 
@@ -54,7 +56,8 @@ Button {
             height:                 ScreenTools.defaultFontPixelHeight * 2
             fillMode:               Image.PreserveAspectFit
             mipmap:                 true
-            color:                  imageColor ? imageColor : (control.setupComplete ? titleBar.color : "red")
+            color:                  imageColor ? imageColor : (control.setupComplete ? titleBar.color : qgcPal.colorRed)
+            Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
             source:                 control.imageResource
             sourceSize:             control.sourceSize
         }

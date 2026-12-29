@@ -188,6 +188,8 @@ Item {
                 }
                 return headerButton.groupBox ? headerButton.groupBox.outerBorderColor : buttonPal.borderSubtle
             }
+            Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
+            Behavior on border.color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
         }
 
         contentItem: RowLayout {

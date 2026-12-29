@@ -110,20 +110,26 @@ void MockLinkMissionItemHandler::_handleMissionClearAll(const mavlink_message_t&
     qCDebug(MockLinkMissionItemHandlerLog) << "_handleMissionClearAll" << _requestType;
 
     switch (_requestType) {
-    case MAV_MISSION_TYPE_MISSION:
+    case MAV_MISSION_TYPE_MISSION: {
+        QMutexLocker locker(&_missionItemsMutex);
         _missionItems.clear();
+        _missionVersion.fetch_add(1);
         break;
+    }
     case MAV_MISSION_TYPE_FENCE:
         _fenceItems.clear();
         break;
     case MAV_MISSION_TYPE_RALLY:
         _rallyItems.clear();
         break;
-    case MAV_MISSION_TYPE_ALL:
+    case MAV_MISSION_TYPE_ALL: {
+        QMutexLocker locker(&_missionItemsMutex);
         _missionItems.clear();
         _fenceItems.clear();
         _rallyItems.clear();
+        _missionVersion.fetch_add(1);
         break;
+    }
     default:
         qCWarning(MockLinkMissionItemHandlerLog) << "Unsupported mission type" << _requestType;
         _sendAck(MAV_MISSION_UNSUPPORTED);
@@ -165,12 +171,14 @@ void MockLinkMissionItemHandler::_handleMissionRequestList(const mavlink_message
 
     int itemCount;
     switch (_requestType) {
-    case MAV_MISSION_TYPE_MISSION:
+    case MAV_MISSION_TYPE_MISSION: {
+        QMutexLocker locker(&_missionItemsMutex);
         itemCount = _missionItems.count();
         if (itemCount == 0 && _sendHomePositionOnEmptyList) {
             itemCount = 1;
         }
         break;
+    }
     case MAV_MISSION_TYPE_FENCE:
         itemCount = _fenceItems.count();
         break;
@@ -239,7 +247,8 @@ void MockLinkMissionItemHandler::_handleMissionRequest(const mavlink_message_t& 
     mavlink_mission_item_int_t missionItemInt{};
 
     switch (request.mission_type) {
-    case MAV_MISSION_TYPE_MISSION:
+    case MAV_MISSION_TYPE_MISSION: {
+        QMutexLocker locker(&_missionItemsMutex);
         if (_missionItems.isEmpty() && _sendHomePositionOnEmptyList) {
             (void) memset(&missionItemInt, 0, sizeof(missionItemInt));
             missionItemInt.frame = MAV_FRAME_GLOBAL_RELATIVE_ALT;
@@ -249,6 +258,7 @@ void MockLinkMissionItemHandler::_handleMissionRequest(const mavlink_message_t& 
             missionItemInt = _missionItems[request.seq];
         }
         break;
+    }
     case MAV_MISSION_TYPE_FENCE:
         missionItemInt = _fenceItems[request.seq];
         break;
@@ -289,9 +299,11 @@ void MockLinkMissionItemHandler::_handleMissionCount(const mavlink_message_t& ms
     qCDebug(MockLinkMissionItemHandlerLog) << "_handleMissionCount write sequence _writeSequenceCount:" << _writeSequenceCount;
 
     switch (missionCount.mission_type) {
-    case MAV_MISSION_TYPE_MISSION:
+    case MAV_MISSION_TYPE_MISSION: {
+        QMutexLocker locker(&_missionItemsMutex);
         _missionItems.clear();
         break;
+    }
     case MAV_MISSION_TYPE_FENCE:
         _fenceItems.clear();
         break;
@@ -301,6 +313,9 @@ void MockLinkMissionItemHandler::_handleMissionCount(const mavlink_message_t& ms
     }
 
     if (_writeSequenceCount == 0) {
+        if (missionCount.mission_type == MAV_MISSION_TYPE_MISSION) {
+            _missionVersion.fetch_add(1);
+        }
         _sendAck(MAV_MISSION_ACCEPTED);
         return;
     }
@@ -380,9 +395,11 @@ void MockLinkMissionItemHandler::_handleMissionItem(const mavlink_message_t& msg
     const uint16_t seq = missionItemInt.seq;
 
     switch (missionType) {
-    case MAV_MISSION_TYPE_MISSION:
+    case MAV_MISSION_TYPE_MISSION: {
+        QMutexLocker locker(&_missionItemsMutex);
         _missionItems[seq] = missionItemInt;
         break;
+    }
     case MAV_MISSION_TYPE_FENCE:
         _fenceItems[seq] = missionItemInt;
         break;
@@ -426,6 +443,9 @@ void MockLinkMissionItemHandler::_handleMissionItem(const mavlink_message_t& msg
             ack = MAV_MISSION_ERROR;
         }
 
+        if (_requestType == MAV_MISSION_TYPE_MISSION && ack == MAV_MISSION_ACCEPTED) {
+            _missionVersion.fetch_add(1);
+        }
         _sendAck(ack);
     }
 }

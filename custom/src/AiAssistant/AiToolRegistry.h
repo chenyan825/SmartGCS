@@ -10,7 +10,9 @@
 class AiControlService;
 class AiParameterService;
 class AiTelemetryReader;
+class AiUiChoreographer;
 class AiUiNotifier;
+class SimulationManager;
 
 /// Defines built-in GCS tools in OpenAI function-calling schema and dispatches tool executions.
 class AiToolRegistry : public QObject
@@ -24,9 +26,11 @@ public:
                             AiParameterService *params,
                             AiControlService *control,
                             AiUiNotifier *uiNotifier,
+                            AiUiChoreographer *uiChoreographer = nullptr,
                             QObject *parent = nullptr);
 
     void setSafetyMode(const QString &mode);
+    void setSimulationManager(SimulationManager *simManager) { _simManager = simManager; }
     QString safetyMode() const { return _safetyMode; }
 
     /// Returns OpenAI-compatible `tools` array for `/chat/completions`.
@@ -49,6 +53,8 @@ private:
     AiParameterService *_params = nullptr;
     AiControlService *_control = nullptr;
     AiUiNotifier *_uiNotifier = nullptr;
+    AiUiChoreographer *_uiChoreographer = nullptr;
+    SimulationManager *_simManager = nullptr;
     QString _safetyMode = QStringLiteral("confirm_write");
 };
 

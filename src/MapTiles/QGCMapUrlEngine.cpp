@@ -107,6 +107,7 @@ const QList<SharedMapProvider> UrlFactory::_providers = {
 
     _provider<TianDiTuRoadProvider>(9),
     _provider<TianDiTuSatelliteProvider>(10),
+    _provider<TianDiTuVectorProvider>(43),
     _provider<StatkartTopoMapProvider>(11),
     _provider<StatkartBaseMapProvider>(12),
     _provider<SvalbardMapProvider>(13),

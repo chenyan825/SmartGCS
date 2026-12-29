@@ -28,13 +28,16 @@ Item {
     }
 
     onRotateImageChanged: {
-        if (rotateImage) {
+        if (rotateImage && !ScreenTools.reducedMotion) {
             imageRotation.running = true
         } else {
             imageRotation.running = false
-            button.rotation = 0
+            resetRotationAnim.start()
         }
     }
+
+    scale: roundMouse.pressed ? 0.95 : 1.0
+    Behavior on scale { NumberAnimation { duration: ScreenTools.motionDurationMicro; easing.type: ScreenTools.motionEasing } }
 
     Rectangle {
         anchors.fill:   parent
@@ -42,6 +45,7 @@ Item {
         border.width:   ScreenTools.defaultFontPixelHeight * 0.0625
         border.color:   lightBorders ? qgcPal.mapWidgetBorderLight : qgcPal.mapWidgetBorderDark
         color:          checked ? qgcPal.accent : qgcPal.windowCard
+        Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
 
         QGCColoredImage {
             id:                 button
@@ -51,18 +55,31 @@ Item {
             mipmap:             true
             smooth:             true
             color:              checked ? qgcPal.accentText : qgcPal.textPrimary
+            Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
 
             RotationAnimation on rotation {
                 id:             imageRotation
                 loops:          Animation.Infinite
                 from:           0
                 to:             360
-                duration:       500
+                duration:       ScreenTools.motionDur(700)
                 running:        false
             }
 
+            RotationAnimation {
+                id:             resetRotationAnim
+                target:         button
+                property:       "rotation"
+                to:             0
+                direction:      RotationAnimation.Shortest
+                duration:       ScreenTools.motionDurationFast
+                easing.type:    ScreenTools.motionEasing
+            }
+
             MouseArea {
+                id:             roundMouse
                 anchors.fill:   parent
+                hoverEnabled:   !ScreenTools.isMobile
                 onClicked: {
                     checked = !checked
                     _root.clicked()

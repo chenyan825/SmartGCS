@@ -198,10 +198,16 @@ Control {
                     }
 
                     QGCLabel {
+                        id:                         tickLabel
                         anchors.bottomMargin:       _tickValueEdgeMargin
                         anchors.bottom:             parent.bottom
                         anchors.horizontalCenter:   majorTickMark.horizontalCenter
                         text:                       parent.tickValue.toFixed(_tickValueDecimalPlaces)
+                        readonly property real _absX:    sliderContainer.x + parent.x
+                        readonly property real _halfW:   implicitWidth / 2
+                        readonly property real _indHalf: valueIndicator.width / 2 + 4
+                        visible: (_absX - _halfW >= 2) && (_absX + _halfW <= background.width - 2) &&
+                                 ((_absX + _halfW <= _indicatorCenterPos - _indHalf) || (_absX - _halfW >= _indicatorCenterPos + _indHalf))
                     }
                 }
             }

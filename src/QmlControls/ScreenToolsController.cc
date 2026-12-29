@@ -4,6 +4,7 @@
 #include <QtGui/QCursor>
 #include <QtGui/QFontDatabase>
 #include <QtGui/QFontMetrics>
+#include <QtGui/QGuiApplication>
 #include <QtGui/QInputDevice>
 
 #include "AppSettings.h"
@@ -15,12 +16,52 @@
 #include <sys/utsname.h>
 #endif
 
+#if defined(Q_OS_WIN)
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
+
 QGC_LOGGING_CATEGORY(ScreenToolsControllerLog, "QMLControls.ScreenToolsController")
 
 ScreenToolsController::ScreenToolsController(QObject* parent)
     : QObject(parent)
+    , _reducedMotion(_querySystemReducedMotion())
 {
-    // qCDebug(ScreenToolsControllerLog) << Q_FUNC_INFO << this;
+    if (auto* app = qobject_cast<QGuiApplication*>(QCoreApplication::instance())) {
+        connect(app, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state) {
+            if (state == Qt::ApplicationActive) {
+                _refreshReducedMotion();
+            }
+        });
+    }
+}
+
+bool ScreenToolsController::_querySystemReducedMotion()
+{
+    if (qEnvironmentVariableIsSet("SMARTGCS_REDUCE_MOTION")) {
+        return qEnvironmentVariableIntValue("SMARTGCS_REDUCE_MOTION") != 0;
+    }
+#if defined(Q_OS_WIN)
+    BOOL animationsEnabled = TRUE;
+    if (SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, &animationsEnabled, 0)) {
+        return !animationsEnabled;
+    }
+#endif
+    return false;
+}
+
+void ScreenToolsController::_refreshReducedMotion()
+{
+    const bool next = _querySystemReducedMotion();
+    if (next != _reducedMotion) {
+        _reducedMotion = next;
+        emit reducedMotionChanged();
+    }
 }
 
 ScreenToolsController::~ScreenToolsController()

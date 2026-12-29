@@ -25,11 +25,19 @@ class ScreenToolsController : public QObject
     Q_PROPERTY(QString iOSDevice         READ iOSDevice         CONSTANT)
     Q_PROPERTY(QString fixedFontFamily   READ fixedFontFamily   CONSTANT)
     Q_PROPERTY(QString normalFontFamily  READ normalFontFamily  CONSTANT)
+    Q_PROPERTY(bool    reducedMotion     READ reducedMotion     NOTIFY reducedMotionChanged)
     // clang-format on
 
 public:
     explicit ScreenToolsController(QObject* parent = nullptr);
     ~ScreenToolsController();
+
+signals:
+    void reducedMotionChanged();
+
+public:
+    /// Returns true when the OS disables UI animations or SMARTGCS_REDUCE_MOTION=1
+    bool reducedMotion() const { return _reducedMotion; }
 
     /// Returns current mouse position
     Q_INVOKABLE static int mouseX();
@@ -100,4 +108,10 @@ public:
     static QString iOSDevice();
     static QString fixedFontFamily();
     static QString normalFontFamily();
+
+private:
+    void _refreshReducedMotion();
+    static bool _querySystemReducedMotion();
+
+    bool _reducedMotion = false;
 };

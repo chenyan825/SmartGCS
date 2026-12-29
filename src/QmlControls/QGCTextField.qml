@@ -93,7 +93,7 @@ TextField {
 
         Behavior on border.color {
             enabled: !control.validationError
-            ColorAnimation { duration: ScreenTools.motionDurationFast }
+            ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing }
         }
 
         RowLayout {
@@ -158,6 +158,13 @@ TextField {
         id: validationToolTip
 
         property var originalValidValue: undefined
+
+        enter: Transition {
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasingEnter }
+        }
+        exit: Transition {
+            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: ScreenTools.motionDurationExit; easing.type: ScreenTools.motionEasingExit }
+        }
 
         QGCMouseArea {
             anchors.fill: parent

@@ -22,7 +22,7 @@ Rectangle {
     border.width:    1
     border.color:    expanded ? qgcPal.accent : qgcPal.borderSubtle
 
-    Behavior on border.color { ColorAnimation { duration: ScreenTools.motionDurationFast } }
+    Behavior on border.color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
 
     readonly property real _margins:        ScreenTools.defaultFontPixelWidth * 0.9
     readonly property real _spacing:        ScreenTools.defaultFontPixelHeight * 0.45
@@ -70,7 +70,7 @@ Rectangle {
             radius:           ScreenTools.defaultBorderRadius
             color:            headerMouse.containsMouse ? qgcPal.accentSubtle : "transparent"
 
-            Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast } }
+            Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
 
             RowLayout {
                 anchors.fill:        parent
@@ -96,7 +96,7 @@ Rectangle {
 
                 QGCLabel {
                     visible:        !_root.expanded
-                    text:           qsTr("Offset · Rotate")
+                    text:           _root._hasItems ? qsTr("Offset · Rotate") : qsTr("添加航点后可用")
                     font.pointSize: ScreenTools.smallFontPointSize
                     color:          qgcPal.textSecondary
                     elide:          Text.ElideRight
@@ -109,24 +109,35 @@ Rectangle {
                     color:                  _root.expanded ? qgcPal.accent : qgcPal.textSecondary
                     fillMode:               Image.PreserveAspectFit
                     rotation:               _root.expanded ? 0 : -90
-                    Behavior on rotation { NumberAnimation { duration: ScreenTools.motionDurationFast } }
+                    Behavior on rotation { NumberAnimation { duration: ScreenTools.motionDuration; easing.type: ScreenTools.motionEasing } }
                 }
             }
 
             MouseArea {
                 id:           headerMouse
                 anchors.fill: parent
+                enabled:      _root._hasItems || _root.expanded
                 hoverEnabled: true
-                cursorShape:  Qt.PointingHandCursor
+                cursorShape:  enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                 onClicked:    _root.expanded = !_root.expanded
             }
         }
 
         // ── Expanded Inline Body ──
-        ColumnLayout {
+        Item {
             Layout.fillWidth: true
-            spacing:          _root._spacing
-            visible:          _root.expanded
+            Layout.preferredHeight: _root.expanded ? bodyColumn.implicitHeight : 0
+            opacity: _root.expanded ? 1 : 0
+            visible: Layout.preferredHeight > 0 || opacity > 0
+            clip: true
+
+            Behavior on Layout.preferredHeight { NumberAnimation { duration: ScreenTools.motionDuration; easing.type: ScreenTools.motionEasingEnter } }
+            Behavior on opacity { NumberAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
+
+            ColumnLayout {
+                id: bodyColumn
+                width: parent.width
+                spacing: _root._spacing
 
             Rectangle {
                 Layout.fillWidth: true
@@ -170,9 +181,10 @@ Rectangle {
                             background: Rectangle {
                                 radius:       Math.max(4, ScreenTools.defaultBorderRadius - 2)
                                 color:        segBtn._active ? qgcPal.accentSubtle : (segBtn.hovered ? qgcPal.windowCard : "transparent")
-                                border.width: segBtn._active ? 1 : 0
-                                border.color: qgcPal.accent
-                                Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast } }
+                                border.width: 1
+                                border.color: segBtn._active ? qgcPal.accent : "transparent"
+                                Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
+                                Behavior on border.color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
                             }
 
                             contentItem: QGCLabel {
@@ -516,6 +528,7 @@ Rectangle {
                         )
                     }
                 }
+            }
             }
         }
     }

@@ -129,13 +129,14 @@ Item {
             // The default deceleration is too fast for the slider. We need to slow it down a bit. This allows for large movements of the slider
             // to set large altitudes.
             Component.onCompleted: flickDeceleration = flickDeceleration / 2
+            onMovementStarted: flickableAnimation.stop()
 
             PropertyAnimation on contentY {
                 id:             flickableAnimation
-                duration:       500
+                duration:       ScreenTools.motionDur(360)
                 from:           fromValue
                 to:             toValue
-                easing.type:    Easing.OutCubic
+                easing.type:    ScreenTools.motionEasingEnter
                 running:        false
 
                 property real fromValue

@@ -23,19 +23,20 @@ Rectangle {
     readonly property bool _configured: _ai ? _ai.configured : false
     readonly property string _safetyMode: _settings ? _settings.aiSafetyMode : "confirm_write"
 
+    property bool hostActive: true
     property bool showQuickConfig: false
     property bool _replacingKey: false
     signal closeRequested()
 
-    // Compact sidebar surfaces and status colors
-    readonly property color _bgSurface: "#0E1522"
-    readonly property color _bgHeader: "#101724"
-    readonly property color _bgElevated: "#141D2E"
-    readonly property color _bgHover: "#1A263B"
-    readonly property color _bgInset: "#090E18"
-    readonly property color _bgCode: "#080C14"
-    readonly property color _border: "#223047"
-    readonly property color _borderStrong: "#2D415E"
+    // Compact sidebar surfaces and status colors (aligned with SmartGCS translucent obsidian glass cards)
+    readonly property color _bgSurface: "transparent"
+    readonly property color _bgHeader: "transparent"
+    readonly property color _bgElevated: Qt.rgba(uiPal.windowCard.r, uiPal.windowCard.g, uiPal.windowCard.b, 0.88)
+    readonly property color _bgHover: Qt.rgba(uiPal.windowCard.r, uiPal.windowCard.g, uiPal.windowCard.b, 1.0)
+    readonly property color _bgInset: Qt.rgba(uiPal.windowInset.r, uiPal.windowInset.g, uiPal.windowInset.b, 0.78)
+    readonly property color _bgCode: Qt.rgba(uiPal.windowInset.r, uiPal.windowInset.g, uiPal.windowInset.b, 0.92)
+    readonly property color _border: uiPal.borderSubtle
+    readonly property color _borderStrong: Qt.rgba(uiPal.brandAccent.r, uiPal.brandAccent.g, uiPal.brandAccent.b, 0.45)
     readonly property color _accent: "#0BB4D3"
     readonly property color _accentSoft: "#142E3B"
     readonly property color _green: "#10B981"
@@ -45,18 +46,10 @@ Rectangle {
     readonly property color _textSecondary: "#CBD5E1"
     readonly property color _textMuted: "#7C8FA8"
 
-    color: _bgSurface
+    color: "transparent"
     clip: true
 
-    // Flush left hairline divider (true VS Code Secondary Side Bar feel)
-    Rectangle {
-        anchors.left: parent.left
-        anchors.top: parent.top
-        anchors.bottom: parent.bottom
-        width: 1
-        color: _border
-        z: 10
-    }
+    QGCPalette { id: uiPal; colorGroupEnabled: true }
 
     function _safetyLabel(mode) {
         if (mode === "readonly") return qsTr("只读")
@@ -86,12 +79,27 @@ Rectangle {
     }
 
     function _submit() {
-        if (!_ai || _busy) return
+        if (!_ai) return
+        if (_busy) {
+            promptInput.placeholderText = qsTr("回复生成中，可点击右下角 ■ 停止")
+            busyHintResetTimer.restart()
+            return
+        }
         var txt = promptInput.text.trim()
         if (txt.length === 0) return
+        if (!_configured) {
+            root.showQuickConfig = true
+            return
+        }
         promptInput.text = ""
         chatList._autoScroll = true
         _ai.sendMessage(txt)
+    }
+
+    Timer {
+        id: busyHintResetTimer
+        interval: 2200
+        onTriggered: promptInput.placeholderText = qsTr("向 AI 助手提问或下达指令... (Enter 发送)")
     }
 
     function _sendQuickPrompt(txt) {
@@ -122,6 +130,8 @@ Rectangle {
     function _applyPreset(url, model) {
         cfgUrl.text = url
         cfgModel.text = model
+        // Keep quick-config open so user can enter API key, pick model, or click Test
+        root.showQuickConfig = true
         _applyQuickConfig()
     }
 
@@ -163,14 +173,13 @@ Rectangle {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.leftMargin: 1
         spacing: 0
 
-        // ===== 1. IDE Header Bar (42px) =====
+        // ===== 1. Rounded Glass Header Bar (44px) =====
         Rectangle {
             Layout.fillWidth: true
-            implicitHeight: 42
-            color: _bgHeader
+            implicitHeight: 44
+            color: "transparent"
 
             RowLayout {
                 anchors.fill: parent
@@ -186,10 +195,10 @@ Rectangle {
                     color: _approvals.length > 0 ? _amber : (_busy ? _green : _accent)
 
                     SequentialAnimation on opacity {
-                        running: _busy || _approvals.length > 0
+                        running: root.hostActive && (_busy || _approvals.length > 0) && !ScreenTools.reducedMotion
                         loops: Animation.Infinite
-                        NumberAnimation { to: 0.35; duration: 600 }
-                        NumberAnimation { to: 1.0; duration: 600 }
+                        NumberAnimation { to: 0.35; duration: ScreenTools.motionDurationPulse; easing.type: ScreenTools.motionEasingPulse }
+                        NumberAnimation { to: 1.0; duration: ScreenTools.motionDurationPulse; easing.type: ScreenTools.motionEasingPulse }
                     }
                 }
 
@@ -203,11 +212,11 @@ Rectangle {
                 // Active model clickable pill (opens quick config)
                 Rectangle {
                     Layout.maximumWidth: Math.max(80, root.width * 0.36)
-                    implicitWidth: Math.min(Math.max(80, root.width * 0.36), mdlLbl.implicitWidth + 14)
-                    implicitHeight: 21
-                    radius: 4
-                    color: mdlMouse.containsMouse ? _bgHover : _bgElevated
-                    border.color: _configured ? _border : _amber
+                    implicitWidth: Math.min(Math.max(80, root.width * 0.36), mdlLbl.implicitWidth + 16)
+                    implicitHeight: 22
+                    radius: height / 2
+                    color: mdlMouse.containsMouse ? _bgHover : Qt.rgba(uiPal.windowInset.r, uiPal.windowInset.g, uiPal.windowInset.b, 0.72)
+                    border.color: _configured ? uiPal.borderSubtle : _amber
                     border.width: 1
 
                     Text {
@@ -236,9 +245,28 @@ Rectangle {
                 Item { Layout.fillWidth: true }
 
                 IdeIconBtn {
-                    iconText: "+"
-                    tip: qsTr("新对话")
-                    onClicked: if (_ai) _ai.clearConversation()
+                    id: clearChatBtn
+                    property bool confirmArmed: false
+                    iconText: confirmArmed ? "?" : "+"
+                    tip: confirmArmed ? qsTr("再次点击确认清空当前对话") : qsTr("新对话")
+                    active: confirmArmed
+                    Timer {
+                        id: clearChatArmTimer
+                        interval: 3000
+                        onTriggered: clearChatBtn.confirmArmed = false
+                    }
+                    onClicked: {
+                        if (!_ai) return
+                        const hasHistory = (typeof chatList !== "undefined" && chatList.count > 0) || _busy
+                        if (hasHistory && !confirmArmed) {
+                            confirmArmed = true
+                            clearChatArmTimer.restart()
+                            return
+                        }
+                        confirmArmed = false
+                        clearChatArmTimer.stop()
+                        _ai.clearConversation()
+                    }
                 }
                 IdeIconBtn {
                     iconText: "⚙"
@@ -257,8 +285,10 @@ Rectangle {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
+                anchors.leftMargin: 12
+                anchors.rightMargin: 12
                 height: 1
-                color: _border
+                color: uiPal.borderSubtle
             }
         }
 
@@ -267,7 +297,7 @@ Rectangle {
             Layout.fillWidth: true
             visible: root.showQuickConfig || !_configured
             implicitHeight: quickCfgCol.implicitHeight + 20
-            color: "#161B24"
+            color: Qt.rgba(uiPal.windowCard.r, uiPal.windowCard.g, uiPal.windowCard.b, 0.72)
 
             ColumnLayout {
                 id: quickCfgCol
@@ -480,8 +510,10 @@ Rectangle {
                 anchors.left: parent.left
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
+                anchors.leftMargin: 12
+                anchors.rightMargin: 12
                 height: 1
-                color: _border
+                color: uiPal.borderSubtle
             }
         }
 
@@ -942,7 +974,7 @@ Rectangle {
                             height: toolCol.implicitHeight + 10
                             radius: 6
                             color: "#11161F"
-                            border.color: msgDelegate.toolExpanded ? _borderStrong : "#202938"
+                            border.color: msgDelegate.toolExpanded ? _borderStrong : uiPal.borderSubtle
                             border.width: 1
 
                             ColumnLayout {
@@ -1087,7 +1119,12 @@ Rectangle {
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: 8
-                visible: !chatList._autoScroll && chatList.contentHeight > chatList.height + 20
+                readonly property bool _showJump: !chatList._autoScroll && chatList.contentHeight > chatList.height + 20
+                opacity: _showJump ? 1 : 0
+                scale: _showJump ? 1 : 0.92
+                visible: opacity > 0
+                Behavior on opacity { NumberAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
+                Behavior on scale { NumberAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasingEnter } }
                 implicitWidth: jmpLbl.implicitWidth + 18
                 implicitHeight: 24
                 radius: 12
@@ -1140,10 +1177,10 @@ Rectangle {
                     radius: 3.5
                     color: _green
                     SequentialAnimation on opacity {
-                        running: _busy
+                        running: root.hostActive && _busy && !ScreenTools.reducedMotion
                         loops: Animation.Infinite
-                        NumberAnimation { to: 0.25; duration: 480 }
-                        NumberAnimation { to: 1.0; duration: 480 }
+                        NumberAnimation { to: 0.25; duration: ScreenTools.motionDur(480); easing.type: ScreenTools.motionEasingPulse }
+                        NumberAnimation { to: 1.0; duration: ScreenTools.motionDur(480); easing.type: ScreenTools.motionEasingPulse }
                     }
                 }
                 Text {
@@ -1213,10 +1250,10 @@ Rectangle {
                     radius: 4
                     color: root._voiceRec ? "#EF4444" : (root._voiceTrans ? "#67E8F9" : "#F87171")
                     SequentialAnimation on opacity {
-                        running: root._voiceRec || root._voiceTrans
+                        running: root.hostActive && (root._voiceRec || root._voiceTrans) && !ScreenTools.reducedMotion
                         loops: Animation.Infinite
-                        NumberAnimation { to: 0.3; duration: 480 }
-                        NumberAnimation { to: 1.0; duration: 480 }
+                        NumberAnimation { to: 0.3; duration: ScreenTools.motionDur(480); easing.type: ScreenTools.motionEasingPulse }
+                        NumberAnimation { to: 1.0; duration: ScreenTools.motionDur(480); easing.type: ScreenTools.motionEasingPulse }
                     }
                 }
 
@@ -1232,6 +1269,7 @@ Rectangle {
                             readonly property real factor: index === 2 ? 1.0 : (index === 1 || index === 3 ? 0.72 : 0.45)
                             width: 3
                             height: Math.max(4, Math.min(14, Math.round(4 + lvl * 11 * factor)))
+                            Behavior on height { NumberAnimation { duration: ScreenTools.motionDur(80); easing.type: Easing.OutQuad } }
                             radius: 1
                             anchors.verticalCenter: parent.verticalCenter
                             color: "#FCA5A5"
@@ -1291,10 +1329,11 @@ Rectangle {
                 anchors.leftMargin: 12
                 anchors.rightMargin: 12
                 implicitHeight: composerCol.implicitHeight + 14
-                radius: 10
-                color: _bgInset
-                border.color: promptInput.activeFocus ? _accent : _border
+                radius: ScreenTools.cardBorderRadius
+                color: Qt.rgba(uiPal.windowInset.r, uiPal.windowInset.g, uiPal.windowInset.b, 0.78)
+                border.color: promptInput.activeFocus ? uiPal.brandAccent : uiPal.borderSubtle
                 border.width: 1
+                Behavior on border.color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
 
                 ColumnLayout {
                     id: composerCol
@@ -1340,14 +1379,16 @@ Rectangle {
                         Layout.fillWidth: true
                         spacing: 6
 
-                        // Safety policy direct-picker chip (opens upward sleek dark menu)
+                        // Safety policy direct-picker chip (opens upward sleek glass menu)
                         Rectangle {
                             id: safetyChip
-                            implicitWidth: sfChipRow.implicitWidth + 14
-                            implicitHeight: 22
-                            radius: 5
+                            implicitWidth: sfChipRow.implicitWidth + 16
+                            implicitHeight: 24
+                            radius: height / 2
                             color: (sfMouse.containsMouse || safetyPopup.opened) ? _bgHover : _bgElevated
                             border.color: Qt.rgba(_safetyColor(_safetyMode).r, _safetyColor(_safetyMode).g, _safetyColor(_safetyMode).b, safetyPopup.opened ? 0.85 : 0.45)
+                            Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
+                            Behavior on border.color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
 
                             RowLayout {
                                 id: sfChipRow
@@ -1395,10 +1436,10 @@ Rectangle {
                                     font.pixelSize: 11
                                 }
                                 background: Rectangle {
-                                    color: "#141D2E"
-                                    border.color: "#2D415E"
+                                    color: uiPal.windowCard
+                                    border.color: uiPal.borderSubtle
                                     border.width: 1
-                                    radius: 6
+                                    radius: ScreenTools.defaultBorderRadius
                                 }
                             }
 
@@ -1409,11 +1450,28 @@ Rectangle {
                                 width: Math.min(286, Math.max(244, composerRect.width - 16))
                                 padding: 6
                                 closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutsideParent
+                                onAboutToShow: {
+                                    const chipTop = safetyChip.mapToItem(root, 0, 0).y
+                                    y = Math.max(-chipTop + 8, -implicitHeight - 8)
+                                }
+
+                                enter: Transition {
+                                    ParallelAnimation {
+                                        NumberAnimation { property: "opacity"; from: 0; to: 1; duration: ScreenTools.motionDuration; easing.type: ScreenTools.motionEasingEnter }
+                                        NumberAnimation { property: "scale"; from: 0.96; to: 1; duration: ScreenTools.motionDuration; easing.type: ScreenTools.motionEasingEnter }
+                                    }
+                                }
+                                exit: Transition {
+                                    ParallelAnimation {
+                                        NumberAnimation { property: "opacity"; from: 1; to: 0; duration: ScreenTools.motionDurationExit; easing.type: ScreenTools.motionEasingExit }
+                                        NumberAnimation { property: "scale"; from: 1; to: 0.97; duration: ScreenTools.motionDurationExit; easing.type: ScreenTools.motionEasingExit }
+                                    }
+                                }
 
                                 background: Rectangle {
-                                    radius: 10
-                                    color: "#101724"
-                                    border.color: "#2D415E"
+                                    radius: ScreenTools.cardBorderRadius
+                                    color: uiPal.windowCard
+                                    border.color: uiPal.borderSubtle
                                     border.width: 1
                                 }
 
@@ -1446,11 +1504,13 @@ Rectangle {
                                             radius: 7
                                             color: isCurrent
                                                    ? Qt.rgba(itemCol.r, itemCol.g, itemCol.b, 0.16)
-                                                   : (optMouse.containsMouse ? "#1A263B" : "transparent")
+                                                   : (optMouse.containsMouse ? uiPal.accentSubtle : "transparent")
                                             border.color: isCurrent
                                                           ? Qt.rgba(itemCol.r, itemCol.g, itemCol.b, 0.65)
                                                           : "transparent"
                                             border.width: 1
+                                            Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
+                                            Behavior on border.color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
 
                                             RowLayout {
                                                 id: optRow
@@ -1497,8 +1557,11 @@ Rectangle {
                                                     Text {
                                                         Layout.fillWidth: true
                                                         wrapMode: Text.WordWrap
-                                                        text: modelData.desc
-                                                        color: "#8EA1B8"
+                                                        text: (modelData.key === "unrestricted" && optMouse.confirmUnrestricted)
+                                                              ? qsTr("⚠ 高风险：再次点击确认开启完全免确认模式")
+                                                              : modelData.desc
+                                                        color: (modelData.key === "unrestricted" && optMouse.confirmUnrestricted)
+                                                               ? "#FCA5A5" : "#8EA1B8"
                                                         font.pixelSize: 10
                                                     }
                                                 }
@@ -1514,10 +1577,23 @@ Rectangle {
 
                                             MouseArea {
                                                 id: optMouse
+                                                property bool confirmUnrestricted: false
+                                                Timer {
+                                                    id: unresTimer
+                                                    interval: 3500
+                                                    onTriggered: optMouse.confirmUnrestricted = false
+                                                }
                                                 anchors.fill: parent
                                                 hoverEnabled: true
                                                 cursorShape: Qt.PointingHandCursor
                                                 onClicked: {
+                                                    if (modelData.key === "unrestricted" && root._safetyMode !== "unrestricted" && !confirmUnrestricted) {
+                                                        confirmUnrestricted = true
+                                                        unresTimer.restart()
+                                                        return
+                                                    }
+                                                    confirmUnrestricted = false
+                                                    unresTimer.stop()
                                                     root._setSafetyMode(modelData.key)
                                                     safetyPopup.close()
                                                 }
@@ -1529,8 +1605,11 @@ Rectangle {
                         }
 
                         Text {
-                            text: qsTr("16 工具")
-                            color: "#556277"
+                            readonly property int _toolCount: (_ai && _ai.toolCatalog) ? _ai.toolCatalog.length : 16
+                            text: root._safetyMode === "readonly"
+                                  ? qsTr("%1 工具 · 只读").arg(_toolCount)
+                                  : qsTr("%1 工具").arg(_toolCount)
+                            color: root._safetyMode === "readonly" ? "#10B981" : "#556277"
                             font.pixelSize: 10
                         }
 
@@ -1539,9 +1618,12 @@ Rectangle {
                         // Voice input (STT) button with live recording state
                         Rectangle {
                             visible: root._voice !== null
-                            Layout.preferredWidth: root._voiceRec ? (micRow.implicitWidth + 14) : 28
+                            Layout.preferredWidth: root._voiceRec ? (micRow.implicitWidth + 16) : 28
                             Layout.preferredHeight: 28
-                            radius: 7
+                            radius: 14
+                            Behavior on Layout.preferredWidth { NumberAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
+                            Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
+                            Behavior on border.color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
                             color: root._voiceRec
                                    ? (micMouse.containsMouse ? "#DC2626" : "#EF4444")
                                    : (root._voiceTrans
@@ -1635,21 +1717,21 @@ Rectangle {
                                     font.pixelSize: 11
                                 }
                                 background: Rectangle {
-                                    color: "#141D2E"
-                                    border.color: "#2D415E"
+                                    color: uiPal.windowCard
+                                    border.color: uiPal.borderSubtle
                                     border.width: 1
-                                    radius: 6
+                                    radius: ScreenTools.defaultBorderRadius
                                 }
                             }
                         }
 
-                        // Crisp circular/rounded Send or Stop button
+                        // Crisp circular Send or Stop button
                         Rectangle {
                             Layout.preferredWidth: 28
                             Layout.preferredHeight: 28
-                            radius: 7
+                            radius: 14
                             color: _busy ? _red : (promptInput.text.trim().length > 0 ? (sendMouse.containsMouse ? "#0891B2" : _accent) : _bgElevated)
-                            border.color: _busy ? "#F87171" : (promptInput.text.trim().length > 0 ? "#67E8F9" : _border)
+                            border.color: _busy ? "#F87171" : (promptInput.text.trim().length > 0 ? "#67E8F9" : uiPal.borderSubtle)
 
                             Text {
                                 anchors.centerIn: parent

@@ -1,6 +1,7 @@
 #include "PX4SerialPortsComponent.h"
 
 #include "Fact.h"
+#include "PX4DisplayTr.h"
 #include "PX4SerialPortConfig.h"
 #include "ParameterManager.h"
 #include "Vehicle.h"
@@ -64,11 +65,11 @@ QList<VehicleSummaryItem> PX4SerialPortsComponent::summaryItems() const
         QStringList labels;
         for (const PX4SerialPortConfig::Function& function : functions) {
             if (function.currentPortId == port.id) {
-                labels.append(function.label);
+                labels.append(PX4DisplayTr::text(function.label));
             }
         }
         if (!labels.isEmpty()) {
-            items.append({port.label, labels.join(QStringLiteral(", "))});
+            items.append({PX4DisplayTr::text(port.label), labels.join(QStringLiteral(", "))});
         }
     }
 

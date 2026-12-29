@@ -128,11 +128,9 @@ public:
         TypeUdp,        ///< UDP Link
         TypeTcp,        ///< TCP Link
         TypeBluetooth,  ///< Bluetooth Link
-#ifdef QT_DEBUG
-        TypeMock,       ///< Mock Link for Unitesting
-#endif
         TypeLogReplay,
-        TypeLast  // Last type value (type >= TypeLast == invalid)
+        TypeLast,       // Last user-selectable persisted link type (type >= TypeLast == not persisted)
+        TypeMock        ///< Internal Mock Link for Simulation Mode and unit tests
     };
     Q_ENUM(LinkType)
 

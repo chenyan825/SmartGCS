@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Layouts
 
 import QGroundControl
 import QGroundControl.Controls
@@ -10,7 +11,10 @@ Rectangle {
     property var planMasterController
     property string statusHint: ""
     property bool floatingChrome: false
-    readonly property real preferredWidth: qgcButton.width + toolIndicators.implicitWidth + ScreenTools.defaultFontPixelWidth * 2
+    property var simSpawnCenter: null
+    readonly property var _sim: typeof simulationManager !== "undefined" ? simulationManager : null
+    readonly property bool _simActive: _sim !== null && _sim.active
+    readonly property real preferredWidth: qgcButton.width + toolIndicators.implicitWidth + (planSimToggle.visible ? planSimToggle.width + ScreenTools.defaultFontPixelWidth * 1.5 : 0) + ScreenTools.defaultFontPixelWidth * 2
 
     function savePlan() {
         toolbarButtonClicked()
@@ -63,11 +67,11 @@ Rectangle {
     QGCFlickable {
         id: toolsFlickable
         anchors.bottomMargin: 1
-        anchors.rightMargin: _root.floatingChrome ? ScreenTools.defaultFontPixelWidth : 0
+        anchors.rightMargin: _root.floatingChrome ? ScreenTools.defaultFontPixelWidth * 0.6 : 0
         anchors.left: qgcButton.right
         anchors.top: parent.top
         anchors.bottom: parent.bottom
-        anchors.right: parent.right
+        anchors.right: planSimToggle.visible ? planSimToggle.left : parent.right
         contentWidth: toolIndicators.width
         flickableDirection: Flickable.HorizontalFlick
 
@@ -79,6 +83,61 @@ Rectangle {
             statusHint: _root.statusHint
             compactPlanning: _root.floatingChrome
             onToolbarButtonClicked: _root.toolbarButtonClicked()
+        }
+    }
+
+    Rectangle {
+        id: planSimToggle
+        objectName: "planToolbar_simToggle"
+        visible: _root._sim !== null && (_root._simActive || !_root._activeVehicle || !_root._activeVehicle.armed)
+        anchors.right: parent.right
+        anchors.rightMargin: ScreenTools.defaultFontPixelWidth * 0.75
+        anchors.verticalCenter: parent.verticalCenter
+        implicitWidth: planSimRow.implicitWidth + 16
+        implicitHeight: Math.max(24, Math.round(ScreenTools.defaultFontPixelHeight * 1.6))
+        radius: height / 2
+        color: _root._simActive
+               ? Qt.rgba(qgcPal.warningText.r, qgcPal.warningText.g, qgcPal.warningText.b, 0.22)
+               : (planSimMouse.containsMouse ? qgcPal.accentSubtle : Qt.rgba(qgcPal.windowCard.r, qgcPal.windowCard.g, qgcPal.windowCard.b, 0.72))
+        border.width: 1
+        border.color: _root._simActive
+                      ? qgcPal.warningText
+                      : (planSimMouse.containsMouse ? qgcPal.brandAccent : qgcPal.borderSubtle)
+        scale: planSimMouse.pressed ? 0.95 : 1.0
+        Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
+        Behavior on border.color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
+        Behavior on scale { NumberAnimation { duration: ScreenTools.motionDurationMicro; easing.type: ScreenTools.motionEasing } }
+
+        RowLayout {
+            id: planSimRow
+            anchors.centerIn: parent
+            spacing: 5
+            Rectangle {
+                Layout.preferredWidth: 6
+                Layout.preferredHeight: 6
+                radius: 3
+                color: _root._simActive ? qgcPal.warningText : qgcPal.brandAccent
+            }
+            QGCLabel {
+                text: _root._simActive ? qsTr("仿真中") : qsTr("仿真")
+                font.pointSize: ScreenTools.smallFontPointSize
+                font.bold: _root._simActive
+                color: _root._simActive ? qgcPal.warningText : qgcPal.textPrimary
+            }
+        }
+
+        MouseArea {
+            id: planSimMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: {
+                if (!_root._sim) return
+                const c = _root.simSpawnCenter ? _root.simSpawnCenter() : null
+                const lat = (c && c.isValid) ? c.latitude : 0
+                const lon = (c && c.isValid) ? c.longitude : 0
+                _root._sim.toggleSimulation(lat, lon, 20)
+            }
         }
     }
 

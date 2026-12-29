@@ -24,7 +24,7 @@ Button {
         anchors.fill:   parent
         color:          button.checked ? qgcPal.accent : Qt.rgba(0,0,0,0)
         radius:         ScreenTools.defaultBorderRadius
-        Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast } }
+        Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
         border.color:   "red"
         border.width:   QGroundControl.corePlugin.showTouchAreas ? 3 : 0
     }
@@ -54,7 +54,11 @@ Button {
                 height:             width
                 radius:             width / 2
                 color:              Qt.rgba(1, 1, 1, 0.75)
-                visible:            QGroundControl.newStableVersion !== ""
+                opacity:            QGroundControl.newStableVersion !== "" ? 1 : 0
+                scale:              QGroundControl.newStableVersion !== "" ? 1 : 0.7
+                visible:            opacity > 0
+                Behavior on opacity { NumberAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
+                Behavior on scale { NumberAnimation { duration: ScreenTools.motionDuration; easing.type: ScreenTools.motionEasingEnter } }
 
                 QGCColoredImage {
                     anchors.fill:   parent
@@ -70,6 +74,7 @@ Button {
             sourceSize.height:      parent.height
             fillMode:               Image.PreserveAspectFit
             color:                  button.checked ? qgcPal.accentText : qgcPal.textPrimary
+            Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
             source:                 visible ? button.icon.source : ""
             anchors.verticalCenter: parent.verticalCenter
         }
@@ -78,6 +83,7 @@ Button {
             visible:                text !== ""
             text:                   button.text
             color:                  button.checked ? qgcPal.accentText : qgcPal.textPrimary
+            Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
             anchors.verticalCenter: parent.verticalCenter
         }
     }

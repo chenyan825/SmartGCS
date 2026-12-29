@@ -36,9 +36,9 @@ Button {
     focusPolicy: Qt.ClickFocus
     font.family: ScreenTools.normalFontFamily
     text: ""
-    scale: down ? 0.98 : 1
+    scale: down ? 0.975 : 1
 
-    Behavior on scale { NumberAnimation { duration: ScreenTools.motionDurationFast; easing.type: Easing.OutCubic } }
+    Behavior on scale { NumberAnimation { duration: ScreenTools.motionDurationMicro; easing.type: ScreenTools.motionEasing } }
 
     property bool _showHighlight: enabled && (pressed || checked)
     property int _horizontalPadding: ScreenTools.defaultFontPixelWidth * (small ? 1 : 2)
@@ -60,8 +60,8 @@ Button {
         border.color: primary || _showHighlight || (control.enabled && control.hovered) ? qgcPal.accent : qgcPal.borderSubtle
         color: !control._solidFill && control._showHighlight ? qgcPal.accentSubtle : control.backgroundColor
 
-        Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast } }
-        Behavior on border.color { ColorAnimation { duration: ScreenTools.motionDurationFast } }
+        Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
+        Behavior on border.color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
 
         Rectangle {
             anchors.fill: parent
@@ -69,7 +69,7 @@ Button {
             color: qgcPal.accentText
             visible: control._solidFill
             opacity: control._showHighlight ? 0.25 : (control.enabled && control.hovered ? 0.12 : 0)
-            Behavior on opacity { NumberAnimation { duration: ScreenTools.motionDurationFast } }
+            Behavior on opacity { NumberAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
         }
     }
 

@@ -31,10 +31,24 @@ Rectangle {
             _currentItem = mainWindow.createAnalyzePage(source)
             if (_currentItem) {
                 _currentItem.parent = panelContainer
+                if (!ScreenTools.reducedMotion) {
+                    _currentItem.opacity = 0
+                    analyzePageFade.target = _currentItem
+                    analyzePageFade.restart()
+                }
             }
         } else {
             mainWindow.destroyInPanelAnalyzePage()
         }
+    }
+
+    NumberAnimation {
+        id:          analyzePageFade
+        property:    "opacity"
+        from:        0
+        to:          1
+        duration:    ScreenTools.motionDurationFast
+        easing.type: ScreenTools.motionEasingEnter
     }
 
     function _updatePanelSource() {
@@ -165,9 +179,48 @@ Rectangle {
         }
     }
 
-    QGCLabel {
+    Rectangle {
         anchors.centerIn:   panelContainer
-        text:               qsTr("Requires a connected vehicle")
         visible:            _currentPage && _currentPage.requiresVehicle && !_activeVehicle
+        width:              Math.min(panelContainer.width - _defaultTextWidth * 4, _defaultTextWidth * 42)
+        implicitHeight:     emptyVehicleCol.implicitHeight + _defaultTextHeight * 2.5
+        radius:             ScreenTools.cardBorderRadius
+        color:              qgcPal.windowCard
+        border.width:       1
+        border.color:       qgcPal.borderSubtle
+
+        ColumnLayout {
+            id: emptyVehicleCol
+            anchors.centerIn: parent
+            width: parent.width - _defaultTextWidth * 4
+            spacing: _defaultTextHeight * 0.8
+
+            QGCLabel {
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
+                font.pointSize: ScreenTools.mediumFontPointSize
+                font.bold: true
+                text: qsTr("Requires a connected vehicle")
+            }
+
+            QGCLabel {
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
+                color: qgcPal.textSecondary
+                text: qsTr("连接飞行器后即可查看实时分析数据，或先前往通信链路设置检查连接。")
+            }
+
+            QGCButton {
+                Layout.alignment: Qt.AlignHCenter
+                primary: true
+                text: qsTr("打开通信链路设置")
+                onClicked: {
+                    if (mainWindow.allowViewSwitch()) {
+                        mainWindow.showSettingsTool("Comm Links")
+                    }
+                }
+            }
+        }
     }
 }

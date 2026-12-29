@@ -20,9 +20,35 @@ Rectangle {
 
     readonly property real      _defaultTextHeight: ScreenTools.defaultFontPixelHeight
     readonly property real      _defaultTextWidth:  ScreenTools.defaultFontPixelWidth
-    readonly property real      _horizontalMargin:  _defaultTextWidth / 2
     readonly property real      _verticalMargin:    _defaultTextHeight / 2
-    readonly property real      _buttonWidth:       _defaultTextWidth * 18
+    readonly property real      _gap:               _defaultTextHeight * 0.65
+    readonly property var       _parameterManager:  _activeVehicle ? _activeVehicle.parameterManager : null
+    readonly property var       _components:        _fullParameterVehicleAvailable ? _activeVehicle.autopilotPlugin.vehicleComponents : []
+    readonly property var       _requiredSetup:     _components.filter(component => component.requiresSetup)
+    readonly property int       _completeCount:     _requiredSetup.filter(component => component.setupComplete).length
+    readonly property bool      _linkLost:          _activeVehicle ? _activeVehicle.vehicleLinkManager.communicationLost : false
+    readonly property string    _parameterStatus: {
+        if (!_parameterManager) return "—"
+        if (_linkLost) return qsTr("Link lost")
+        if (_parameterManager.pendingWrites) return qsTr("Writing…")
+        if (_fullParameterVehicleAvailable) return qsTr("Ready")
+        if (_parameterManager.missingParameters) return qsTr("Incomplete")
+        if (_parameterManager.parameterDownloadSkipped) return qsTr("Download skipped")
+        return qsTr("Downloading %1%").arg(Math.round(_parameterManager.loadProgress * 100))
+    }
+    readonly property string    _pageTitle: {
+        const component = _components[_selectedComponentIndex]
+        if (component) {
+            const section = _sectionId(_selectedComponentIndex, _selectedSectionIndex)
+            return section ? qsTr("%1 · %2").arg(component.name).arg(_sectionDisplayName(component, section)) : component.name
+        }
+        switch (_selectedSpecial) {
+        case "parameters": return qsTr("Parameters")
+        case "firmware": return qsTr("Firmware")
+        case "opticalflow": return qsTr("Optical Flow")
+        default: return qsTr("Overview")
+        }
+    }
     readonly property string    _armedVehicleText:  qsTr("This operation cannot be performed while the vehicle is armed.")
 
     property var    _activeVehicle:                 QGroundControl.multiVehicleManager.activeVehicle
@@ -38,15 +64,38 @@ Rectangle {
     property bool   _showingPrereqMessage:   false  // Panel area shows prerequisite message instead of selected component
     property var    _expandedComponents:     ({})
     property int    _expandedRevision:       0
+    property bool   _advancedExpanded:       false
     property string _searchQuery:            ""
-    property real   _fullListWidth:          0      // Button column width with no search active
 
-    Binding on _fullListWidth {
-        when: vehicleConfigView._searchQuery.trim() === ""
-        value: buttonColumn.implicitWidth
-        restoreMode: Binding.RestoreNone
+    // Guided new-drone grouping & smart auto-promotion ("complex stays in the system"):
+    // - core/safety items always visible in top-to-bottom commissioning order
+    // - collision auto-promotes when CP_DIST > 0; joystick auto-promotes when a joystick is active
+    // - ports/flightBehavior/pidTuning/failureInjection stay tucked under "进阶与测试" unless expanded or searched
+    function _componentBucket(comp) {
+        if (!comp) return "core"
+        const key = comp.objectName || ""
+        if (key === "airframe" || key === "sensors" || key === "radio" || key === "flightModes" ||
+            key === "battery" || key === "actuators" || key === "motors" || key === "esc") {
+            return "core"
+        }
+        if (key === "failsafes" || key === "returnLand" || key === "collision") {
+            return "safety"
+        }
+        if (key === "joystick") {
+            const jm = QGroundControl.joystickManager
+            if (jm && jm.activeJoystick) return "core"
+            return "advanced"
+        }
+        if (key === "ports" || key === "flightBehavior" || key === "pidTuning" ||
+            key === "esp8266" || key === "syslink" || key === "failureInjection") {
+            return "advanced"
+        }
+        return "core"
     }
 
+    function _hasAdvancedComponents() {
+        return _components.some(c => _componentVisible(c) && _componentBucket(c) === "advanced")
+    }
     function _setExpanded(compIndex, value) {
         _expandedComponents[compIndex] = value
         _expandedRevision++
@@ -288,7 +337,7 @@ Rectangle {
     Component {
         id: noComponentsVehicleSummaryComponent
         Rectangle {
-            color: qgcPal.windowCard
+            color: "transparent"
             QGCLabel {
                 anchors.margins:        _defaultTextWidth * 2
                 anchors.fill:           parent
@@ -303,30 +352,59 @@ Rectangle {
 
     Component {
         id: disconnectedVehicleAndParamsSummaryComponent
-        Rectangle {
-            id: disconnectedRect
-            color: qgcPal.windowCard
-            Column {
-                anchors.centerIn:   parent
-                spacing:            ScreenTools.defaultFontPixelHeight
-                QGCLabel {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    width:              disconnectedRect.width - _defaultTextWidth * 4
-                    horizontalAlignment: Text.AlignHCenter
-                    wrapMode:           Text.WordWrap
-                    font.pointSize:     ScreenTools.largeFontPointSize
-                    text:               !_activeVehicle
-                                            ? qsTr("Vehicle configuration pages will display after you connect your vehicle and parameters have been downloaded.")
-                                            : (_activeVehicle.parameterManager.parameterDownloadSkipped
-                                                ? qsTr("Parameter download was skipped because the vehicle is armed. Configuration pages will be available after parameters are downloaded.")
-                                                : qsTr("Waiting for vehicle parameters to download…"))
-                }
-                QGCButton {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text:       qsTr("Download Parameters")
-                    visible:    _activeVehicle && _activeVehicle.parameterManager.parameterDownloadSkipped
-                    enabled:    _activeVehicle && _activeVehicle.parameterManager.parameterDownloadSkipped && _activeVehicle.parameterManager.loadProgress === 0
-                    onClicked:  _activeVehicle.parameterManager.refreshAllParameters()
+        Item {
+            Rectangle {
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.topMargin: _gap
+                width: Math.min(parent.width, _defaultTextWidth * 68)
+                implicitHeight: connectionLayout.implicitHeight + _gap * 4
+                color: qgcPal.windowPanel
+                border.color: qgcPal.borderSubtle
+                radius: ScreenTools.panelBorderRadius
+
+                ColumnLayout {
+                    id: connectionLayout
+                    anchors.fill: parent
+                    anchors.margins: _gap * 2
+                    spacing: _gap
+
+                    QGCLabel {
+                        Layout.fillWidth:    true
+                        wrapMode:            Text.WordWrap
+                        font.pointSize:      ScreenTools.largeFontPointSize
+                        font.bold:           true
+                        text:                !_activeVehicle ? qsTr("No vehicle connected") : qsTr("Vehicle parameters")
+                    }
+                    QGCLabel {
+                        Layout.fillWidth:   true
+                        wrapMode:           Text.WordWrap
+                        color:              qgcPal.textSecondary
+                        text:               !_activeVehicle
+                                                ? qsTr("Vehicle configuration pages will display after you connect your vehicle and parameters have been downloaded.")
+                                                : (_activeVehicle.parameterManager.parameterDownloadSkipped
+                                                    ? qsTr("Parameter download was skipped because the vehicle is armed. Disarm the vehicle, then download parameters.")
+                                                    : (_activeVehicle.parameterManager.loadProgress > 0
+                                                        ? qsTr("Downloading vehicle parameters (%1%)…").arg(Math.round(_activeVehicle.parameterManager.loadProgress * 100))
+                                                        : qsTr("Waiting for vehicle parameters to download…")))
+                    }
+                    QGCButton {
+                        objectName: "vehicleConfig_openLinks"
+                        text:       qsTr("Communication links")
+                        primary:    true
+                        visible:    !_activeVehicle
+                        onClicked: {
+                            if (mainWindow.allowViewSwitch()) {
+                                mainWindow.showSettingsTool("Comm Links")
+                            }
+                        }
+                    }
+                    QGCButton {
+                        text:       qsTr("Download Parameters")
+                        visible:    _activeVehicle && _activeVehicle.parameterManager.parameterDownloadSkipped
+                        enabled:    _activeVehicle && _activeVehicle.parameterManager.parameterDownloadSkipped && !_activeVehicle.armed && _activeVehicle.parameterManager.loadProgress === 0
+                        onClicked:  _activeVehicle.parameterManager.refreshAllParameters()
+                    }
                 }
             }
         }
@@ -336,7 +414,7 @@ Rectangle {
         id: missingParametersVehicleSummaryComponent
 
         Rectangle {
-            color: qgcPal.windowCard
+            color: "transparent"
 
             QGCLabel {
                 anchors.margins:        _defaultTextWidth * 2
@@ -370,23 +448,32 @@ Rectangle {
     }
 
     Rectangle {
-        anchors.fill:       leftPanel
-        anchors.margins:    -_horizontalMargin * 2
-        color:              qgcPal.windowPanel
+        id:                 sidebarCard
+        anchors.left:       parent.left
+        anchors.top:        parent.top
+        anchors.bottom:     statusStrip.visible ? statusStrip.top : parent.bottom
+        anchors.margins:    _gap
+        width:              Math.min(parent.width * 0.32, _defaultTextWidth * 29)
+        color:              qgcPal.windowCard
         border.color:       qgcPal.borderSubtle
-        radius:             ScreenTools.defaultBorderRadius
+        radius:             ScreenTools.panelBorderRadius
     }
 
     ColumnLayout {
         id:                 leftPanel
-        width:              Math.max(buttonColumn.implicitWidth, _fullListWidth, ScreenTools.isMobile ? 0 : ScreenTools.defaultFontPixelWidth * 22)
-        anchors.topMargin:  _verticalMargin * 1.5
-        anchors.bottomMargin: _verticalMargin * 1.5
-        anchors.top:        parent.top
-        anchors.bottom:     parent.bottom
-        anchors.leftMargin: _horizontalMargin * 3
-        anchors.left:       parent.left
-        spacing:            _verticalMargin / 2
+        anchors.fill:       sidebarCard
+        anchors.margins:    _gap
+        spacing:            _gap * 0.65
+
+        QGCLabel {
+            Layout.fillWidth: true
+            text:             qsTranslate("MainWindow", "Vehicle Configuration")
+            font.pointSize:   ScreenTools.mediumFontPointSize
+            font.bold:        true
+            elide:            Text.ElideRight
+        }
+
+        SidebarDivider { }
 
         QGCTextField {
             id:                 searchField
@@ -394,9 +481,40 @@ Rectangle {
             Layout.fillWidth:   true
             placeholderText:    qsTr("Search configuration...")
             visible:            _fullParameterVehicleAvailable
+            rightPadding:       _marginPadding + _helpLayoutWidth + (cfgClearBtn.visible ? cfgClearBtn.width + 6 : 0)
 
             onTextChanged: {
                 vehicleConfigView._searchQuery = text
+            }
+
+            Rectangle {
+                id:                     cfgClearBtn
+                anchors.right:          parent.right
+                anchors.rightMargin:    ScreenTools.defaultFontPixelWidth * 0.45
+                anchors.verticalCenter: parent.verticalCenter
+                width:                  ScreenTools.defaultFontPixelHeight * 1.15
+                height:                 width
+                radius:                 width / 2
+                visible:                searchField.text.length > 0
+                color:                  cfgClearMouse.containsMouse ? qgcPal.windowCard : "transparent"
+                Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
+
+                QGCLabel {
+                    anchors.centerIn: parent
+                    text: "×"
+                    color: qgcPal.textSecondary
+                    font.bold: true
+                }
+                MouseArea {
+                    id: cfgClearMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        searchField.text = ""
+                        searchField.forceActiveFocus()
+                    }
+                }
             }
         }
 
@@ -455,15 +573,57 @@ Rectangle {
                         property bool   isSearching:    vehicleConfigView._searchQuery.trim() !== ""
                         property bool   matchesSearch:  comp ? vehicleConfigView._componentMatchesSearch(comp) : false
                         property bool   isExpanded:     hasSections && (isSearching ? matchesSearch : vehicleConfigView._isExpanded(index))
+                        property string bucket:         vehicleConfigView._componentBucket(comp)
+                        property bool   isFirstSafety:  bucket === "safety" && !isSearching && _isFirstOfBucket(index, "safety")
+                        property bool   isFirstCore:    bucket === "core" && !isSearching && _isFirstOfBucket(index, "core")
+                        property bool   isFirstAdv:     bucket === "advanced" && !isSearching && _isFirstOfBucket(index, "advanced")
+                        property bool   isDangerous:    comp && comp.objectName === "failureInjection"
 
-                        visible: vehicleConfigView._componentVisible(comp)
+                        function _isFirstOfBucket(idx, target) {
+                            const comps = vehicleConfigView._components
+                            for (let i = 0; i < idx; ++i) {
+                                const c = comps[i]
+                                if (vehicleConfigView._componentVisible(c) && vehicleConfigView._componentBucket(c) === target) {
+                                    return false
+                                }
+                            }
+                            return true
+                        }
+
+                        visible: vehicleConfigView._componentVisible(comp) && (isSearching || bucket !== "advanced")
+
+                        // Quiet workflow section headers
+                        QGCLabel {
+                            Layout.fillWidth: true
+                            Layout.topMargin: ScreenTools.defaultFontPixelHeight * 0.45
+                            Layout.bottomMargin: ScreenTools.defaultFontPixelHeight * 0.15
+                            Layout.leftMargin: ScreenTools.defaultFontPixelWidth * 0.6
+                            visible: compColumn.isFirstCore
+                            text: qsTr("装机与校准")
+                            font.pointSize: ScreenTools.smallFontPointSize
+                            font.bold: true
+                            color: qgcPal.textSecondary
+                        }
+
+                        QGCLabel {
+                            Layout.fillWidth: true
+                            Layout.topMargin: ScreenTools.defaultFontPixelHeight * 0.55
+                            Layout.bottomMargin: ScreenTools.defaultFontPixelHeight * 0.15
+                            Layout.leftMargin: ScreenTools.defaultFontPixelWidth * 0.6
+                            visible: compColumn.isFirstSafety
+                            text: qsTr("安全保护")
+                            font.pointSize: ScreenTools.smallFontPointSize
+                            font.bold: true
+                            color: qgcPal.textSecondary
+                        }
 
                         ConfigButton {
                             Layout.fillWidth:   true
                             objectName:         "vehicleConfig_comp_" + compColumn.compName.replace(/ /g, "")
                             icon.source:        compColumn.comp ? compColumn.comp.iconResource : ""
                             setupComplete:      compColumn.comp ? compColumn.comp.setupComplete : true
-                            text:               compColumn.compName
+                            showSetupStatus:    compColumn.comp ? compColumn.comp.requiresSetup : false
+                            text:               compColumn.isDangerous ? (compColumn.compName + " · 测试") : compColumn.compName
                             expandable:         compColumn.hasSections
                             expanded:           compColumn.isExpanded
                             checked:            compColumn.isSelected && vehicleConfigView._selectedSectionIndex === -1
@@ -532,17 +692,19 @@ Rectangle {
 
                                 background: Rectangle {
                                     color:          sectionBtn.sectionChecked || sectionBtn.pressed ? qgcPal.accentSubtle : (sectionBtn.enabled && sectionBtn.hovered ? qgcPal.windowCard : "transparent")
-                                    border.width:   sectionBtn.sectionChecked || sectionBtn.pressed ? 1 : 0
-                                    border.color:   qgcPal.accent
+                                    border.width:   1
+                                    border.color:   sectionBtn.sectionChecked || sectionBtn.pressed ? qgcPal.accent : "transparent"
                                     radius:         ScreenTools.defaultFontPixelWidth / 2
+                                    Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
+                                    Behavior on border.color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
                                 }
 
                                 contentItem: RowLayout {
                                     spacing: ScreenTools.defaultFontPixelWidth * 0.5
 
                                     Rectangle {
-                                        width:   ScreenTools.defaultFontPixelWidth
-                                        height:  width
+                                        implicitWidth:  ScreenTools.defaultFontPixelWidth
+                                        implicitHeight: implicitWidth
                                         radius:  width / 2
                                         color:   sectionBtn.sectionSetupComplete ? qgcPal.colorGreen : qgcPal.colorOrange
                                         visible: !sectionBtn.sectionSetupComplete
@@ -554,6 +716,7 @@ Rectangle {
                                         font.pointSize: ScreenTools.defaultFontPointSize * 0.9
                                         horizontalAlignment: Text.AlignLeft
                                         Layout.fillWidth: true
+                                        elide: Text.ElideRight
                                     }
                                 }
 
@@ -566,6 +729,82 @@ Rectangle {
                 }
 
                 // Optical Flow (special)
+                // Collapsible toggle for advanced / test pages (keeps新手配置视图清爽不杂乱)
+                Rectangle {
+                    id: advancedGroupToggle
+                    objectName: "vehicleConfig_advancedToggle"
+                    Layout.fillWidth: true
+                    Layout.topMargin: ScreenTools.defaultFontPixelHeight * 0.55
+                    implicitHeight: ScreenTools.defaultFontPixelHeight * 1.95
+                    radius: ScreenTools.defaultBorderRadius
+                    color: advHover.containsMouse ? qgcPal.windowCard : "transparent"
+                    visible: vehicleConfigView._searchQuery.trim() === "" && vehicleConfigView._hasAdvancedComponents()
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: ScreenTools.defaultFontPixelWidth * 0.6
+                        anchors.rightMargin: ScreenTools.defaultFontPixelWidth * 0.6
+                        spacing: 6
+
+                        QGCLabel {
+                            text: qsTr("进阶与测试")
+                            font.pointSize: ScreenTools.smallFontPointSize
+                            font.bold: true
+                            color: qgcPal.textSecondary
+                        }
+
+                        Item { Layout.fillWidth: true }
+
+                        QGCLabel {
+                            text: vehicleConfigView._advancedExpanded ? "收起 ▾" : "展开 ▸"
+                            font.pointSize: ScreenTools.smallFontPointSize
+                            color: qgcPal.textSecondary
+                        }
+                    }
+
+                    MouseArea {
+                        id: advHover
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: vehicleConfigView._advancedExpanded = !vehicleConfigView._advancedExpanded
+                    }
+                }
+
+                // Advanced & test components rendered strictly underneath the toggle
+                Repeater {
+                    id: advancedComponentRepeater
+                    model: _fullParameterVehicleAvailable ? _activeVehicle.autopilotPlugin.vehicleComponents : 0
+
+                    ColumnLayout {
+                        id: advCompColumn
+                        spacing: 0
+                        Layout.fillWidth: true
+
+                        required property int index
+                        required property var modelData
+
+                        property var comp: modelData
+                        property string compName: comp ? comp.name : ""
+                        property bool isSelected: vehicleConfigView._selectedComponentIndex === index && vehicleConfigView._selectedSpecial === ""
+                        property bool isSearching: vehicleConfigView._searchQuery.trim() !== ""
+                        property bool isDangerous: comp && comp.objectName === "failureInjection"
+
+                        visible: !isSearching && vehicleConfigView._componentVisible(comp) &&
+                                 vehicleConfigView._componentBucket(comp) === "advanced" &&
+                                 (vehicleConfigView._advancedExpanded || isSelected)
+
+                        ConfigButton {
+                            Layout.fillWidth: true
+                            objectName: "vehicleConfig_advComp_" + advCompColumn.compName.replace(/ /g, "")
+                            icon.source: advCompColumn.comp ? advCompColumn.comp.iconResource : ""
+                            text: advCompColumn.isDangerous ? (advCompColumn.compName + " · 测试") : advCompColumn.compName
+                            checked: advCompColumn.isSelected && vehicleConfigView._selectedSectionIndex === -1
+                            onClicked: vehicleConfigView._navigateToComponent(advCompColumn.index, -1)
+                        }
+                    }
+                }
+
                 ConfigButton {
                     id:                 opticalFlowButton
                     visible:            _activeVehicle ? _activeVehicle.flowImageIndex > 0 : false
@@ -609,32 +848,194 @@ Rectangle {
                 }
             }
         }
+
+        Rectangle {
+            Layout.fillWidth:  true
+            implicitHeight:    readinessLayout.implicitHeight + _gap * 2
+            visible:           _requiredSetup.length > 0 && sidebarCard.height > _defaultTextHeight * 16
+            color:             qgcPal.windowCard
+            border.color:      qgcPal.borderSubtle
+            radius:            ScreenTools.defaultBorderRadius
+
+            ColumnLayout {
+                id: readinessLayout
+                anchors.fill: parent
+                anchors.margins: _gap
+                QGCLabel {
+                    Layout.fillWidth: true
+                    text: qsTr("Required setup")
+                    elide: Text.ElideRight
+                    font.bold: true
+                }
+                QGCLabel {
+                    Layout.fillWidth: true
+                    text: qsTr("%1 of %2 complete").arg(_completeCount).arg(_requiredSetup.length)
+                    color: qgcPal.textSecondary
+                    elide: Text.ElideRight
+                    font.pointSize: ScreenTools.smallFontPointSize
+                }
+                Rectangle {
+                    Layout.fillWidth: true
+                    implicitHeight: _defaultTextHeight * 0.28
+                    radius: height / 2
+                    color: qgcPal.windowInset
+                    Rectangle {
+                        width: parent.width * _completeCount / Math.max(1, _requiredSetup.length)
+                        height: parent.height
+                        radius: parent.radius
+                        color: qgcPal.accent
+                        Behavior on width { NumberAnimation { duration: ScreenTools.motionDuration; easing.type: ScreenTools.motionEasingEnter } }
+                    }
+                }
+            }
+        }
+
+        QGCButton {
+            objectName: "vehicleConfig_mapSettings"
+            Layout.fillWidth: true
+            text: qsTr("Map settings")
+            onClicked: {
+                if (mainWindow.allowViewSwitch()) {
+                    mainWindow.showSettingsTool("Maps")
+                }
+            }
+        }
+
+        QGCButton {
+            objectName: "vehicleConfig_fullScreen"
+            Layout.fillWidth: true
+            visible: !ScreenTools.isMobile
+            text: mainWindow.configurationFullScreen ? qsTr("Exit full screen (F11)") : qsTr("Full screen (F11)")
+            onClicked: mainWindow.toggleConfigurationFullScreen()
+        }
+    }
+
+    Item {
+        id: workspaceCard
+        anchors.left: sidebarCard.right
+        anchors.right: parent.right
+        anchors.top: sidebarCard.top
+        anchors.bottom: sidebarCard.bottom
+        anchors.leftMargin: _gap * 1.5
+        anchors.rightMargin: _gap
+
+        QGCLabel {
+            id: workspaceTitle
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.margins: _gap
+            text: _pageTitle
+            visible: _activeVehicle || _selectedSpecial !== "summary"
+            font.bold: true
+            font.pointSize: ScreenTools.mediumFontPointSize
+            elide: Text.ElideRight
+        }
+
+        Rectangle {
+            id: workspaceDivider
+            anchors.top: workspaceTitle.bottom
+            anchors.left: workspaceTitle.left
+            anchors.right: workspaceTitle.right
+            anchors.topMargin: _gap
+            height: 1
+            color: qgcPal.borderSubtle
+            visible: workspaceTitle.visible
+        }
     }
 
     Loader {
         id:                     panelLoader
         objectName:             "vehicleConfig_panelLoader"
-        anchors.topMargin:      _verticalMargin
-        anchors.bottomMargin:   _verticalMargin
-        anchors.leftMargin:     _horizontalMargin * 4
-        anchors.rightMargin:    _horizontalMargin
-        anchors.left:           leftPanel.right
-        anchors.right:          parent.right
-        anchors.top:            parent.top
-        anchors.bottom:         parent.bottom
+        anchors.margins:        _gap
+        anchors.left:           workspaceCard.left
+        anchors.right:          workspaceCard.right
+        anchors.top:            workspaceCard.top
+        anchors.topMargin:      workspaceTitle.visible ? workspaceTitle.height + _gap * 3 + workspaceDivider.height : 0
+        anchors.bottom:         workspaceCard.bottom
+        clip:                   true
 
         function setSource(source, vehicleComponent) {
-            panelLoader.source = ""
             panelLoader.vehicleComponent = vehicleComponent
             panelLoader.source = source
         }
 
         function setSourceComponent(sourceComponent, vehicleComponent) {
-            panelLoader.sourceComponent = undefined
             panelLoader.vehicleComponent = vehicleComponent
             panelLoader.sourceComponent = sourceComponent
         }
 
+        NumberAnimation {
+            id:          panelFadeIn
+            target:      panelLoader.item
+            property:    "opacity"
+            from:        0
+            to:          1
+            duration:    ScreenTools.motionDurationFast
+            easing.type: ScreenTools.motionEasingEnter
+        }
+
+        onLoaded: {
+            if (item && !ScreenTools.reducedMotion) {
+                item.opacity = 0
+                panelFadeIn.target = item
+                panelFadeIn.restart()
+            }
+        }
+
         property var vehicleComponent
+    }
+
+    Rectangle {
+        id: statusStrip
+        objectName: "vehicleConfig_statusStrip"
+        visible: !!_activeVehicle
+        anchors.left: sidebarCard.left
+        anchors.right: workspaceCard.right
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: _gap
+        implicitHeight: statusRow.implicitHeight + _gap * 2
+        radius: ScreenTools.panelBorderRadius
+        color: qgcPal.windowPanel
+        border.color: qgcPal.borderSubtle
+
+        RowLayout {
+            id: statusRow
+            anchors.fill: parent
+            anchors.margins: _gap
+            spacing: _gap
+
+            Repeater {
+                model: [
+                    { title: qsTr("Vehicle"), value: _activeVehicle ? qsTr("Vehicle %1").arg(_activeVehicle.id) : qsTr("Disconnected") },
+                    { title: qsTr("Firmware"), value: _activeVehicle ? _activeVehicle.firmwareTypeString : "—" },
+                    { title: qsTr("Airframe"), value: _activeVehicle ? _activeVehicle.vehicleTypeString : "—" },
+                    { title: qsTr("Flight state"), value: !_activeVehicle || _linkLost ? "—" : _vehicleArmed ? qsTr("Armed") : qsTr("Disarmed") },
+                    { title: qsTr("Parameters"), value: vehicleConfigView._parameterStatus }
+                ]
+                delegate: ColumnLayout {
+                    required property var modelData
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    spacing: 0
+                    QGCLabel {
+                        Layout.fillWidth: true
+                        text: modelData.title
+                        color: qgcPal.textSecondary
+                        elide: Text.ElideRight
+                        font.pointSize: ScreenTools.smallFontPointSize
+                    }
+                    QGCLabel {
+                        Layout.fillWidth: true
+                        text: modelData.value
+                        elide: Text.ElideRight
+                        font.bold: true
+                        ToolTip.visible: truncated && statusHover.hovered
+                        ToolTip.text: text
+                        HoverHandler { id: statusHover }
+                    }
+                }
+            }
+        }
     }
 }

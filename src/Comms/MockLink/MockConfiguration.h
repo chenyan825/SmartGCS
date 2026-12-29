@@ -355,9 +355,18 @@ public:
     FailureMode_t failureMode() const { return _failureMode; }
     void setFailureMode(FailureMode_t failureMode) { _failureMode = failureMode; }
 
-    // Test-only: not persisted via loadSettings/saveSettings
+    // Test-only / Simulation-only: not persisted via loadSettings/saveSettings
     bool startArmed() const { return _startArmed; }
     void setStartArmed(bool armed) { _startArmed = armed; }
+
+    bool missionPointerSim() const { return _missionPointerSim; }
+    void setMissionPointerSim(bool enabled) { _missionPointerSim = enabled; }
+
+    double simTimeScale() const { return _simTimeScale; }
+    void setSimTimeScale(double scale) { _simTimeScale = qBound(1.0, scale, 10.0); }
+
+    QGeoCoordinate customHomeCoordinate() const { return _customHomeCoordinate; }
+    void setCustomHomeCoordinate(const QGeoCoordinate& coord) { _customHomeCoordinate = coord; }
 
     // Test-only: when true, the simulated vehicle starts with a simple
     // multirotor mission (takeoff, waypoint, RTL) already loaded. Not persisted.
@@ -439,6 +448,9 @@ private:
     bool _ftpCapability = false;
     bool _sendRadioStatus = true;
     bool _companionParams = false;
+    bool _missionPointerSim = false;
+    double _simTimeScale = 1.0;
+    QGeoCoordinate _customHomeCoordinate;
 
     // Camera capability flags (defaults match current Camera 1 configuration)
     bool _cameraCaptureVideo = true;

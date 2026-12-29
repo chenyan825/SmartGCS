@@ -7,18 +7,22 @@
 #include "AiControlService.h"
 #include "AiParameterService.h"
 #include "AiTelemetryReader.h"
+#include "AiUiChoreographer.h"
 #include "AiUiNotifier.h"
+#include "Simulation/SimulationManager.h"
 
 AiToolRegistry::AiToolRegistry(AiTelemetryReader *telemetry,
                                AiParameterService *params,
                                AiControlService *control,
                                AiUiNotifier *uiNotifier,
+                               AiUiChoreographer *uiChoreographer,
                                QObject *parent)
     : QObject(parent)
     , _telemetry(telemetry)
     , _params(params)
     , _control(control)
     , _uiNotifier(uiNotifier)
+    , _uiChoreographer(uiChoreographer)
 {
 }
 
@@ -179,6 +183,30 @@ QJsonArray AiToolRegistry::openAiToolsSchema() const
                         QJsonObject{
                             {QStringLiteral("approval_id"), prop(QStringLiteral("string"), QStringLiteral("Optional approvalId to filter."))},
                         }),
+        _makeOpenAiTool(QStringLiteral("navigate_gcs_ui"),
+                        QStringLiteral("Switch the SmartGCS window directly to a real settings page, map/TianDiTu key input, communication links, AI/STT/MCP settings, or parameter editor row and highlight it (read-only safe, no fake cursor)."),
+                        QJsonObject{
+                            {QStringLiteral("target"), prop(QStringLiteral("string"), QStringLiteral("Semantic target such as 'tianditu', 'maps', 'comm', 'ai', 'mcp', 'general', 'telemetry', 'video', 'rtk', 'gnss', 'plan', 'fly', 'analyze', or a parameter name like 'BAT_LOW_THR'."))},
+                            {QStringLiteral("query"), prop(QStringLiteral("string"), QStringLiteral("Optional search text (e.g. parameter name) when opening the parameter editor."))},
+                            {QStringLiteral("reason"), prop(QStringLiteral("string"), QStringLiteral("Short Chinese caption shown on the floating highlight pill."))},
+                        },
+                        {QStringLiteral("target")}),
+        _makeOpenAiTool(QStringLiteral("set_simulation_mode"),
+                        QStringLiteral("Enable or disable SmartGCS built-in PX4 2D-pointer Simulation Mode. Strictly mutually exclusive with real vehicles (refuses if a real vehicle is armed)."),
+                        QJsonObject{
+                            {QStringLiteral("enabled"), prop(QStringLiteral("boolean"), QStringLiteral("True to enter PX4 simulation mode, false to exit."))},
+                            {QStringLiteral("lat"), prop(QStringLiteral("number"), QStringLiteral("Optional Home latitude for the simulated drone."))},
+                            {QStringLiteral("lon"), prop(QStringLiteral("number"), QStringLiteral("Optional Home longitude for the simulated drone."))},
+                            {QStringLiteral("alt"), prop(QStringLiteral("number"), QStringLiteral("Optional Home AMSL altitude in meters."))},
+                        },
+                        {QStringLiteral("enabled")}),
+        _makeOpenAiTool(QStringLiteral("simulation_control"),
+                        QStringLiteral("Control SmartGCS PX4 Simulation Mode flight: start_mission, pause, resume, rtl, land, reset, set_speed, or query status."),
+                        QJsonObject{
+                            {QStringLiteral("action"), prop(QStringLiteral("string"), QStringLiteral("One of: status, start_mission, pause, resume, rtl, land, reset, set_speed."))},
+                            {QStringLiteral("time_scale"), prop(QStringLiteral("number"), QStringLiteral("Simulation playback speed multiplier (1, 2, 5, or 10) when action is set_speed."))},
+                        },
+                        {QStringLiteral("action")}),
     };
 }
 
@@ -210,6 +238,9 @@ QVariantList AiToolRegistry::toolCatalog()
         item(QStringLiteral("notify_operator"), QStringLiteral("界面交互"), QStringLiteral("发送诊断提醒并可选 TTS 语音播报"), false),
         item(QStringLiteral("propose_action"), QStringLiteral("界面交互"), QStringLiteral("在侧边栏推送待飞手确认的操作建议卡片"), false),
         item(QStringLiteral("get_pending_actions"), QStringLiteral("界面交互"), QStringLiteral("查询待确认操作队列的处理状态"), false),
+        item(QStringLiteral("navigate_gcs_ui"), QStringLiteral("界面交互"), QStringLiteral("直接跳转到地面站对应设置页或参数行并高亮定位（无光标页面联动）"), false),
+        item(QStringLiteral("set_simulation_mode"), QStringLiteral("仿真演练"), QStringLiteral("开启或退出内置 PX4 2D 指针仿真模式（与真机严格互斥）"), false),
+        item(QStringLiteral("simulation_control"), QStringLiteral("仿真演练"), QStringLiteral("控制仿真航线飞行、暂停、返航、降落、复位与 1x–10x 倍速"), false),
     };
 }
 
@@ -225,7 +256,92 @@ void AiToolRegistry::executeTool(const QString &name, const QJsonObject &args, T
     if (name == QLatin1String("get_gcs_status")) {
         QJsonObject status = _telemetry ? _telemetry->gcsStatus() : QJsonObject{};
         status.insert(QStringLiteral("aiSafetyMode"), _safetyMode);
+        if (_simManager) {
+            status.insert(QStringLiteral("simulationActive"), _simManager->active());
+            status.insert(QStringLiteral("simulationPhase"), _simManager->phase());
+            status.insert(QStringLiteral("simulationTimeScale"), _simManager->timeScale());
+        }
         ok(status);
+        return;
+    }
+
+    if (name == QLatin1String("set_simulation_mode")) {
+        if (!_simManager) {
+            fail(QStringLiteral("SimulationManager unavailable"));
+            return;
+        }
+        const bool enabled = args.value(QStringLiteral("enabled")).toBool();
+        if (!enabled) {
+            _simManager->stopSimulation();
+            ok(QJsonObject{{QStringLiteral("active"), false}, {QStringLiteral("phase"), QStringLiteral("off")}});
+            return;
+        }
+        const double lat = args.value(QStringLiteral("lat")).toDouble(0.0);
+        const double lon = args.value(QStringLiteral("lon")).toDouble(0.0);
+        const double alt = args.value(QStringLiteral("alt")).toDouble(20.0);
+        if (!_simManager->startSimulation(lat, lon, alt)) {
+            fail(_simManager->lastError().isEmpty() ? QStringLiteral("Failed to enter simulation mode") : _simManager->lastError());
+            return;
+        }
+        ok(QJsonObject{
+            {QStringLiteral("active"), _simManager->active()},
+            {QStringLiteral("phase"), _simManager->phase()},
+            {QStringLiteral("statusText"), _simManager->statusText()},
+        });
+        return;
+    }
+
+    if (name == QLatin1String("simulation_control")) {
+        if (!_simManager) {
+            fail(QStringLiteral("SimulationManager unavailable"));
+            return;
+        }
+        const QString action = args.value(QStringLiteral("action")).toString().trimmed().toLower();
+        if (action == QLatin1String("status")) {
+            ok(QJsonObject{
+                {QStringLiteral("active"), _simManager->active()},
+                {QStringLiteral("phase"), _simManager->phase()},
+                {QStringLiteral("currentSeq"), _simManager->currentSeq()},
+                {QStringLiteral("totalItems"), _simManager->totalItems()},
+                {QStringLiteral("timeScale"), _simManager->timeScale()},
+                {QStringLiteral("speedMs"), _simManager->speedMs()},
+                {QStringLiteral("relAltM"), _simManager->relAltM()},
+                {QStringLiteral("statusText"), _simManager->statusText()},
+            });
+            return;
+        }
+        if (!_simManager->active()) {
+            fail(QStringLiteral("Simulation mode is not active. Call set_simulation_mode(enabled=true) first."));
+            return;
+        }
+        if (action == QLatin1String("start_mission")) {
+            if (!_simManager->startMission()) {
+                fail(_simManager->lastError().isEmpty() ? QStringLiteral("No mission uploaded to simulation vehicle") : _simManager->lastError());
+                return;
+            }
+        } else if (action == QLatin1String("pause")) {
+            _simManager->pause();
+        } else if (action == QLatin1String("resume")) {
+            _simManager->resume();
+        } else if (action == QLatin1String("rtl")) {
+            _simManager->returnToLaunch();
+        } else if (action == QLatin1String("land")) {
+            _simManager->land();
+        } else if (action == QLatin1String("reset")) {
+            _simManager->resetToHome();
+        } else if (action == QLatin1String("set_speed")) {
+            _simManager->setTimeScale(args.value(QStringLiteral("time_scale")).toDouble(1.0));
+        } else {
+            fail(QStringLiteral("Unknown simulation_control action: %1").arg(action));
+            return;
+        }
+        ok(QJsonObject{
+            {QStringLiteral("active"), _simManager->active()},
+            {QStringLiteral("action"), action},
+            {QStringLiteral("phase"), _simManager->phase()},
+            {QStringLiteral("timeScale"), _simManager->timeScale()},
+            {QStringLiteral("statusText"), _simManager->statusText()},
+        });
         return;
     }
 
@@ -330,9 +446,39 @@ void AiToolRegistry::executeTool(const QString &name, const QJsonObject &args, T
         return;
     }
 
+    if (name == QLatin1String("navigate_gcs_ui")) {
+        const QString target = args.value(QStringLiteral("target")).toString().trimmed();
+        const QString query = args.value(QStringLiteral("query")).toString().trimmed();
+        const QString reason = args.value(QStringLiteral("reason")).toString().trimmed();
+        if (target.isEmpty()) {
+            fail(QStringLiteral("Missing required argument: target"));
+            return;
+        }
+        if (!_uiChoreographer) {
+            fail(QStringLiteral("UI choreographer is unavailable"));
+            return;
+        }
+        const QVariantMap res = _uiChoreographer->navigateTo(target, query, reason);
+        ok(QJsonObject::fromVariantMap(res));
+        return;
+    }
+
     // Mutating / control tools check safetyMode
     if (_safetyMode == QLatin1String("readonly")) {
-        fail(QStringLiteral("AI assistant is in 'readonly' safety mode. Use notify_operator or propose_action instead."));
+        if (name == QLatin1String("set_parameter") && _uiChoreographer) {
+            const QString paramName = args.value(QStringLiteral("name")).toString().trimmed();
+            if (!paramName.isEmpty()) {
+                QJsonObject preview;
+                QString dummyErr;
+                QVariant dummyVal;
+                if (_params) {
+                    _params->validateWrite(paramName, args.value(QStringLiteral("value")), args.value(QStringLiteral("component_id")).toInt(-1), &dummyErr, &dummyVal, &preview, true);
+                }
+                const QString oldDisp = preview.value(QStringLiteral("oldDisplay")).toString(QStringLiteral("-"));
+                _uiChoreographer->beginParameterFlow(paramName, oldDisp, args.value(QStringLiteral("value")).toVariant().toString(), QStringLiteral("readonly"));
+            }
+        }
+        fail(QStringLiteral("AI assistant is in 'readonly' safety mode. Navigated to the target for inspection; use notify_operator or propose_action instead."));
         return;
     }
 
@@ -354,11 +500,16 @@ void AiToolRegistry::executeTool(const QString &name, const QJsonObject &args, T
             return;
         }
 
+        const QString oldDisplay = preview.value(QStringLiteral("oldDisplay")).toString();
+        const QString newDisplay = val.toVariant().toString();
+        const QVariant oldRaw = preview.value(QStringLiteral("oldValue")).toVariant();
+        const int resolvedCid = preview.value(QStringLiteral("componentId")).toInt(cid);
+
         if (_safetyMode == QLatin1String("confirm_write") && _uiNotifier) {
             const QString desc = QStringLiteral("%1: %2 -> %3%4")
                 .arg(paramName,
-                     preview.value(QStringLiteral("oldDisplay")).toString(),
-                     val.toVariant().toString(),
+                     oldDisplay,
+                     newDisplay,
                      reason.isEmpty() ? QString() : QStringLiteral(" (%1)").arg(reason));
             QJsonObject payload{
                 {QStringLiteral("name"), paramName},
@@ -367,24 +518,44 @@ void AiToolRegistry::executeTool(const QString &name, const QJsonObject &args, T
                 {QStringLiteral("preview"), preview},
             };
             AiParameterService *paramSvc = _params;
+            AiUiChoreographer *choreo = _uiChoreographer;
             _uiNotifier->enqueueApprovalAndWait(
                 QStringLiteral("修改参数 %1").arg(paramName),
                 desc,
                 QStringLiteral("set_parameter"),
                 payload,
-                [paramSvc, paramName, coerced, cid, reason](const QJsonObject &,
+                [paramSvc, choreo, paramName, coerced, cid, resolvedCid, oldDisplay, oldRaw, newDisplay, reason](const QJsonObject &,
                                                             std::function<void(bool, const QJsonObject &, const QString &)> finish) {
-                    paramSvc->setParameterAsync(paramName, coerced, cid, reason, std::move(finish));
+                    paramSvc->setParameterAsync(paramName, coerced, cid, reason,
+                                                [choreo, finish, paramName, resolvedCid, oldDisplay, oldRaw, newDisplay](bool success, const QJsonObject &res, const QString &writeErr) {
+                                                    if (choreo) {
+                                                        choreo->completeParameterFlow(paramName, oldDisplay, newDisplay, resolvedCid, oldRaw, success, writeErr);
+                                                    }
+                                                    finish(success, res, writeErr);
+                                                });
                 },
                 55000,
                 [ok, fail](bool success, const QJsonObject &res, const QString &waitErr) {
                     if (success) ok(res);
                     else fail(waitErr);
                 });
+            if (_uiChoreographer) {
+                const QJsonObject snap = _uiNotifier->approvalsSnapshot();
+                const QJsonArray items = snap.value(QStringLiteral("items")).toArray();
+                const QString latestId = items.isEmpty() ? QString() : items.first().toObject().value(QStringLiteral("approvalId")).toString();
+                _uiChoreographer->beginParameterFlow(paramName, oldDisplay, newDisplay, QStringLiteral("confirm"), latestId, resolvedCid, oldRaw, reason);
+            }
             return;
         }
 
-        _params->setParameterAsync(paramName, coerced, cid, reason, [ok, fail](bool success, const QJsonObject &res, const QString &writeErr) {
+        if (_uiChoreographer) {
+            _uiChoreographer->beginParameterFlow(paramName, oldDisplay, newDisplay, QStringLiteral("navigating"), QString(), resolvedCid, oldRaw, reason);
+        }
+        AiUiChoreographer *choreo = _uiChoreographer;
+        _params->setParameterAsync(paramName, coerced, cid, reason, [choreo, paramName, oldDisplay, newDisplay, resolvedCid, oldRaw, ok, fail](bool success, const QJsonObject &res, const QString &writeErr) {
+            if (choreo) {
+                choreo->completeParameterFlow(paramName, oldDisplay, newDisplay, resolvedCid, oldRaw, success, writeErr);
+            }
             if (success) ok(res);
             else fail(writeErr);
         });

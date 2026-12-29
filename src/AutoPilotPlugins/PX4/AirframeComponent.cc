@@ -1,6 +1,7 @@
 #include "AirframeComponent.h"
 
 #include "AirframeComponentAirframes.h"
+#include "PX4DisplayTr.h"
 #include "Fact.h"
 #include "ParameterManager.h"
 #include "Vehicle.h"
@@ -75,8 +76,8 @@ QList<VehicleSummaryItem> AirframeComponent::summaryItems(void) const
         items.append({tr("Airframe type"), tr("Setup required"), VehicleSummaryItem::Attention});
         items.append({tr("Vehicle"), tr("Setup required"), VehicleSummaryItem::Attention});
     } else if (AirframeComponentAirframes::find(autostartId, typeName, vehicleName)) {
-        items.append({tr("Airframe type"), typeName, VehicleSummaryItem::Normal});
-        items.append({tr("Vehicle"), vehicleName, VehicleSummaryItem::Normal});
+        items.append({tr("Airframe type"), PX4DisplayTr::text(typeName), VehicleSummaryItem::Normal});
+        items.append({tr("Vehicle"), PX4DisplayTr::text(vehicleName), VehicleSummaryItem::Normal});
     } else {
         items.append({tr("Vehicle"), QString::number(autostartId), VehicleSummaryItem::Normal});
     }

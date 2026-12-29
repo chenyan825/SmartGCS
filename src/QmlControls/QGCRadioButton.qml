@@ -18,8 +18,9 @@ RadioButton {
     indicator: Rectangle {
         implicitWidth:          ScreenTools.radioButtonIndicatorSize
         implicitHeight:         width
-        color:                  control.enabled ? "white" : "transparent"
+        color:                  control.enabled ? qgcPal.windowInset : "transparent"
         border.color:           control.enabled ? qgcPal.textSecondary : qgcPal.borderSubtle
+        Behavior on border.color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
         radius:                 height / 2
         x:                      control.leftPadding
         y:                      parent.height / 2 - height / 2
@@ -29,6 +30,7 @@ RadioButton {
             color:          qgcPal.accent
             opacity:        control.hovered ? .2 : 0
             radius:         parent.radius
+            Behavior on opacity { NumberAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
         }
 
         Rectangle {
@@ -39,13 +41,17 @@ RadioButton {
             antialiasing:       true
             radius:             height * 0.5
             color:              qgcPal.accent
-            visible:            control.checked
+            opacity:            control.checked ? 1 : 0
+            scale:              control.checked ? 1 : 0.55
+            visible:            opacity > 0
+            Behavior on opacity { NumberAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
+            Behavior on scale { NumberAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasingEnter } }
         }
     }
 
     contentItem: Text {
         text:               control.text
-        font.family:        control.font.pointSize
+        font.family:        control.font.family
         font.pointSize:     control.font.pointSize
         font.bold:          control.font.bold
         color:              control.textColor

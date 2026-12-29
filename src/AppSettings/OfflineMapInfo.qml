@@ -19,7 +19,7 @@ RowLayout {
     QGCLabel {
         objectName:         "offlineMapInfo_name"
         Layout.fillWidth:   true
-        text:               tileSet.name
+        text:               tileSet.name === "Default Tile Set" ? qsTr("Default Tile Set") : tileSet.name
     }
 
     QGCLabel {

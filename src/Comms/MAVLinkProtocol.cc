@@ -283,16 +283,24 @@ void MAVLinkProtocol::_logData(LinkInterface* link, const mavlink_message_t& mes
         return;
     }
 
+    const auto shouldLogForLink = [](LinkInterface* activeLink) {
+        return activeLink && activeLink->linkConfiguration() && activeLink->linkConfiguration()->type() != LinkConfiguration::TypeMock;
+    };
+
     switch (message.msgid) {
     case MAVLINK_MSG_ID_HEARTBEAT: {
-        _startLogging();
+        if (shouldLogForLink(link)) {
+            _startLogging();
+        }
         mavlink_heartbeat_t heartbeat{};
         mavlink_msg_heartbeat_decode(&message, &heartbeat);
         emit vehicleHeartbeatInfo(link, message.sysid, message.compid, heartbeat.autopilot, heartbeat.type);
         break;
     }
     case MAVLINK_MSG_ID_HIGH_LATENCY: {
-        _startLogging();
+        if (shouldLogForLink(link)) {
+            _startLogging();
+        }
         mavlink_high_latency_t highLatency{};
         mavlink_msg_high_latency_decode(&message, &highLatency);
         // HIGH_LATENCY does not provide autopilot or type information, generic is our safest bet
@@ -300,7 +308,9 @@ void MAVLinkProtocol::_logData(LinkInterface* link, const mavlink_message_t& mes
         break;
     }
     case MAVLINK_MSG_ID_HIGH_LATENCY2: {
-        _startLogging();
+        if (shouldLogForLink(link)) {
+            _startLogging();
+        }
         mavlink_high_latency2_t highLatency2{};
         mavlink_msg_high_latency2_decode(&message, &highLatency2);
         emit vehicleHeartbeatInfo(link, message.sysid, message.compid, highLatency2.autopilot, highLatency2.type);

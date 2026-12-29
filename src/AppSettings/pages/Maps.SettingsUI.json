@@ -12,7 +12,10 @@
                 "street",
                 "hybrid",
                 "google",
-                "bing"
+                "bing",
+                "tianditu",
+                "天地图",
+                "api key"
             ]
         },
         {
@@ -27,12 +30,9 @@
         },
         {
             "heading": "Tokens",
-            "keywords": ["token", "api key", "tianditu", "mapbox", "esri", "vworld", "openaip"],
+            "keywords": ["token", "api key", "mapbox", "esri", "vworld", "openaip"],
             "headingDescription": "qsTr(\"允许访问更多地图服务商\")",
             "controls": [
-                {
-                    "setting": "appSettings.tiandituToken"
-                },
                 {
                     "setting": "appSettings.mapboxToken"
                 },

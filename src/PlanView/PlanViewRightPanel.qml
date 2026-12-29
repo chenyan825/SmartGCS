@@ -66,6 +66,23 @@ Item {
           ? defaultTop
           : Math.max(safeTop, Math.min(parentHeight - height - safeBottom, floatY >= 0 ? floatY : defaultTop)))
 
+    Behavior on x {
+        enabled: !root._dragging && !root._resizing
+        NumberAnimation { duration: ScreenTools.motionDuration; easing.type: ScreenTools.motionEasingEnter }
+    }
+    Behavior on y {
+        enabled: !root._dragging && !root._resizing
+        NumberAnimation { duration: ScreenTools.motionDuration; easing.type: ScreenTools.motionEasingEnter }
+    }
+    Behavior on width {
+        enabled: !root._dragging && !root._resizing
+        NumberAnimation { duration: ScreenTools.motionDuration; easing.type: ScreenTools.motionEasingEnter }
+    }
+    Behavior on height {
+        enabled: !root._dragging && !root._resizing
+        NumberAnimation { duration: ScreenTools.motionDuration; easing.type: ScreenTools.motionEasingEnter }
+    }
+
     function _openPanel() {
         expanded = true
     }
@@ -150,7 +167,7 @@ Item {
         border.width: root._dragging || root._resizing ? 1.5 : 1
         border.color: root._dragging || root._resizing ? qgcPal.accent : qgcPal.borderSubtle
 
-        Behavior on border.color { ColorAnimation { duration: ScreenTools.motionDurationFast } }
+        Behavior on border.color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
     }
 
     Item {
@@ -560,7 +577,8 @@ Item {
                 const pt = mapToItem(root.parent, mouse.x, mouse.y)
                 const dx = pt.x - _startGX
                 const dy = pt.y - _startGY
-                const nextW = Math.max(root._minWidth, Math.min(root._maxWidth, _startW - dx))
+                const maxWHere = !root.pinned ? Math.min(root._maxWidth, _startX + _startW - root.safeLeft) : root._maxWidth
+                const nextW = Math.max(root._minWidth, Math.min(maxWHere, _startW - dx))
                 const maxHHere = Math.min(root._maxHeight, root.parentHeight - root.safeBottom - root.y)
                 root.customWidth = nextW
                 root.customHeight = Math.max(root._minHeight, Math.min(maxHHere, _startH + dy))

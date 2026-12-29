@@ -120,7 +120,11 @@ void SurfacePatchModel::setMapType(const QString& mapType)
     qCDebug(GeoMapSurfacePatchModelLog) << "mapType" << _mapType << "->" << mapType;
     _mapType = mapType;
     emit mapTypeChanged();
+    reloadImagery();
+}
 
+void SurfacePatchModel::reloadImagery()
+{
     _resetImagery();
     delete _tileSource;
     _tileSource = nullptr;

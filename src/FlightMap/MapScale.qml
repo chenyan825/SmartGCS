@@ -153,7 +153,8 @@ Item {
         property:   "opacity"
         from:       1
         to:         0
-        duration:   500
+        duration:   ScreenTools.motionDurationSlow
+        easing.type: ScreenTools.motionEasingExit
     }
 
     Timer {

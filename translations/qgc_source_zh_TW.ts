@@ -13945,6 +13945,62 @@ Switch to raw joystick mode and calibrate again?</translation>
   <context>
     <name>MapProviderSettings</name>
     <message>
+      <source>Could not start the TianDiTu test.</source>
+      <translation>無法開始天地圖測試。</translation>
+    </message>
+    <message>
+      <source>Loading sample tile…</source>
+      <translation>正在載入範例圖磚…</translation>
+    </message>
+    <message>
+      <source>Test and preview</source>
+      <translation>測試並預覽</translation>
+    </message>
+    <message>
+      <source>Enter the key only, without a URL or tk= prefix.</source>
+      <translation>只填金鑰本身，無需網址或 tk= 前綴。</translation>
+    </message>
+    <message>
+      <source>Test passed. You can apply this map now.</source>
+      <translation>測試通過，可以啟用此底圖。</translation>
+    </message>
+    <message>
+      <source>TianDiTu</source>
+      <translation>天地圖</translation>
+    </message>
+    <message>
+      <source>Satellite imagery</source>
+      <translation>衛星影像</translation>
+    </message>
+    <message>
+      <source>Vector map</source>
+      <translation>向量底圖</translation>
+    </message>
+    <message>
+      <source>Imagery labels (legacy)</source>
+      <translation>影像註記（舊版）</translation>
+    </message>
+    <message>
+      <source>Use a TianDiTu server API key. Official Web Mercator tiles are displayed without applying a GCJ-02 offset to WGS-84 positions.</source>
+      <translation>請使用天地圖伺服器端金鑰。底圖使用官方 Web 墨卡托圖磚，飛控與航點的 WGS-84 座標不做 GCJ-02 加偏。</translation>
+    </message>
+    <message>
+      <source>TianDiTu server API key</source>
+      <translation>天地圖伺服器端金鑰</translation>
+    </message>
+    <message>
+      <source>Save and use TianDiTu</source>
+      <translation>儲存並啟用天地圖</translation>
+    </message>
+    <message>
+      <source>Get an API key</source>
+      <translation>申請金鑰</translation>
+    </message>
+    <message>
+      <source>Remove key</source>
+      <translation>移除金鑰</translation>
+    </message>
+    <message>
       <location filename="../src/AppSettings/MapProviderSettings.qml" line="17"/>
       <source>Provider</source>
       <translation type="unfinished">Provider</translation>
@@ -22757,6 +22813,34 @@ Create them again to have terrain elevation without an internet connection.</tra
   <context>
     <name>QGCMapEngineManager</name>
     <message>
+      <source>The map server returned too much data.</source>
+      <translation>地圖服務傳回的資料過大。</translation>
+    </message>
+    <message>
+      <source>This key's application type does not match the tile service. Check your server key in the TianDiTu console.</source>
+      <translation>金鑰的應用類型與圖磚服務不符。請在天地圖控制台檢查伺服器端金鑰。</translation>
+    </message>
+    <message>
+      <source>TianDiTu rejected the request (HTTP %1). Check your key, access restrictions and quota.</source>
+      <translation>天地圖拒絕了請求（HTTP %1）。請檢查金鑰、存取限制和配額。</translation>
+    </message>
+    <message>
+      <source>TianDiTu rate limit reached. Check your quota or try again later.</source>
+      <translation>天地圖請求受限。請檢查配額或稍後重試。</translation>
+    </message>
+    <message>
+      <source>TianDiTu did not return a tile (HTTP %1).</source>
+      <translation>天地圖未傳回圖磚（HTTP %1）。</translation>
+    </message>
+    <message>
+      <source>Could not reach TianDiTu. Check your network and try again.</source>
+      <translation>無法連接天地圖。請檢查網路後重試。</translation>
+    </message>
+    <message>
+      <source>TianDiTu did not return a usable tile. Check your key and tile permissions.</source>
+      <translation>天地圖未傳回可顯示的圖磚。請檢查金鑰與地圖服務權限。</translation>
+    </message>
+    <message>
       <location filename="../src/MapTiles/QGCMapEngineManager.cc" line="333"/>
       <source>Fetch Tile Set</source>
       <translation type="unfinished">Fetch Tile Set</translation>
@@ -27602,7 +27686,110 @@ If a vehicle still has this key configured, you will no longer be able to commun
     </message>
   </context>
   <context>
+    <name>ConfigButton</name>
+    <message>
+      <source>Setup complete</source>
+      <translation>設定完成</translation>
+    </message>
+    <message>
+      <source>Needs setup</source>
+      <translation>待設定</translation>
+    </message>
+  </context>
+  <context>
     <name>VehicleConfigView</name>
+    <message>
+      <source>Exit full screen</source>
+      <translation>退出全螢幕</translation>
+    </message>
+    <message>
+      <source>Full screen</source>
+      <translation>全螢幕</translation>
+    </message>
+    <message>
+      <source>Map settings</source>
+      <translation>地圖設定</translation>
+    </message>
+    <message>
+      <source>Communication links</source>
+      <translation>通訊連線</translation>
+    </message>
+    <message>
+      <source>Link lost</source>
+      <translation>連線中斷</translation>
+    </message>
+    <message>
+      <source>Writing…</source>
+      <translation>寫入中…</translation>
+    </message>
+    <message>
+      <source>Ready</source>
+      <translation>就緒</translation>
+    </message>
+    <message>
+      <source>Incomplete</source>
+      <translation>不完整</translation>
+    </message>
+    <message>
+      <source>Download skipped</source>
+      <translation>已略過下載</translation>
+    </message>
+    <message>
+      <source>Downloading %1%</source>
+      <translation>正在下載 %1%</translation>
+    </message>
+    <message>
+      <source>%1 · %2</source>
+      <translation>%1 · %2</translation>
+    </message>
+    <message>
+      <source>No vehicle connected</source>
+      <translation>未連接飛控</translation>
+    </message>
+    <message>
+      <source>Vehicle parameters</source>
+      <translation>飛控參數</translation>
+    </message>
+    <message>
+      <source>Setup &amp; Tuning</source>
+      <translation>配置與調校</translation>
+    </message>
+    <message>
+      <source>Required setup</source>
+      <translation>必要設定</translation>
+    </message>
+    <message>
+      <source>%1 of %2 complete</source>
+      <translation>已完成 %1 / %2</translation>
+    </message>
+    <message>
+      <source>Vehicle</source>
+      <translation>載具</translation>
+    </message>
+    <message>
+      <source>Vehicle %1</source>
+      <translation>載具 %1</translation>
+    </message>
+    <message>
+      <source>Disconnected</source>
+      <translation>未連接</translation>
+    </message>
+    <message>
+      <source>Airframe</source>
+      <translation>機架</translation>
+    </message>
+    <message>
+      <source>Flight state</source>
+      <translation>飛行狀態</translation>
+    </message>
+    <message>
+      <source>Armed</source>
+      <translation>已解鎖</translation>
+    </message>
+    <message>
+      <source>Disarmed</source>
+      <translation>未解鎖</translation>
+    </message>
     <message>
       <location filename="../src/Vehicle/VehicleSetup/VehicleConfigView.qml" line="26"/>
       <source>This operation cannot be performed while the vehicle is armed.</source>

@@ -17,7 +17,7 @@ MenuItem {
     background: Rectangle {
         radius: ScreenTools.defaultBorderRadius
         color: control.highlighted || control.down ? qgcPal.accentSubtle : "transparent"
-        Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast } }
+        Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
     }
 
     // MenuItem doesn't support !visible so we have to hack it in

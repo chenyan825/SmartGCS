@@ -1,8 +1,11 @@
 #pragma once
 
 #include <QtCore/QMap>
+#include <QtCore/QMutex>
 #include <QtCore/QObject>
 #include <QtCore/QTimer>
+
+#include <atomic>
 
 #include "MAVLinkLib.h"
 
@@ -67,8 +70,10 @@ public:
     /// Reset the state of the MissionItemHandler to no items, no transactions in progress.
     void reset()
     {
+        QMutexLocker locker(&_missionItemsMutex);
         _missionItems.clear();
         _requestListCounts.clear();
+        _missionVersion.fetch_add(1);
     }
 
     /// Test-only: seeds a simple multirotor mission (takeoff, waypoint, RTL) so that a
@@ -80,7 +85,19 @@ public:
     int requestListCount(MAV_MISSION_TYPE type) const { return _requestListCounts.value(type, 0); }
 
     /// Test-only: the mission item stored at seq, as written by the GCS
-    mavlink_mission_item_int_t missionItem(uint16_t seq) const { return _missionItems.value(seq); }
+    mavlink_mission_item_int_t missionItem(uint16_t seq) const
+    {
+        QMutexLocker locker(&_missionItemsMutex);
+        return _missionItems.value(seq);
+    }
+
+    QMap<uint16_t, mavlink_mission_item_int_t> missionItemsCopy() const
+    {
+        QMutexLocker locker(&_missionItemsMutex);
+        return _missionItems;
+    }
+
+    uint32_t missionVersion() const { return _missionVersion.load(); }
     void clearRequestListCounts() { _requestListCounts.clear(); }
 
 private slots:
@@ -104,6 +121,8 @@ private:
     typedef QMap<uint16_t, mavlink_mission_item_int_t> MissionItemList_t;
 
     MAV_MISSION_TYPE _requestType = MAV_MISSION_TYPE_MISSION;
+    mutable QMutex _missionItemsMutex;
+    std::atomic<uint32_t> _missionVersion{0};
     MissionItemList_t _missionItems;
     MissionItemList_t _fenceItems;
     MissionItemList_t _rallyItems;

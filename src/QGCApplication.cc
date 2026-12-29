@@ -7,6 +7,7 @@
 #include <QtCore/private/qthread_p.h>
 #include <QtGui/QFontDatabase>
 #include <QtGui/QIcon>
+#include <QtGui/QPixmapCache>
 #include <QtQml/QQmlApplicationEngine>
 #include <QtQml/QQmlContext>
 #include <QtQuick/QQuickImageProvider>
@@ -36,6 +37,7 @@
 #include "QGCMapEngine.h"
 #include "QGCNetworkHelper.h"
 #include "QGCVersionCheck.h"
+#include "QmlObjectListModel.h"
 #include "SettingsManager.h"
 #include "TerrainDataMonitor.h"
 #include "Vehicle.h"
@@ -90,6 +92,25 @@ QGCApplication::QGCApplication(int& argc, char* argv[], const QGCCommandLinePars
     _missingParamsDelayedDisplayTimer.setSingleShot(true);
     _missingParamsDelayedDisplayTimer.setInterval(_missingParamsDelayedDisplayTimerTimeout);
     (void) connect(&_missingParamsDelayedDisplayTimer, &QTimer::timeout, this, &QGCApplication::_missingParamsDisplay);
+
+    // Gentle periodic memory trim every 3 minutes (skips while any vehicle is armed)
+    _idleMemoryTrimTimer.setInterval(180000);
+    (void) connect(&_idleMemoryTrimTimer, &QTimer::timeout, this, [this]() {
+        bool anyArmed = false;
+        if (auto* const mvm = MultiVehicleManager::instance()) {
+            const QmlObjectListModel* const vehicles = mvm->vehicles();
+            for (int i = 0; vehicles && i < vehicles->count(); ++i) {
+                const auto* const v = vehicles->value<Vehicle*>(i);
+                if (v && v->armed()) {
+                    anyArmed = true;
+                    break;
+                }
+            }
+        }
+        if (!anyArmed) {
+            trimMemory(false);
+        }
+    });
 
     // Set application information
     QString applicationName;
@@ -341,8 +362,12 @@ void QGCApplication::_initForNormalAppBoot()
     setWindowIcon(QIcon(":" + windowIcon.path()));
 #endif
 
+    // Cap decoded pixmap cache cleanly for long-running desktop sessions
+    QPixmapCache::setCacheLimit(16 * 1024);
+
     // Safe to show popup error messages now that main window is created
     _showErrorsInToolbar = true;
+    _idleMemoryTrimTimer.start();
 
 #ifdef Q_OS_LINUX
 #ifndef Q_OS_ANDROID
@@ -689,8 +714,20 @@ QGCImageProvider* QGCApplication::qgcImageProvider()
     return dynamic_cast<QGCImageProvider*>(_qmlAppEngine->imageProvider(_qgcImageProviderId));
 }
 
+void QGCApplication::trimMemory(bool aggressive)
+{
+    if (_qmlAppEngine) {
+        _qmlAppEngine->trimComponentCache();
+        _qmlAppEngine->collectGarbage();
+    }
+    if (aggressive) {
+        QPixmapCache::clear();
+    }
+}
+
 void QGCApplication::shutdown()
 {
+    _idleMemoryTrimTimer.stop();
     GPSManager::instance()->shutdown();
     qCDebug(QGCApplicationLog) << "Exit";
 

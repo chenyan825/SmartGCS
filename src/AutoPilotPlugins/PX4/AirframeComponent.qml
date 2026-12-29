@@ -16,6 +16,59 @@ SetupPage {
     // Keys match AirframeType::category
     readonly property var _categoryKeys:        [ "", "Copter", "Plane", "VTOL", "Rover", "Other" ]
     readonly property var _categoryLabels:      [ qsTr("All"), qsTr("Copter"), qsTr("Plane"), qsTr("VTOL"), qsTr("Rover"), qsTr("Other") ]
+    readonly property bool _isZhUi:             qsTr("All") !== "All"
+
+    function _displayTypeName(rawName) {
+        if (!_isZhUi || !rawName) return rawName
+        const map = {
+            "Quadrotor x": "四旋翼 X",
+            "Quadrotor +": "四旋翼 +",
+            "Quadrotor H": "H 型四旋翼",
+            "Hexarotor x": "六旋翼 X",
+            "Hexarotor +": "六旋翼 +",
+            "Hexarotor Coaxial": "共轴六旋翼",
+            "Octorotor x": "八旋翼 X",
+            "Octorotor +": "八旋翼 +",
+            "Octorotor Coaxial": "共轴八旋翼",
+            "Dodecarotor cox": "共轴十二旋翼",
+            "Tricopter Y+": "Y+ 三旋翼",
+            "Tricopter Y-": "Y- 三旋翼",
+            "Helicopter": "直升机",
+            "Coaxial Helicopter": "共轴直升机",
+            "Standard Plane": "标准固定翼",
+            "Flying Wing": "飞翼",
+            "Standard VTOL": "标准垂起固定翼",
+            "VTOL Tailsitter": "尾座式 VTOL",
+            "VTOL Tiltrotor": "倾转旋翼 VTOL",
+            "VTOL Duo Tailsitter": "双发尾座式 VTOL",
+            "Rover": "无人车",
+            "Differential Rover": "差速无人车",
+            "Ackermann Rover": "阿克曼无人车",
+            "Mecanum Rover": "麦克纳姆轮无人车",
+            "Boat": "无人船",
+            "Airship": "飞艇",
+            "Balloon": "系留气球",
+            "Underwater Robot": "水下机器人",
+            "Spacecraft": "航天器",
+            "Omnidirectional": "全向多旋翼",
+            "Autogyro": "旋翼机"
+        }
+        return map[rawName] !== undefined ? map[rawName] : rawName
+    }
+
+    function _displayVehicleName(rawName) {
+        if (!_isZhUi || !rawName) return rawName
+        const map = {
+            "Generic Quadcopter": "通用四旋翼",
+            "Generic Quadcopter X": "通用四旋翼 X",
+            "Generic Hexarotor x geometry": "通用六旋翼 X",
+            "Generic Octorotor x geometry": "通用八旋翼 X",
+            "Generic Tricopter Y+": "通用 Y+ 三旋翼",
+            "Generic Standard Plane": "通用标准固定翼",
+            "Generic Standard VTOL": "通用标准垂起固定翼"
+        }
+        return map[rawName] !== undefined ? map[rawName] : rawName
+    }
     readonly property real _cardWidth:          ScreenTools.defaultFontPixelWidth * 22
     readonly property real _detailPanelWidth:   ScreenTools.defaultFontPixelWidth * 40
     // The airframe picker sits beside the cards when two card columns and the picker fit, otherwise it stacks below
@@ -159,7 +212,7 @@ SetupPage {
                             wrapMode:           Text.WordWrap
                             font.bold:          true
                             font.pointSize:     ScreenTools.largeFontPointSize
-                            text:               airframePage._currentType ? controller.currentVehicleName : qsTr("Airframe is not set")
+                            text:               airframePage._currentType ? airframePage._displayVehicleName(controller.currentVehicleName) : qsTr("Airframe is not set")
                         }
 
                         QGCLabel {
@@ -168,7 +221,7 @@ SetupPage {
                             font.family:        airframePage._currentType ? ScreenTools.fixedFontFamily : ScreenTools.normalFontFamily
                             color:              qgcPal.textSecondary
                             text:               airframePage._currentType ?
-                                                    qsTr("SYS_AUTOSTART %1 - %2").arg(controller.currentAutostartId).arg(controller.currentAirframeType) :
+                                                    qsTr("SYS_AUTOSTART %1 - %2").arg(controller.currentAutostartId).arg(airframePage._displayTypeName(controller.currentAirframeType)) :
                                                     qsTr("Select a frame type below, then choose your airframe.")
                         }
                     }
@@ -270,7 +323,7 @@ SetupPage {
                                             Layout.fillWidth:   true
                                             elide:              Text.ElideRight
                                             font.bold:          true
-                                            text:               card.modelData.name
+                                            text:               airframePage._displayTypeName(card.modelData.name)
                                         }
 
                                         QGCLabel {
@@ -304,7 +357,7 @@ SetupPage {
                         wrapMode:               Text.WordWrap
                         font.bold:              true
                         font.capitalization:    Font.AllUppercase
-                        text:                   airframePage._selectedType ? airframePage._selectedType.name : qsTr("Airframes")
+                        text:                   airframePage._selectedType ? airframePage._displayTypeName(airframePage._selectedType.name) : qsTr("Airframes")
                     }
 
                     QGCLabel {

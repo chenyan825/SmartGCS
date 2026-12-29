@@ -40,7 +40,7 @@ Row {
         if (t.indexOf("satellite") !== -1 || t.indexOf("imagery") !== -1) {
             return "satellite"
         }
-        if (t.indexOf("road") !== -1 || t.indexOf("street") !== -1) {
+        if (t.indexOf("road") !== -1 || t.indexOf("street") !== -1 || t === "vector") {
             return "road"
         }
         return ""
@@ -48,6 +48,10 @@ Row {
 
     function _selectMapKind(kind) {
         if (!_flightMapSettings || !_mapEngine) {
+            return
+        }
+        if (_currentProvider === "TianDiTu") {
+            _flightMapSettings.mapType.rawValue = kind === "road" ? "Vector" : "Satellite"
             return
         }
         const types = _mapEngine.mapTypeList(_currentProvider)
@@ -88,10 +92,11 @@ Row {
         width: root._diameter
         height: root._diameter
         radius: root._diameter / 2
-        color: modeMouseArea.pressed ? qgcPal.accent : qgcPal.windowCard
-        Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast } }
+        color: modeMouseArea.pressed ? qgcPal.accent : (modeMouseArea.containsMouse ? qgcPal.accentSubtle : qgcPal.windowCard)
+        Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
         border.width: 1
-        border.color: qgcPal.textSecondary
+        border.color: modeMouseArea.containsMouse ? qgcPal.accent : qgcPal.textSecondary
+        Behavior on border.color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
 
         QGCLabel {
             anchors.centerIn: parent
@@ -103,6 +108,8 @@ Row {
         MouseArea {
             id: modeMouseArea
             anchors.fill: parent
+            hoverEnabled: !ScreenTools.isMobile
+            cursorShape: Qt.PointingHandCursor
             onClicked: {
                 if (root._camera) {
                     root._camera.mode = (root._camera.mode === GeoMapCamera.Mode2D)
@@ -110,6 +117,9 @@ Row {
                 }
             }
         }
+        ToolTip.visible: modeMouseArea.containsMouse
+        ToolTip.delay: 400
+        ToolTip.text: root._camera && root._camera.mode === GeoMapCamera.Mode2D ? qsTr("切换到 3D 视角") : qsTr("切换到 2D 俯视视角")
     }
 
     Rectangle {
@@ -117,10 +127,11 @@ Row {
         width: root._diameter
         height: root._diameter
         radius: root._diameter / 2
-        color: compassMouseArea.pressed ? qgcPal.accent : qgcPal.windowCard
-        Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast } }
+        color: compassMouseArea.pressed ? qgcPal.accent : (compassMouseArea.containsMouse ? qgcPal.accentSubtle : qgcPal.windowCard)
+        Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
         border.width: 1
-        border.color: qgcPal.textSecondary
+        border.color: compassMouseArea.containsMouse ? qgcPal.accent : qgcPal.textSecondary
+        Behavior on border.color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
 
         // The face tilts with the camera like Google Earth, foreshortening
         // the needle as the view moves off top-down
@@ -174,12 +185,17 @@ Row {
         MouseArea {
             id: compassMouseArea
             anchors.fill: parent
+            hoverEnabled: !ScreenTools.isMobile
+            cursorShape: Qt.PointingHandCursor
             onClicked: {
                 if (root.geoMap) {
                     root.geoMap.animateHeadingToNorth()
                 }
             }
         }
+        ToolTip.visible: compassMouseArea.containsMouse
+        ToolTip.delay: 400
+        ToolTip.text: qsTr("重置地图正北朝向")
     }
 
     Rectangle {
@@ -211,19 +227,22 @@ Row {
                     readonly property bool _active: root._activeKind === modelData.kind
 
                     objectName: "geoMapType_" + modelData.kind
-                    width: Math.max(ScreenTools.defaultFontPixelWidth * 5.2, segLabel.implicitWidth + ScreenTools.defaultFontPixelWidth * 1.4)
+                    visible: root._currentProvider !== "TianDiTu" || modelData.kind !== "hybrid"
+                    width: visible ? Math.max(ScreenTools.defaultFontPixelWidth * 5.2, segLabel.implicitWidth + ScreenTools.defaultFontPixelWidth * 1.4) : 0
                     height: root._diameter - 6
                     radius: height / 2
                     color: segItem._active ? qgcPal.accentSubtle : (segMouse.containsMouse ? qgcPal.windowCard : "transparent")
-                    border.width: segItem._active ? 1 : 0
-                    border.color: qgcPal.accent
-                    Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast } }
+                    border.width: 1
+                    border.color: segItem._active ? qgcPal.accent : "transparent"
+                    Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
+                    Behavior on border.color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
 
                     QGCLabel {
                         id: segLabel
                         anchors.centerIn: parent
                         text: segItem.modelData.label
                         color: segItem._active ? qgcPal.accent : (segMouse.containsMouse ? qgcPal.textPrimary : qgcPal.textSecondary)
+                        Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
                         font.bold: segItem._active
                         font.pointSize: ScreenTools.smallFontPointSize
                     }

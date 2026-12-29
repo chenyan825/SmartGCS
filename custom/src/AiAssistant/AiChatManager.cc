@@ -1,7 +1,10 @@
 ﻿#include "AiChatManager.h"
 
 #include <QtCore/QDateTime>
+#include <QtCore/QDir>
+#include <QtCore/QFile>
 #include <QtCore/QJsonDocument>
+#include <QtCore/QStandardPaths>
 #include <QtCore/QUrl>
 #include <QtCore/QUuid>
 #include <QtGui/QClipboard>
@@ -14,6 +17,7 @@
 #include "AiParameterService.h"
 #include "AiTelemetryReader.h"
 #include "AiToolRegistry.h"
+#include "AiUiChoreographer.h"
 #include "AiUiNotifier.h"
 #include "SmartGCSAiSettings.h"
 #include "QGCLoggingCategory.h"
@@ -36,7 +40,8 @@ AiChatManager::AiChatManager(SmartGCSAiSettings *settings, QObject *parent)
     _params = new AiParameterService(this);
     _control = new AiControlService(this);
     _uiNotifier = new AiUiNotifier(this);
-    _toolRegistry = new AiToolRegistry(_telemetry, _params, _control, _uiNotifier, this);
+    _uiChoreographer = new AiUiChoreographer(_params, _uiNotifier, this);
+    _toolRegistry = new AiToolRegistry(_telemetry, _params, _control, _uiNotifier, _uiChoreographer, this);
 
     _elapsedTimer->setInterval(100);
     connect(_elapsedTimer, &QTimer::timeout, this, [this]() {
@@ -85,6 +90,13 @@ void AiChatManager::startDeferred()
     _syncSettings();
 }
 
+void AiChatManager::setSimulationManager(SimulationManager *simManager)
+{
+    if (_toolRegistry) {
+        _toolRegistry->setSimulationManager(simManager);
+    }
+}
+
 void AiChatManager::stop()
 {
     cancel();
@@ -93,6 +105,7 @@ void AiChatManager::stop()
         _testReply->deleteLater();
         _testReply = nullptr;
     }
+    cancelExplain();
 }
 
 void AiChatManager::_syncSettings()
@@ -142,6 +155,11 @@ QObject *AiChatManager::messagesModel() const
     return _messageModel;
 }
 
+QObject *AiChatManager::uiChoreographer() const
+{
+    return _uiChoreographer;
+}
+
 QVariantList AiChatManager::pendingApprovals() const
 {
     return _uiNotifier ? _uiNotifier->pendingApprovals() : QVariantList{};
@@ -185,7 +203,8 @@ QString AiChatManager::_buildSystemPrompt() const
         "   - 执行控制指令（解锁、起飞、降落、返航、悬停、切模式、调高、云台等）：**仅输出 1 句结果**（如「已下发起飞至 **10m**。」、「已切换至 **Hold** 模式。」、「已调整目标高度至 **10m**。」），不要画表格、不要列要点、不要反问，除非失败或有告警风险。\n"
         "   - 查询状态/简单问答：用 1–3 行给出关键数据即可。\n"
         "   - 询问参数含义/调参/告警排障时：再适当用简短 Markdown 表格或要点说明（参数名、当前值、默认值/范围、简短含义）。\n"
-        "5. 严格基于工具返回的真实数据作答，禁止臆测。").arg(safety);
+        "5. **页面直达定位**：用户想找/打开某个设置页（如天地图、通信链路、语音输入、MCP、参数表）或让你去改某项地面站配置时，直接调用 `navigate_gcs_ui` 把地面站界面切到对应位置并高亮。\n"
+        "6. 严格基于工具返回的真实数据作答，禁止臆测。").arg(safety);
 
     if (_settings && !_settings->aiSystemPrompt().trimmed().isEmpty()) {
         prompt += QStringLiteral("\n补充指令：") + _settings->aiSystemPrompt().trimmed();
@@ -327,7 +346,9 @@ void AiChatManager::_onStreamReadyRead(QNetworkReply *reply, quint64 runId)
     if (chunk.isEmpty()) {
         return;
     }
-    _fullRawBuffer.append(chunk);
+    if (!_sawSseData && _fullRawBuffer.size() < 262144) {
+        _fullRawBuffer.append(chunk);
+    }
     _sseBuffer.append(chunk);
 
     while (true) {
@@ -425,14 +446,20 @@ void AiChatManager::_handleLlmFinished(QNetworkReply *reply, quint64 runId)
     if (reply) {
         const QByteArray rem = reply->readAll();
         if (!rem.isEmpty()) {
-            _fullRawBuffer.append(rem);
+            if (!_sawSseData && _fullRawBuffer.size() < 262144) {
+                _fullRawBuffer.append(rem);
+            }
             _sseBuffer.append(rem);
         }
     }
     if (!_sseBuffer.trimmed().isEmpty()) {
         _processSseLine(_sseBuffer.trimmed(), runId);
-        _sseBuffer.clear();
     }
+    _sseBuffer.clear();
+    _sseBuffer.squeeze();
+    const QByteArray rawFallback = _sawSseData ? QByteArray() : _fullRawBuffer;
+    _fullRawBuffer.clear();
+    _fullRawBuffer.squeeze();
 
     const int httpStatus = reply ? reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() : 0;
     const QNetworkReply::NetworkError netErr = reply ? reply->error() : QNetworkReply::UnknownNetworkError;
@@ -447,7 +474,7 @@ void AiChatManager::_handleLlmFinished(QNetworkReply *reply, quint64 runId)
 
     if (netErr != QNetworkReply::NoError) {
         QString detail = netErrStr;
-        const QJsonDocument errDoc = QJsonDocument::fromJson(_fullRawBuffer);
+        const QJsonDocument errDoc = QJsonDocument::fromJson(rawFallback);
         if (errDoc.isObject()) {
             const QJsonObject errObj = errDoc.object().value(QStringLiteral("error")).toObject();
             if (!errObj.value(QStringLiteral("message")).toString().isEmpty()) {
@@ -483,7 +510,7 @@ void AiChatManager::_handleLlmFinished(QNetworkReply *reply, quint64 runId)
 
     // Fallback for non-SSE JSON responses
     QJsonParseError parseErr;
-    const QJsonDocument doc = QJsonDocument::fromJson(_fullRawBuffer, &parseErr);
+    const QJsonDocument doc = QJsonDocument::fromJson(rawFallback, &parseErr);
     if (parseErr.error != QJsonParseError::NoError || !doc.isObject()) {
         _setError(QStringLiteral("API 响应解析失败：%1").arg(parseErr.errorString()));
         _setBusy(false);
@@ -698,6 +725,12 @@ void AiChatManager::cancel()
         _updateStreamingContent(_streamMsgId, _streamContent, QStringLiteral("done"), _formatDurationMs(_turnTimer.elapsed()), _turnToolCallCount);
         _streamMsgId.clear();
     }
+    _sseBuffer.clear();
+    _sseBuffer.squeeze();
+    _fullRawBuffer.clear();
+    _fullRawBuffer.squeeze();
+    _streamContent.clear();
+    _streamContent.squeeze();
     if (_busy) {
         _setBusy(false, QStringLiteral("已取消"));
     }
@@ -1000,6 +1033,302 @@ QString AiChatManager::_truncateForUi(const QString &text, int maxChars)
         return text;
     }
     return text.left(maxChars) + QStringLiteral("\n... (已截断)");
+}
+
+void AiChatManager::_loadExplainCache()
+{
+    if (_explainCacheLoaded) {
+        return;
+    }
+    _explainCacheLoaded = true;
+    const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    if (dir.isEmpty()) {
+        return;
+    }
+    QFile f(dir + QStringLiteral("/param_ai_cache.json"));
+    if (!f.open(QIODevice::ReadOnly)) {
+        return;
+    }
+    const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
+    if (doc.isObject()) {
+        _explainCache = doc.object();
+    }
+}
+
+void AiChatManager::_saveExplainCache() const
+{
+    const QString dirPath = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    if (dirPath.isEmpty()) {
+        return;
+    }
+    QDir().mkpath(dirPath);
+    QFile f(dirPath + QStringLiteral("/param_ai_cache.json"));
+    if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+        return;
+    }
+    f.write(QJsonDocument(_explainCache).toJson(QJsonDocument::Compact));
+}
+
+void AiChatManager::cancelExplain()
+{
+    ++_explainRunId;
+    if (_explainReply) {
+        _explainReply->abort();
+        _explainReply->deleteLater();
+        _explainReply = nullptr;
+    }
+    _explainSseBuffer.clear();
+    _explainSseBuffer.squeeze();
+    _explainRawBuffer.clear();
+    _explainRawBuffer.squeeze();
+    if (_explainBusy) {
+        _explainBusy = false;
+        emit explainStateChanged();
+    }
+}
+
+void AiChatManager::explainParameter(const QString &paramName, bool forceRefresh, const QString &enHash)
+{
+    const QString cleanName = paramName.trimmed();
+    if (cleanName.isEmpty()) {
+        return;
+    }
+
+    cancelExplain();
+    _loadExplainCache();
+
+    _explainParamName = cleanName;
+    _explainText.clear();
+    _explainError.clear();
+    _explainDurationText.clear();
+    _explainCached = false;
+
+    const QJsonObject detail = _params ? _params->getParameterDetail(cleanName, -1) : QJsonObject{};
+    if (detail.isEmpty() || (!detail.value(QStringLiteral("found")).toBool(true) && detail.contains(QStringLiteral("error")))) {
+        _explainError = QStringLiteral("未读取到参数 %1 的实时元数据。").arg(cleanName);
+        emit explainStateChanged();
+        return;
+    }
+
+    const QString effectiveModel = _settings ? _settings->paramExplainEffectiveModel().trimmed() : QString();
+    const QString effectiveBase = _settings ? _settings->paramExplainEffectiveBaseUrl().trimmed() : QString();
+    const QString effectiveKey = _settings ? _settings->paramExplainEffectiveApiKey().trimmed() : QString();
+
+    const QJsonObject snap = _telemetry ? _telemetry->gcsStatus() : QJsonObject{};
+    const QString vehicleType = snap.value(QStringLiteral("vehicleType")).toString(QStringLiteral("unknown"));
+    const QString firmwareType = snap.value(QStringLiteral("firmwareType")).toString(QStringLiteral("PX4"));
+    const QString curVal = detail.value(QStringLiteral("value")).toVariant().toString();
+    const QString cacheKey = QStringLiteral("%1|%2|%3|%4|%5").arg(cleanName, curVal, enHash, vehicleType, effectiveModel);
+    _explainModelName = effectiveModel;
+
+    if (!forceRefresh && _explainCache.contains(cacheKey)) {
+        const QString cached = _explainCache.value(cacheKey).toString().trimmed();
+        if (!cached.isEmpty()) {
+            _explainText = cached;
+            _explainCached = true;
+            _explainDurationText = QStringLiteral("已缓存 · 0ms");
+            emit explainStateChanged();
+            return;
+        }
+    }
+
+    if (!_settings || !_settings->paramExplainConfigured()) {
+        _explainError = QStringLiteral("尚未配置 AI 解析接口：请先在「设置 → AI 助手」填写您自己的 API 地址、模型与密钥（或复用主对话配置）。");
+        emit explainStateChanged();
+        return;
+    }
+
+    QString endpoint = effectiveBase;
+    while (endpoint.endsWith(QLatin1Char('/'))) {
+        endpoint.chop(1);
+    }
+    if (!endpoint.endsWith(QLatin1String("/chat/completions"), Qt::CaseInsensitive)) {
+        endpoint += QStringLiteral("/chat/completions");
+    }
+    const QUrl url(endpoint);
+    if (!url.isValid() || (url.scheme() != QLatin1String("http") && url.scheme() != QLatin1String("https"))) {
+        _explainError = QStringLiteral("API 地址无效：%1").arg(endpoint);
+        emit explainStateChanged();
+        return;
+    }
+
+    const QString systemPrompt = QStringLiteral(
+        "你是资深 PX4 飞控调参顾问。请用极简、准确、新手友好的简体中文解析用户查看的单个参数。\n"
+        "严格按以下 4 行要点输出（总字数 ≤ 180 字，不写寒暄，不画表格，保留参数 ID/单位/数字）：\n"
+        "• 作用：一句话说明它控制什么\n"
+        "• 当前值：结合机型、默认值与范围判断当前值是否合理\n"
+        "• 建议：一般怎么调更稳妥/安全\n"
+        "• 风险：改错或联动参数需要注意的副作用");
+
+    QJsonObject ctx{
+        {QStringLiteral("firmware"), firmwareType},
+        {QStringLiteral("vehicleType"), vehicleType},
+        {QStringLiteral("parameter"), detail},
+    };
+    const QString userPrompt = QStringLiteral("请解析以下参数：\n")
+        + QString::fromUtf8(QJsonDocument(ctx).toJson(QJsonDocument::Compact));
+
+    QJsonObject payload{
+        {QStringLiteral("model"), effectiveModel},
+        {QStringLiteral("messages"), QJsonArray{
+            QJsonObject{{QStringLiteral("role"), QStringLiteral("system")}, {QStringLiteral("content"), systemPrompt}},
+            QJsonObject{{QStringLiteral("role"), QStringLiteral("user")}, {QStringLiteral("content"), userPrompt}},
+        }},
+        {QStringLiteral("temperature"), 0.1},
+        {QStringLiteral("max_tokens"), 450},
+        {QStringLiteral("stream"), true},
+    };
+
+    QNetworkRequest req(url);
+    req.setHeader(QNetworkRequest::ContentTypeHeader, QByteArrayLiteral("application/json"));
+    req.setRawHeader(QByteArrayLiteral("Accept"), QByteArrayLiteral("text/event-stream, application/json"));
+    req.setAttribute(QNetworkRequest::Http2AllowedAttribute, true);
+    req.setTransferTimeout(35000);
+    if (!effectiveKey.isEmpty()) {
+        req.setRawHeader(QByteArrayLiteral("Authorization"),
+                         QByteArrayLiteral("Bearer ") + effectiveKey.toUtf8());
+    }
+
+    _explainBusy = true;
+    _explainSawSse = false;
+    _explainSseBuffer.clear();
+    _explainRawBuffer.clear();
+    _explainDurationText = QStringLiteral("解析中…");
+    _explainTimer.restart();
+    emit explainStateChanged();
+
+    const quint64 expectedRun = _explainRunId;
+    QNetworkReply *reply = _nam->post(req, QJsonDocument(payload).toJson(QJsonDocument::Compact));
+    _explainReply = reply;
+
+    connect(reply, &QNetworkReply::readyRead, this, [this, reply, expectedRun]() {
+        _onExplainReadyRead(reply, expectedRun);
+    });
+    connect(reply, &QNetworkReply::finished, this, [this, reply, expectedRun, cacheKey]() {
+        _handleExplainFinished(reply, expectedRun, cacheKey);
+    });
+}
+
+void AiChatManager::_onExplainReadyRead(QNetworkReply *reply, quint64 explainRunId)
+{
+    if (explainRunId != _explainRunId || !reply) {
+        return;
+    }
+    const QByteArray chunk = reply->readAll();
+    if (chunk.isEmpty()) {
+        return;
+    }
+    if (!_explainSawSse && _explainRawBuffer.size() < 131072) {
+        _explainRawBuffer.append(chunk);
+    }
+    _explainSseBuffer.append(chunk);
+
+    bool changed = false;
+    while (true) {
+        const qsizetype nl = _explainSseBuffer.indexOf('\n');
+        if (nl < 0) {
+            break;
+        }
+        const QByteArray line = _explainSseBuffer.left(nl).trimmed();
+        _explainSseBuffer.remove(0, nl + 1);
+        if (!line.startsWith("data:")) {
+            continue;
+        }
+        const QByteArray jsonPart = line.mid(5).trimmed();
+        if (jsonPart.isEmpty() || jsonPart == "[DONE]") {
+            continue;
+        }
+        _explainSawSse = true;
+        const QJsonDocument doc = QJsonDocument::fromJson(jsonPart);
+        if (!doc.isObject()) {
+            continue;
+        }
+        const QJsonArray choices = doc.object().value(QStringLiteral("choices")).toArray();
+        if (choices.isEmpty()) {
+            continue;
+        }
+        const QJsonObject delta = choices.first().toObject().value(QStringLiteral("delta")).toObject();
+        const QString piece = delta.value(QStringLiteral("content")).toString();
+        if (!piece.isEmpty()) {
+            _explainText.append(piece);
+            changed = true;
+        }
+    }
+    if (changed) {
+        _explainDurationText = _formatDurationMs(_explainTimer.elapsed());
+        emit explainStateChanged();
+    }
+}
+
+void AiChatManager::_handleExplainFinished(QNetworkReply *reply, quint64 explainRunId, const QString &cacheKey)
+{
+    if (reply) {
+        reply->deleteLater();
+    }
+    if (explainRunId != _explainRunId) {
+        return;
+    }
+    _explainReply = nullptr;
+    _explainBusy = false;
+
+    const QByteArray explainFallback = _explainSawSse ? QByteArray() : _explainRawBuffer;
+    _explainSseBuffer.clear();
+    _explainSseBuffer.squeeze();
+    _explainRawBuffer.clear();
+    _explainRawBuffer.squeeze();
+
+    if (!reply) {
+        emit explainStateChanged();
+        return;
+    }
+    if (reply->error() != QNetworkReply::NoError && _explainText.isEmpty()) {
+        const QByteArray errBody = explainFallback.isEmpty() ? reply->readAll() : explainFallback;
+        const QString errMsg = QString::fromUtf8(errBody).left(240).trimmed();
+        _explainError = errMsg.isEmpty()
+            ? QStringLiteral("AI 解析失败：%1").arg(reply->errorString())
+            : QStringLiteral("AI 解析失败：%1（%2）").arg(reply->errorString(), errMsg);
+        _explainDurationText.clear();
+        emit explainStateChanged();
+        return;
+    }
+
+    if (!_explainSawSse && _explainText.isEmpty()) {
+        const QByteArray raw = explainFallback.isEmpty() ? reply->readAll() : explainFallback;
+        const QJsonDocument doc = QJsonDocument::fromJson(raw);
+        if (doc.isObject()) {
+            const QJsonArray choices = doc.object().value(QStringLiteral("choices")).toArray();
+            if (!choices.isEmpty()) {
+                _explainText = choices.first().toObject()
+                    .value(QStringLiteral("message")).toObject()
+                    .value(QStringLiteral("content")).toString().trimmed();
+            }
+        }
+    }
+
+    _explainText = _explainText.trimmed();
+    _explainDurationText = _formatDurationMs(_explainTimer.elapsed());
+    if (!_explainText.isEmpty()) {
+        _explainCache.insert(cacheKey, _explainText);
+        while (_explainCache.size() > 300) {
+            _explainCache.remove(_explainCache.begin().key());
+        }
+        _saveExplainCache();
+    } else if (_explainError.isEmpty()) {
+        _explainError = QStringLiteral("模型未返回有效解析内容，请重试。");
+    }
+    emit explainStateChanged();
+}
+
+void AiChatManager::askFollowUpAboutParameter(const QString &paramName)
+{
+    const QString clean = paramName.trimmed();
+    if (clean.isEmpty()) {
+        return;
+    }
+    setSidebarOpen(true);
+    if (!_busy) {
+        sendMessage(QStringLiteral("请结合我当前载具，详细分析参数 `%1` 的当前值、建议取值以及相关联动参数。").arg(clean));
+    }
 }
 
 

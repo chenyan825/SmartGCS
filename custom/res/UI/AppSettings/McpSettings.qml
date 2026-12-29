@@ -59,6 +59,7 @@ Rectangle {
         const au = (overrideAuth !== undefined) ? overrideAuth : root._settings.mcpRequireAuthOnLoopback
         const parsedPort = parseInt(mcpPortField.text, 10)
         const usePort = (isNaN(parsedPort) || parsedPort <= 0 || parsedPort > 65535) ? 19100 : parsedPort
+        mcpPortField.text = String(usePort)
         root._settings.applyMcpSettings(en, mcpHostField.text, usePort, sf, au)
     }
 
@@ -131,7 +132,8 @@ Rectangle {
         Accessible.checked: selected
         Keys.onSpacePressed: root._commit(undefined, pc.modeKey, undefined)
         Keys.onReturnPressed: root._commit(undefined, pc.modeKey, undefined)
-        Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast } }
+        Behavior on color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
+        Behavior on border.color { ColorAnimation { duration: ScreenTools.motionDurationFast; easing.type: ScreenTools.motionEasing } }
         color: selected ? Qt.rgba(pc.badgeColor.r, pc.badgeColor.g, pc.badgeColor.b, 0.14) : (pcMouse.containsMouse ? root._bgHover : root._bgInset)
         border.color: selected ? pc.badgeColor : root._border
         border.width: selected ? 2 : 1
@@ -515,7 +517,12 @@ Rectangle {
                                     }
                                 }
                                 ModernSwitch {
-                                    checked: root._settings ? root._settings.mcpRequireAuthOnLoopback : false
+                                    readonly property bool _isLoopback: {
+                                        const h = mcpHostField.text.trim()
+                                        return h === "127.0.0.1" || h === "localhost" || h === "::1"
+                                    }
+                                    enabled: _isLoopback
+                                    checked: !_isLoopback || (root._settings ? root._settings.mcpRequireAuthOnLoopback : false)
                                     onValueToggled: (val) => root._commit(undefined, undefined, val)
                                 }
                             }
@@ -524,6 +531,11 @@ Rectangle {
                         ColumnLayout {
                             Layout.fillWidth: true
                             spacing: 4
+                            visible: {
+                                const h = mcpHostField.text.trim()
+                                const isLoopback = h === "127.0.0.1" || h === "localhost" || h === "::1"
+                                return !isLoopback || (root._settings && root._settings.mcpRequireAuthOnLoopback)
+                            }
                             Text { text: qsTr("Bearer Token"); color: root._textMuted; font.pixelSize: 12 }
                             RowLayout {
                                 Layout.fillWidth: true
@@ -535,15 +547,31 @@ Rectangle {
                                     text: root._settings ? root._settings.mcpToken : ""
                                 }
                                 ActionButton {
-                                    text: qsTr("重置密钥")
-                                    onClicked: if (root._settings) root._settings.regenerateMcpToken()
+                                    id: resetTokenBtn
+                                    property bool armed: false
+                                    text: armed ? qsTr("确认重置?") : qsTr("重置密钥")
+                                    Timer { id: resetTokenTimer; interval: 3000; onTriggered: resetTokenBtn.armed = false }
+                                    onClicked: {
+                                        if (!armed) {
+                                            armed = true
+                                            resetTokenTimer.restart()
+                                            return
+                                        }
+                                        armed = false
+                                        resetTokenTimer.stop()
+                                        if (root._settings) root._settings.regenerateMcpToken()
+                                    }
                                 }
                             }
                         }
 
                         Rectangle {
                             Layout.fillWidth: true
-                            visible: mcpHostField.text.trim() !== "127.0.0.1" && mcpHostField.text.trim() !== "localhost"
+                            visible: {
+                                const h = mcpHostField.text.trim()
+                                const isLoopback = h === "127.0.0.1" || h === "localhost" || h === "::1"
+                                return root._settings && root._settings.mcpEnabled && !isLoopback
+                            }
                             radius: ScreenTools.defaultBorderRadius
                             color: Qt.rgba(root._amber.r, root._amber.g, root._amber.b, 0.08)
                             border.color: root._amber
@@ -556,7 +584,7 @@ Rectangle {
                                 wrapMode: Text.WordWrap
                                 color: root._amber
                                 font.pixelSize: 12
-                                text: qsTr("局域网暴露提醒：非 127.0.0.1 绑定时，请妥善保管上方 Bearer Token。")
+                                text: qsTr("局域网暴露提醒：非本机回环地址绑定时，请妥善保管上方 Bearer Token。")
                             }
                         }
                     }
@@ -581,7 +609,7 @@ Rectangle {
                         spacing: 10
 
                         Text {
-                            text: qsTr("AI 操作安全策略")
+                            text: qsTr("MCP 外部代理安全策略")
                             color: root._textPrimary
                             font.pixelSize: 15
                             font.bold: true

@@ -9,6 +9,7 @@ class QGCCachedTileSet;
 class QGCImportTileTask;
 class QGCCompressionJob;
 class QNetworkAccessManager;
+class QNetworkReply;
 class QmlObjectListModel;
 
 class QGCMapEngineManager : public QObject
@@ -71,6 +72,8 @@ public:
     Q_INVOKABLE void selectAll();
     Q_INVOKABLE void selectNone();
     Q_INVOKABLE void startDownload(const QString& name, const QString& mapType);
+    Q_INVOKABLE int testTianDiTu(const QString& key, bool satellite);
+    Q_INVOKABLE void cancelTianDiTuTest(int requestId);
     Q_INVOKABLE void updateForCurrentView(double lon0, double lat0, double lon1, double lat1, int minZoom, int maxZoom, const QString& mapName);
 
     Q_INVOKABLE static QString loadSetting(const QString& key, const QString& defaultValue);
@@ -141,6 +144,7 @@ signals:
     void tileCountChanged();
     void tileSetsChanged();
     void tileSizeChanged();
+    void tianDiTuTestFinished(int requestId, const QString& imageSource, const QString& error);
 
 public slots:
     void taskError(QGCMapTask::TaskType type, const QString& error);
@@ -188,6 +192,9 @@ private:
     QGCCompressionJob* _extractionJob = nullptr;
     QString _extractionOutputDir;
     QNetworkAccessManager* _tileSetNetworkManager = nullptr;  ///< Test seam, see setTileSetNetworkManagerForTest
+    QNetworkAccessManager* _tianDiTuNetwork = nullptr;
+    QNetworkReply* _tianDiTuReply = nullptr;
+    int _tianDiTuRequestId = 0;
 
     static constexpr const char* kQmlOfflineMapKeyName = "QGCOfflineMap";
 };

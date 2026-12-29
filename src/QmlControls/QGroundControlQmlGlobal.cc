@@ -12,6 +12,7 @@
 #include "MissionCommandTree.h"
 #include "MultiVehicleManager.h"
 #include "PositionManager.h"
+#include "QGCApplication.h"
 #include "QGCCorePlugin.h"
 #include "QGCFormat.h"
 #include "QGCMapEngineManager.h"
@@ -306,6 +307,13 @@ void QGroundControlQmlGlobal::testAudioOutput()
 void QGroundControlQmlGlobal::copyToClipboard(const QString& text)
 {
     QGuiApplication::clipboard()->setText(text);
+}
+
+void QGroundControlQmlGlobal::trimMemory(bool aggressive)
+{
+    if (auto* const app = qgcApp()) {
+        app->trimMemory(aggressive);
+    }
 }
 
 QString QGroundControlQmlGlobal::parameterFileExtension() const
