@@ -2,6 +2,10 @@
   <img src="custom/docs/media/hero-ai-demo.webp" alt="SmartGCS — Next-Gen AI Ground Control Station Demo" width="100%">
 </p>
 
+<p align="center">
+  <img src="custom/res/icons/SmartGCS-256.png" alt="SmartGCS Logo" width="84" height="84">
+</p>
+
 <h1 align="center">SmartGCS</h1>
 
 <p align="center">
@@ -13,11 +17,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/chenyan825/SmartGCS/releases/latest"><img src="https://img.shields.io/github/v/release/chenyan825/SmartGCS?style=for-the-badge&color=0BB4D3&label=RELEASE" alt="Latest Release"></a>
-  <a href="https://github.com/chenyan825/SmartGCS/releases/download/v1.1.0/SmartGCS-Setup-v1.1.0-win64.exe"><img src="https://img.shields.io/badge/Windows_10%2F11-Download_Installer-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download Windows Installer"></a>
-  <a href="custom/docs/media/smartgcs-showcase-1080p.mp4"><img src="https://img.shields.io/badge/1080p_Showcase-With_Music_30s-8B5CF6?style=for-the-badge" alt="1080p Showcase Video"></a>
-  <a href="https://github.com/mavlink/qgroundcontrol"><img src="https://img.shields.io/badge/Based_on-QGroundControl-1E293B?style=for-the-badge" alt="Based on QGroundControl"></a>
-  <img src="https://img.shields.io/badge/Qt_6-C%2B%2B20-41CD52?style=for-the-badge&logo=qt&logoColor=white" alt="Qt 6 / C++20">
+  <a href="https://github.com/chenyan825/SmartGCS/releases/latest"><img src="https://img.shields.io/github/v/release/chenyan825/SmartGCS?style=flat-square&color=0BB4D3&label=RELEASE" alt="Latest Release"></a>
+  <a href="https://github.com/chenyan825/SmartGCS/releases/download/v1.1.0/SmartGCS-Setup-v1.1.0-win64.exe"><img src="https://img.shields.io/badge/Windows_10%2F11-Download_Installer-0078D4?style=flat-square&logo=windows&logoColor=white" alt="Download Windows Installer"></a>
+  <a href="custom/docs/media/smartgcs-showcase-1080p.mp4"><img src="https://img.shields.io/badge/1080p_Showcase-With_Music_30s-8B5CF6?style=flat-square" alt="1080p Showcase Video"></a>
+  <a href="https://github.com/mavlink/qgroundcontrol"><img src="https://img.shields.io/badge/Based_on-QGroundControl-1E293B?style=flat-square" alt="Based on QGroundControl"></a>
+  <img src="https://img.shields.io/badge/Qt_6-C%2B%2B20-41CD52?style=flat-square&logo=qt&logoColor=white" alt="Qt 6 / C++20">
 </p>
 
 <p align="center">
@@ -26,7 +30,6 @@
   <a href="#key-capabilities">Capabilities</a> ·
   <a href="#design-philosophy">Philosophy</a> ·
   <a href="#quick-start">Download</a> ·
-  <a href="#architecture">Architecture</a> ·
   <a href="custom/docs/MCP接入说明.md">MCP Guide (中文)</a> ·
   <a href="#build--packaging">Build from Source</a>
 </p>
@@ -67,17 +70,6 @@ Switch **`Road / Satellite / Hybrid`** layers in one click, then test climb (`40
 
 <p align="center">
   <img src="custom/docs/media/demo-sim-flight.webp" alt="Map layer switcher and 10x PX4 simulation" width="100%">
-</p>
-
-<br>
-
-### 🎬 Full 1080p Showcase (Brand Logo Intro & Soundtrack)
-
-<p align="center">
-  <a href="custom/docs/media/smartgcs-showcase-1080p.mp4">
-    <img src="custom/docs/media/showcase-poster.jpg" alt="SmartGCS 1080p Showcase Video with Logo and Soundtrack" width="100%">
-  </a><br>
-  <sub>Click poster to view/download <b><a href="custom/docs/media/smartgcs-showcase-1080p.mp4">smartgcs-showcase-1080p.mp4</a></b> (1920×1080 · 30fps · 30s · 7.94 MB · Stereo synthesized music & UI SFX · reproducible via <a href="custom/tools/record_demo_video.py"><code>record_demo_video.py</code></a>)</sub>
 </p>
 
 ---
@@ -133,19 +125,6 @@ Open-source autopilots like PX4 and ArduPilot are extraordinarily capable, yet p
 2. **Navigate directly** — jump straight to the exact settings page and spotlight the target parameter.
 3. **Explain clearly** — grounded in real autopilot metadata (units, ranges, enums, reboot notes).
 4. **Approve safely** — defaults to `confirm_write` and reads back values to verify results.
-
----
-
-## Architecture
-
-```mermaid
-flowchart LR
-    FC["PX4 / ArduPilot"] <-->|MAVLink| CORE["SmartGCS Core\n(QGC + Simulation + KML)"]
-    CORE <--> UI["Modern QML UI\n(Fly · Plan · Analyze · Setup · Settings)"]
-    CORE <--> AI["Built-in AI Sidebar\n(SSE · Spotlight Nav · AI Explain · STT)"]
-    CORE <--> MCP["MCP Gateway\n(HTTP / SSE / stdio)"]
-    MCP <--> AGENTS["External AI Clients\n(Antigravity · Cursor · Claude)"]
-```
 
 ---
 

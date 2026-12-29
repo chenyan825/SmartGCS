@@ -2,6 +2,10 @@
   <img src="custom/docs/media/hero-ai-demo.webp" alt="SmartGCS — 新一代 AI 智能地面站动态演示" width="100%">
 </p>
 
+<p align="center">
+  <img src="custom/res/icons/SmartGCS-256.png" alt="SmartGCS Logo" width="84" height="84">
+</p>
+
 <h1 align="center">SmartGCS</h1>
 
 <p align="center">
@@ -13,11 +17,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/chenyan825/SmartGCS/releases/latest"><img src="https://img.shields.io/github/v/release/chenyan825/SmartGCS?style=for-the-badge&color=0BB4D3&label=RELEASE" alt="Latest Release"></a>
-  <a href="https://github.com/chenyan825/SmartGCS/releases/download/v1.1.0/SmartGCS-Setup-v1.1.0-win64.exe"><img src="https://img.shields.io/badge/Windows_10%2F11-下载安装包-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download Windows Installer"></a>
-  <a href="custom/docs/media/smartgcs-showcase-1080p.mp4"><img src="https://img.shields.io/badge/1080p_演示片-带配乐_30s-8B5CF6?style=for-the-badge" alt="1080p Showcase Video"></a>
-  <a href="https://github.com/mavlink/qgroundcontrol"><img src="https://img.shields.io/badge/Based_on-QGroundControl-1E293B?style=for-the-badge" alt="Based on QGroundControl"></a>
-  <img src="https://img.shields.io/badge/Qt_6-C%2B%2B20-41CD52?style=for-the-badge&logo=qt&logoColor=white" alt="Qt 6 / C++20">
+  <a href="https://github.com/chenyan825/SmartGCS/releases/latest"><img src="https://img.shields.io/github/v/release/chenyan825/SmartGCS?style=flat-square&color=0BB4D3&label=RELEASE" alt="Latest Release"></a>
+  <a href="https://github.com/chenyan825/SmartGCS/releases/download/v1.1.0/SmartGCS-Setup-v1.1.0-win64.exe"><img src="https://img.shields.io/badge/Windows_10%2F11-下载安装包-0078D4?style=flat-square&logo=windows&logoColor=white" alt="Download Windows Installer"></a>
+  <a href="custom/docs/media/smartgcs-showcase-1080p.mp4"><img src="https://img.shields.io/badge/1080p_演示片-带配乐_30s-8B5CF6?style=flat-square" alt="1080p Showcase Video"></a>
+  <a href="https://github.com/mavlink/qgroundcontrol"><img src="https://img.shields.io/badge/Based_on-QGroundControl-1E293B?style=flat-square" alt="Based on QGroundControl"></a>
+  <img src="https://img.shields.io/badge/Qt_6-C%2B%2B20-41CD52?style=flat-square&logo=qt&logoColor=white" alt="Qt 6 / C++20">
 </p>
 
 <p align="center">
@@ -26,7 +30,6 @@
   <a href="#核心能力">核心能力</a> ·
   <a href="#设计理念">设计理念</a> ·
   <a href="#快速开始">下载安装</a> ·
-  <a href="#系统架构">系统架构</a> ·
   <a href="custom/docs/MCP接入说明.md">MCP 接入文档</a> ·
   <a href="#源码构建与打包">源码构建</a>
 </p>
@@ -69,17 +72,6 @@
 
 <p align="center">
   <img src="custom/docs/media/demo-sim-flight.webp" alt="底图瞬切与 PX4 10x 实时仿真飞行" width="100%">
-</p>
-
-<br>
-
-### 🎬 完整 1080p 演示片（含品牌 Logo 片头与合成配乐）
-
-<p align="center">
-  <a href="custom/docs/media/smartgcs-showcase-1080p.mp4">
-    <img src="custom/docs/media/showcase-poster.jpg" alt="SmartGCS 1080p 完整演示片（含品牌片头与配乐）" width="100%">
-  </a><br>
-  <sub>点击封面查看 / 下载 <b><a href="custom/docs/media/smartgcs-showcase-1080p.mp4">smartgcs-showcase-1080p.mp4</a></b>（1920×1080 · 30fps · 30s · 7.94 MB · 含立体声配乐音效 · 可由 <a href="custom/tools/record_demo_video.py"><code>record_demo_video.py</code></a> 一键重渲）</sub>
 </p>
 
 ---
@@ -139,19 +131,6 @@
 2. **指到位** — 软件自己利落跳到对应页面并高亮目标项，新手也能看懂设置位置。
 3. **讲明白** — 结合真实飞控元数据与中文说明，讲清楚作用、当前值、建议与风险。
 4. **可控改** — 默认 `confirm_write` 确认策略，确认后写入并自动回读验证效果。
-
----
-
-## 系统架构
-
-```mermaid
-flowchart LR
-    FC["PX4 / ArduPilot 飞控"] <-->|MAVLink| CORE["SmartGCS 核心层\n(QGC + Simulation + KML)"]
-    CORE <--> UI["现代圆角 QML 界面\n(飞行 · 规划 · 分析 · 配置 · 设置)"]
-    CORE <--> AI["内置 AI 助手\n(流式对话 · 导航高亮 · 参数解析 · STT)"]
-    CORE <--> MCP["内置 MCP 网关\n(HTTP / SSE / stdio)"]
-    MCP <--> AGENTS["外部 AI 客户端\n(Antigravity · Cursor · Claude)"]
-```
 
 ---
 
@@ -233,23 +212,6 @@ python .\custom\tools\record_demo_video.py --compose-only --frames-dir <frames_d
 ```
 
 </details>
-
----
-
-## 项目结构
-
-| 路径 | 说明 |
-| :--- | :--- |
-| [`custom/src/AiAssistant/`](custom/src/AiAssistant/) | 内置 AI 对话管理、UI 导航编排（`AiUiChoreographer`）、参数快解缓存与语音输入（STT） |
-| [`custom/src/Simulation/`](custom/src/Simulation/) | PX4 实时仿真管理器（`SimulationManager`） |
-| [`custom/src/McpBridge/`](custom/src/McpBridge/) | 内置 MCP 网关（HTTP / SSE / 安全策略 / 离屏 UI 自动化） |
-| [`custom/res/`](custom/res/) | 品牌图标、AI 侧边栏、悬浮快捷条、高亮聚光层、仿真胶囊与 Markdown 渲染器 |
-| [`custom/docs/media/`](custom/docs/media/) | README 自动循环 Animated WebP、1080p 带配乐宣传片与封面图 |
-| [`custom/tools/`](custom/tools/) | Windows 构建脚本、NSIS 打包脚本、图标校验与自动化演示视频合成工具 |
-| [`src/QmlControls/ParameterLocalization.*`](src/QmlControls/) | `O(1)` 缓存的离线中文参数 Overlay 与 `enHash` 漂移检测 |
-| [`src/FirmwarePlugin/PX4/PX4ParameterFactMetaData.zh_CN.json`](src/FirmwarePlugin/PX4/) | 全量 1,836 项 PX4 参数中文元数据 Overlay |
-| [`src/MissionManager/KmlMissionConverter.*`](src/MissionManager/) | `.kml` 航线解析、转换与无损导出模块 |
-| [`translations/`](translations/) | 深度中文化语言包（`qgc_json_zh_CN.ts` / `qgc_source_zh_CN.ts`） |
 
 ---
 
