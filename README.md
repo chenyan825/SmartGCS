@@ -18,7 +18,7 @@
 
 <p align="center">
   <a href="https://github.com/chenyan825/SmartGCS/releases/latest"><img src="https://img.shields.io/github/v/release/chenyan825/SmartGCS?style=flat-square&color=0BB4D3&label=RELEASE" alt="Latest Release"></a>
-  <a href="https://github.com/chenyan825/SmartGCS/releases/download/v1.1.0/SmartGCS-Setup-v1.1.0-win64.exe"><img src="https://img.shields.io/badge/Windows_10%2F11-下载安装包-0078D4?style=flat-square&logo=windows&logoColor=white" alt="Download Windows Installer"></a>
+  <a href="https://github.com/chenyan825/SmartGCS/releases/download/v1.2.0/SmartGCS-Setup-v1.2.0-win64.exe"><img src="https://img.shields.io/badge/Windows_10%2F11-下载安装包-0078D4?style=flat-square&logo=windows&logoColor=white" alt="Download Windows Installer"></a>
   <a href="custom/docs/media/smartgcs-showcase-1080p.mp4"><img src="https://img.shields.io/badge/1080p_演示片-带配乐_30s-8B5CF6?style=flat-square" alt="1080p Showcase Video"></a>
   <a href="https://github.com/mavlink/qgroundcontrol"><img src="https://img.shields.io/badge/Based_on-QGroundControl-1E293B?style=flat-square" alt="Based on QGroundControl"></a>
   <img src="https://img.shields.io/badge/Qt_6-C%2B%2B20-41CD52?style=flat-square&logo=qt&logoColor=white" alt="Qt 6 / C++20">
@@ -140,10 +140,8 @@
 
 | 版本 | 下载 | 说明 |
 | :--- | :--- | :--- |
-| **`v1.1.0`** | [**SmartGCS-Setup-v1.1.0-win64.exe**](https://github.com/chenyan825/SmartGCS/releases/download/v1.1.0/SmartGCS-Setup-v1.1.0-win64.exe) | 101.48 MB · Windows 10/11 64 位 · 内置 VC++ 运行库、中英文向导与完整卸载 |
-| 校验文件 | [SmartGCS-Setup-v1.1.0-win64.exe.sha256](https://github.com/chenyan825/SmartGCS/releases/download/v1.1.0/SmartGCS-Setup-v1.1.0-win64.exe.sha256) | SHA-256: `017900a6afa1e8f81f0e3ce991de4d56f3943e4ad4be5bfeca33fd3a0cd1987a` |
-
-> *注：当前仓库源码包含 v1.1.0 之后的 AI 导航高亮、1,836 参数离线汉化、PX4 10x 仿真与性能优化更新，可按下方「源码构建」自行编译体验最新特性。*
+| **`v1.2.0`** | [**SmartGCS-Setup-v1.2.0-win64.exe**](https://github.com/chenyan825/SmartGCS/releases/download/v1.2.0/SmartGCS-Setup-v1.2.0-win64.exe) | 101.92 MB · Windows 10/11 64 位 · 标准向导（自选路径、桌面/开始菜单快捷方式、VC++ 运行库）与安全卸载 |
+| 校验文件 | [SmartGCS-Setup-v1.2.0-win64.exe.sha256](https://github.com/chenyan825/SmartGCS/releases/download/v1.2.0/SmartGCS-Setup-v1.2.0-win64.exe.sha256) | SHA-256: `55cb5e06300b15c4c31e9f92cf64b5c1e71b9e1054b943e6561337ad7ec701e5` |
 
 ### 常用对话示例
 
@@ -205,7 +203,7 @@ uv sync --frozen --project tools --group scripts
 .\custom\tools\build_windows_c.cmd
 
 # 打包 Windows 11 安装包与 SHA-256 校验文件到 build/installer/
-.\custom\tools\build_windows_installer.cmd 1.1.0
+.\custom\tools\build_windows_installer.cmd 1.2.0
 
 # 一键重渲 README Animated WebP 与 1080p 带配乐宣传片（需已采集帧目录）
 python .\custom\tools\record_demo_video.py --compose-only --frames-dir <frames_dir> --out-dir .\custom\docs\media

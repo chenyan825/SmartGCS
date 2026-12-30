@@ -18,7 +18,7 @@
 
 <p align="center">
   <a href="https://github.com/chenyan825/SmartGCS/releases/latest"><img src="https://img.shields.io/github/v/release/chenyan825/SmartGCS?style=flat-square&color=0BB4D3&label=RELEASE" alt="Latest Release"></a>
-  <a href="https://github.com/chenyan825/SmartGCS/releases/download/v1.1.0/SmartGCS-Setup-v1.1.0-win64.exe"><img src="https://img.shields.io/badge/Windows_10%2F11-Download_Installer-0078D4?style=flat-square&logo=windows&logoColor=white" alt="Download Windows Installer"></a>
+  <a href="https://github.com/chenyan825/SmartGCS/releases/download/v1.2.0/SmartGCS-Setup-v1.2.0-win64.exe"><img src="https://img.shields.io/badge/Windows_10%2F11-Download_Installer-0078D4?style=flat-square&logo=windows&logoColor=white" alt="Download Windows Installer"></a>
   <a href="custom/docs/media/smartgcs-showcase-1080p.mp4"><img src="https://img.shields.io/badge/1080p_Showcase-With_Music_30s-8B5CF6?style=flat-square" alt="1080p Showcase Video"></a>
   <a href="https://github.com/mavlink/qgroundcontrol"><img src="https://img.shields.io/badge/Based_on-QGroundControl-1E293B?style=flat-square" alt="Based on QGroundControl"></a>
   <img src="https://img.shields.io/badge/Qt_6-C%2B%2B20-41CD52?style=flat-square&logo=qt&logoColor=white" alt="Qt 6 / C++20">
@@ -132,8 +132,8 @@ Open-source autopilots like PX4 and ArduPilot are extraordinarily capable, yet p
 
 | Artifact | Download | Notes |
 | :--- | :--- | :--- |
-| **`v1.1.0`** | [**SmartGCS-Setup-v1.1.0-win64.exe**](https://github.com/chenyan825/SmartGCS/releases/download/v1.1.0/SmartGCS-Setup-v1.1.0-win64.exe) | 101.48 MB · Windows 10/11 x64 · Bundled VC++ Redistributable, bilingual wizard, clean uninstaller |
-| Checksum | [SmartGCS-Setup-v1.1.0-win64.exe.sha256](https://github.com/chenyan825/SmartGCS/releases/download/v1.1.0/SmartGCS-Setup-v1.1.0-win64.exe.sha256) | SHA-256: `017900a6afa1e8f81f0e3ce991de4d56f3943e4ad4be5bfeca33fd3a0cd1987a` |
+| **`v1.2.0`** | [**SmartGCS-Setup-v1.2.0-win64.exe**](https://github.com/chenyan825/SmartGCS/releases/download/v1.2.0/SmartGCS-Setup-v1.2.0-win64.exe) | 101.92 MB · Windows 10/11 x64 · Standard wizard (custom install path, Desktop/Start Menu shortcuts, VC++ runtime) & safe uninstaller |
+| Checksum | [SmartGCS-Setup-v1.2.0-win64.exe.sha256](https://github.com/chenyan825/SmartGCS/releases/download/v1.2.0/SmartGCS-Setup-v1.2.0-win64.exe.sha256) | SHA-256: `55cb5e06300b15c4c31e9f92cf64b5c1e71b9e1054b943e6561337ad7ec701e5` |
 
 <details>
 <summary><b>Expand: Build, Packaging & Demo Video Regeneration (Windows 10/11)</b></summary>
@@ -147,7 +147,7 @@ git clone https://github.com/chenyan825/SmartGCS.git
 cd SmartGCS
 uv sync --frozen --project tools --group scripts
 .\custom\tools\build_windows_c.cmd
-.\custom\tools\build_windows_installer.cmd 1.1.0
+.\custom\tools\build_windows_installer.cmd 1.2.0
 python .\custom\tools\record_demo_video.py --compose-only --frames-dir <frames_dir> --out-dir .\custom\docs\media
 ```
 
